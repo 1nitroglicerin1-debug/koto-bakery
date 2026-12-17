@@ -8,17 +8,17 @@
     const FEVER_CIRCUMFERENCE = 678.58;
 
     const GENERATOR_IDS = [
-      'lapkolap', 
-      'mur_pech', 
-  'ponchik_master',
-      'kot_barista', 
-      'courier', 
+      'lapkolap',
+      'mur_pech',
+      'ponchik_master',
+      'kot_barista',
+      'courier',
       'chef_murych',
-  'brioche_lord',
       'croissant_factory',
+      'brioche_lord',
       'molecular_chef',
       'cyber_autoclave',
-  'nebular_baker',
+      'nebular_baker',
       'astral_portal'
     ];
 
@@ -26,17 +26,17 @@
 
     const GENERATORS_CONFIG = {
       lapkolap: { name: 'Лапколап', baseCost: 50, baseRate: 1, costGrowthRate: 1.12 },
-      mur_pech: { name: 'Мур-Печь', baseCost: 500, baseRate: 7, costGrowthRate: 1.12 },
-    ponchik_master: { name: 'Пончик-Мастер', baseCost: 1200, baseRate: 12, costGrowthRate: 1.12 },
-      kot_barista: { name: 'Кот-Бариста', baseCost: 5000, baseRate: 40, costGrowthRate: 1.13 },
-      courier: { name: 'Курьер', baseCost: 50000, baseRate: 220, costGrowthRate: 1.14 },
-      chef_murych: { name: 'Шеф Мурыч', baseCost: 500000, baseRate: 1400, costGrowthRate: 1.14 },
-    brioche_lord: { name: 'Бриошь-Лорд', baseCost: 20000000, baseRate: 4500, costGrowthRate: 1.14 },
-      croissant_factory: { name: 'Круассан-фабрика', baseCost: 5000000, baseRate: 12000, costGrowthRate: 1.14 },
-      molecular_chef: { name: 'Молекулярный шеф', baseCost: 80000000, baseRate: 210000, costGrowthRate: 1.15 },
-      cyber_autoclave: { name: 'Кибер-Пекарь 3000', baseCost: 2000000000, baseRate: 6500000, costGrowthRate: 1.15 },
-    nebular_baker: { name: 'Небулярный пекарь', baseCost: 28000000000, baseRate: 58000000, costGrowthRate: 1.16 },
-      astral_portal: { name: 'Портал пряностей', baseCost: 75000000000, baseRate: 320000000, costGrowthRate: 1.16 }
+      mur_pech: { name: 'Мур-Печь', baseCost: 600, baseRate: 8, costGrowthRate: 1.12 },
+      ponchik_master: { name: 'Пончик-Мастер', baseCost: 3400, baseRate: 36, costGrowthRate: 1.12 },
+      kot_barista: { name: 'Кот-Бариста', baseCost: 20000, baseRate: 160, costGrowthRate: 1.13 },
+      courier: { name: 'Курьер', baseCost: 120000, baseRate: 760, costGrowthRate: 1.14 },
+      chef_murych: { name: 'Шеф Мурыч', baseCost: 720000, baseRate: 3600, costGrowthRate: 1.14 },
+      croissant_factory: { name: 'Круассан-фабрика', baseCost: 4300000, baseRate: 17500, costGrowthRate: 1.14 },
+      brioche_lord: { name: 'Бриошь-Лорд', baseCost: 26000000, baseRate: 86000, costGrowthRate: 1.14 },
+      molecular_chef: { name: 'Молекулярный шеф', baseCost: 160000000, baseRate: 430000, costGrowthRate: 1.15 },
+      cyber_autoclave: { name: 'Кибер-Пекарь 3000', baseCost: 1000000000, baseRate: 2200000, costGrowthRate: 1.15 },
+      nebular_baker: { name: 'Небулярный пекарь', baseCost: 6500000000, baseRate: 11500000, costGrowthRate: 1.16 },
+      astral_portal: { name: 'Портал пряностей', baseCost: 42000000000, baseRate: 62000000, costGrowthRate: 1.16 }
     };
 
     const GENERATOR_ICONS = {
@@ -610,14 +610,119 @@
           `
         },
         /* Покупные аксессуары для шеи за клубки пряжи */
-        { id: 'bell_collar', name: 'Бубенчик на ленточке', icon: getSvgIcon('bell', 28), cost: 15, currency: 'yarn', bonusDesc: '+20% к частоте посылок-сюрпризов', desc: 'Маленький звенящий бубенчик на нежной ленточке', effect: { boxSpawnRateBonus: 0.2 } },
-        { id: 'knit_scarf', name: 'Вязаный шарф', icon: getSvgIcon('herb', 28), cost: 40, currency: 'yarn', bonusDesc: '+5 сек к длительности Сна и Мурчания', desc: 'Тёплый вязаный шарф из муршерстяных ниток', effect: { sleepAndPurrDurationBonus: 5 } },
-        { id: 'barista_bowtie', name: 'Бабочка бариста', icon: getSvgIcon('bow', 28), cost: 80, currency: 'yarn', bonusDesc: '+15% времени на Срочные контракты', desc: 'Стильная бабочка настоящего кофейного мастера', effect: { contractTimeBonus: 0.15 } },
-        { id: 'neon_collar', name: 'Неоновый ошейник', icon: getSvgIcon('lightning', 28), cost: 150, currency: 'yarn', bonusDesc: 'x2 награда за радужные пузыри', desc: 'Светящийся ошейник цвета радужной глазури', effect: { bubbleRewardMult: 2 } },
+        {
+          id: 'bell_collar',
+          name: 'Бубенчик на ленточке',
+          icon: getSvgIcon('bell', 28),
+          cost: 15,
+          currency: 'yarn',
+          bonusDesc: '+20% к частоте посылок-сюрпризов',
+          desc: 'Маленький звенящий бубенчик на нежной ленточке',
+          effect: { boxSpawnRateBonus: 0.2 },
+          svg: `
+            <g id="acc-bell_collar" pointer-events="none">
+              <path d="M 30 126 Q 100 156 170 126" fill="none" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="100" cy="146" r="8" fill="url(#goldAccMedalGrad)" stroke="#713F12" stroke-width="2" />
+              <circle cx="100" cy="148" r="2" fill="#92400e" />
+              <path d="M 95 143 Q 96 141 98 140" fill="none" stroke="#fffbeb" stroke-width="1.2" stroke-linecap="round" opacity="0.85" />
+            </g>
+          `
+        },
+        {
+          id: 'knit_scarf',
+          name: 'Вязаный шарф',
+          icon: getSvgIcon('herb', 28),
+          cost: 40,
+          currency: 'yarn',
+          bonusDesc: '+5 сек к длительности Сна и Мурчания',
+          desc: 'Тёплый вязаный шарф из муршерстяных ниток',
+          effect: { sleepAndPurrDurationBonus: 5 },
+          svg: `
+            <g id="acc-knit_scarf" pointer-events="none">
+              <path d="M 46 128 Q 100 148 154 128 L 158 140 Q 100 164 42 140 Z" fill="#2dd4bf" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M 52 134 Q 100 152 148 134" fill="none" stroke="#99f6e4" stroke-width="2" stroke-dasharray="5,4" stroke-linecap="round" />
+              <path d="M 138 138 L 148 164 L 162 158 L 152 132 Z" fill="#14b8a6" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M 143 150 L 156 145" stroke="#99f6e4" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+          `
+        },
+        {
+          id: 'barista_bowtie',
+          name: 'Бабочка бариста',
+          icon: getSvgIcon('bow', 28),
+          cost: 80,
+          currency: 'yarn',
+          bonusDesc: '+15% времени на Срочные контракты',
+          desc: 'Стильная бабочка настоящего кофейного мастера',
+          effect: { contractTimeBonus: 0.15 },
+          svg: `
+            <g id="acc-barista_bowtie" pointer-events="none">
+              <polygon points="86,132 100,138 86,144" fill="#1e3a8a" stroke="#0f172a" stroke-width="2" />
+              <polygon points="114,132 100,138 114,144" fill="#1e3a8a" stroke="#0f172a" stroke-width="2" />
+              <polygon points="84,131 96,138 84,145" fill="#2563eb" opacity="0.85" />
+              <polygon points="116,131 104,138 116,145" fill="#2563eb" opacity="0.85" />
+              <circle cx="100" cy="138" r="3.6" fill="#fbbf24" stroke="#713f12" stroke-width="1.2" />
+            </g>
+          `
+        },
+        {
+          id: 'neon_collar',
+          name: 'Неоновый ошейник',
+          icon: getSvgIcon('lightning', 28),
+          cost: 150,
+          currency: 'yarn',
+          bonusDesc: 'x2 награда за радужные пузыри',
+          desc: 'Светящийся ошейник цвета радужной глазури',
+          effect: { bubbleRewardMult: 2 },
+          svg: `
+            <g id="acc-neon_collar" pointer-events="none">
+              <path d="M 30 126 Q 100 156 170 126" fill="none" stroke="#111827" stroke-width="5.5" stroke-linecap="round" />
+              <path d="M 30 126 Q 100 156 170 126" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round" filter="drop-shadow(0 0 7px #a855f7)" />
+              <path d="M 36 128 Q 60 142 84 148" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round" opacity="0.9" />
+              <circle cx="100" cy="150" r="5.5" fill="#ec4899" stroke="#831843" stroke-width="1.6" filter="drop-shadow(0 0 6px #ec4899)" />
+              <circle cx="98.6" cy="148.4" r="1.7" fill="#ffffff" opacity="0.9" />
+            </g>
+          `
+        },
       ]
     };
     function hasWardrobeUnlocked(state, id) {
       return Array.isArray(state?.meta?.wardrobe?.unlocked) && state.meta.wardrobe.unlocked.includes(id);
+    }
+
+    /* Сколько предметов гардероба реально куплено (без стартовых подарков и наград филиалов).
+       Нужен для достижения «Модник пекарни»: раньше считались служебные ключи
+       unlocked/equippedHead/equippedNeck/selectedSkin и прогресс стоял на месте. */
+    const WARDROBE_FREE_IDS = new Set([
+      'chef_hat_1', 'neck_none',
+      'chef_hat_2', 'red_bowtie',
+      'beret_royal', 'gold_medal',
+      'gold_crown', 'ruby_collar',
+      'cyber_visor', 'neon_choker',
+      'astral_halo', 'star_pendant'
+    ]);
+
+    function countPurchasedWardrobeItems(state) {
+      const unlocked = state?.meta?.wardrobe?.unlocked;
+      if (!Array.isArray(unlocked)) return 0;
+      return unlocked.filter((id) => !WARDROBE_FREE_IDS.has(id)).length;
+    }
+
+    /* Суммирует одно числовое свойство effect по всем открытым предметам гардероба.
+       Пример: getWardrobeEffect(state, 'boxSpawnRateBonus') -> 0.2 */
+    function getWardrobeEffect(state, effectKey) {
+      let total = 0;
+      const unlocked = state?.meta?.wardrobe?.unlocked;
+      if (!Array.isArray(unlocked) || unlocked.length === 0) return 0;
+      const pools = [WARDROBE_CATALOG.head, WARDROBE_CATALOG.neck];
+      for (const pool of pools) {
+        for (const item of pool) {
+          if (!item?.effect || !(effectKey in item.effect)) continue;
+          if (!unlocked.includes(item.id)) continue;
+          total += Number(item.effect[effectKey]) || 0;
+        }
+      }
+      return total;
     }
 
     function getMaxFeverDuration(state) {
@@ -718,11 +823,11 @@
       { id: 'automated_bakery', icon: getSvgIcon('star', 24), title: 'Полный штат', desc: 'Наймите хотя бы по 1 пекарю каждого типа', rewardFish: 3, goal: 1, getProgress: (s) => { const g = s.run?.generators; return (g && g.lapkolap >= 1 && g.mur_pech >= 1 && g.kot_barista >= 1 && g.courier >= 1 && g.chef_murych >= 1) ? 1 : 0; }, isUnlocked: (s) => { const g = s.run?.generators; return g && g.lapkolap >= 1 && g.mur_pech >= 1 && g.kot_barista >= 1 && g.courier >= 1 && g.chef_murych >= 1; } },
       { id: 'first_relocation', icon: getSvgIcon('star', 24), title: 'Новый филиал', desc: 'Совершите свой первый переезд в новый филиал', rewardFish: 10, goal: 1, getProgress: (s) => Math.min(s.meta?.prestigeCount || 0, 1), isUnlocked: (s) => (s.meta?.prestigeCount || 0) >= 1 },
       { id: 'fish_collector', icon: getSvgIcon('fish', 24), title: 'Рыбный коллекционер', desc: 'Поймайте 20 золотых рыбок', rewardFish: 5, goal: 20, getProgress: (s) => Math.min(s.stats?.fishCaught || 0, 20), isUnlocked: (s) => (s.stats?.fishCaught || 0) >= 20 },
-      { id: 'wardrobe_fan', icon: getSvgIcon('wardrobe', 24), title: 'Модник пекарни', desc: 'Купите 5 любых предметов в Гардеробе', rewardFish: 4, goal: 5, getProgress: (s) => (function(){ var w=s.meta&&s.meta.wardrobe?Object.keys(s.meta.wardrobe).filter(function(k){return ['selectedSkin','selectedHead','selectedNeck'].indexOf(k)<0;}).length:0; return Math.min(w,5); })(), isUnlocked: (s) => (function(){ var w=s.meta&&s.meta.wardrobe?Object.keys(s.meta.wardrobe).filter(function(k){return ['selectedSkin','selectedHead','selectedNeck'].indexOf(k)<0;}).length:0; return w>=5; })() },
+      { id: 'wardrobe_fan', icon: getSvgIcon('wardrobe', 24), title: 'Модник пекарни', desc: 'Купите 5 любых предметов в Гардеробе', rewardFish: 4, goal: 5, getProgress: (s) => Math.min(countPurchasedWardrobeItems(s), 5), isUnlocked: (s) => countPurchasedWardrobeItems(s) >= 5 },
       { id: 'fever_veteran', icon: getSvgIcon('fire', 24), title: 'Лихорадочный пекарь', desc: 'Активируйте Лихорадку выпечки 10 раз', rewardFish: 8, goal: 10, getProgress: (s) => Math.min(s.stats?.feverActivations || 0, 10), isUnlocked: (s) => (s.stats?.feverActivations || 0) >= 10 },
       { id: 'box_opener', icon: getSvgIcon('box', 24), title: 'Открыватель сюрпризов', desc: 'Откройте 30 посылок-сюрпризов', rewardFish: 3, goal: 30, getProgress: (s) => Math.min(s.stats?.boxesCaught || 0, 30), isUnlocked: (s) => (s.stats?.boxesCaught || 0) >= 30 },
       { id: 'cookie_billionaire', icon: getSvgIcon('star', 24), title: 'Печеньковый миллиардер', desc: 'Напеките 1 000 000 000 печенек за всё время', rewardFish: 10, goal: 1000000000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 1000000000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 1000000000 },
-      { id: 'speed_demon', icon: getSvgIcon('timelapse', 24), title: 'Скоростной заквас', desc: 'Наберите пассивный доход свыше 50 000 в секунду', rewardFish: 6, goal: 50000, getProgress: (s) => Math.min(s.run?.totalRate || 0, 50000), isUnlocked: (s) => (s.run?.totalRate || 0) >= 50000 },
+      { id: 'speed_demon', icon: getSvgIcon('timelapse', 24), title: 'Скоростной заквас', desc: 'Наберите пассивный доход свыше 50 000 в секунду', rewardFish: 6, goal: 50000, getProgress: (s) => Math.min(s.run?.peakRate || 0, 50000), isUnlocked: (s) => (s.run?.peakRate || 0) >= 50000 },
     ];
 
 /* === Экспорт в глобальную область (window) ===
@@ -743,6 +848,7 @@ window.WARDROBE_CATALOG = WARDROBE_CATALOG;
 window.PRESTIGE_PERKS_CONFIG = PRESTIGE_PERKS_CONFIG;
 window.ACHIEVEMENTS_CONFIG = ACHIEVEMENTS_CONFIG;
 window.hasWardrobeUnlocked = hasWardrobeUnlocked;
+window.getWardrobeEffect = getWardrobeEffect;
 window.getMaxFeverDuration = getMaxFeverDuration;
 window.getPrestigeThresholdByIndex = getPrestigeThresholdByIndex;
 window.getPrestigeThresholds = getPrestigeThresholds;
@@ -754,7 +860,7 @@ Object.assign(window.KotoApp, {
   STORAGE_KEY, FEVER_CIRCUMFERENCE, GENERATOR_IDS, PERK_IDS,
   GENERATORS_CONFIG, GENERATOR_ICONS, MILESTONES, LOCATIONS_CONFIG, LOCATION_THEMES,
   CAT_SKINS_CATALOG, WARDROBE_CATALOG, PRESTIGE_PERKS_CONFIG, ACHIEVEMENTS_CONFIG,
-  hasWardrobeUnlocked, getMaxFeverDuration,
+  hasWardrobeUnlocked, getWardrobeEffect, getMaxFeverDuration,
   getPrestigeThresholdByIndex, getPrestigeThresholds, getTotalPurchasedPerks,
   calculatePrestigeReward, getFishIconSvg, getYarnIconSvg
 });

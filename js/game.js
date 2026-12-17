@@ -53,7 +53,7 @@
       if (hasWardrobeUnlocked(state, 'beret_royal')) {
         wardrobeRateMult *= 1.04;
       }
-      if (hasWardrobeUnlocked(state, 'royal_crown') || hasWardrobeUnlocked(state, 'magic_tophat')) {
+      if (hasWardrobeUnlocked(state, 'magic_tophat')) {
         wardrobeRateMult *= 1.05;
       }
       if (hasWardrobeUnlocked(state, 'gold_crown')) {
@@ -69,9 +69,16 @@
       return Math.floor(baseTotalRate * prestigeMultiplier * shopSauceMultiplier * meteorFlourMultiplier * adMultiplier * sugarMultiplier * sleepMultiplier * orderRushMult * wardrobeRateMult);
     }
 
+    /* Максимальная скидка перка «Оптовая закупка»: 1% за уровень, но не больше 10% */
+    const MAX_BULK_DISCOUNT = 0.10;
+
+    function getDiscountFactor(perkLevel = 0) {
+      const discount = Math.min(MAX_BULK_DISCOUNT, Math.max(0, perkLevel) * 0.01);
+      return 1 - discount;
+    }
+
     function getCostWithDiscount(rawPrice, perkLevel = 0) {
-      const discount = Math.min(0.05, Math.max(0, perkLevel) * 0.01);
-      return rawPrice * (1 - discount);
+      return rawPrice * getDiscountFactor(perkLevel);
     }
 
     function getSingleGeneratorCost(generatorId, state) {
@@ -108,7 +115,7 @@
       const k = state.run.generators[generatorId] || 0;
       const r = config.costGrowthRate;
       const perkLevel = state.meta?.perks?.bulk_buy || 0;
-      const discountMultiplier = 1 - Math.min(0.05, Math.max(0, perkLevel) * 0.01);
+      const discountMultiplier = getDiscountFactor(perkLevel);
       const currentStepBase = config.baseCost * Math.pow(r, k) * discountMultiplier;
 
       const argument = 1 + (availableCookies * (r - 1)) / currentStepBase;
@@ -227,7 +234,7 @@
       if (hasWardrobeUnlocked(state, 'beret_royal')) {
         wardrobeClickMult *= 1.04;
       }
-      if (hasWardrobeUnlocked(state, 'royal_crown') || hasWardrobeUnlocked(state, 'magic_tophat')) {
+      if (hasWardrobeUnlocked(state, 'gold_crown') || hasWardrobeUnlocked(state, 'magic_tophat')) {
         wardrobeClickMult *= 1.05;
       }
       if (hasWardrobeUnlocked(state, 'ruby_collar')) {
@@ -248,7 +255,11 @@
 
       const feverComboMult = state.boosts.feverActive ? (state.boosts.feverBonusMultiplier || 0) : 0;
       const feverMult = state.boosts.feverActive ? (3 + feverComboMult) : 1;
-      return Math.max(1, Math.floor(totalClickBeforeFever * feverMult));
+      /* Комбо-множитель из серии быстрых нажатий (до x2) */
+      const comboMult = (typeof getComboMultiplier === 'function' ? getComboMultiplier() : 1);
+      /* Ультра-выпечка из Мур-комбо: обещанные x2 */
+      const ultraMult = (typeof window.__kotoUltraMult === 'number' ? window.__kotoUltraMult : 1);
+      return Math.max(1, Math.floor(totalClickBeforeFever * feverMult * comboMult * ultraMult));
     }
 
     function buyClickUpgrade(state) {

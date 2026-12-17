@@ -277,6 +277,7 @@
         const bubble = document.getElementById('cat-mood-bubble');
 
         if (target) target.classList.remove('cat-blissful');
+        if (target) target.classList.remove('cat-zoomies');
         if (wrapper) wrapper.classList.remove('sleep-active');
         if (bubble) bubble.classList.add('hidden');
 
@@ -336,6 +337,9 @@
         } else if (activeCatMood === 'purr') {
           catMoodBubble.classList.remove('interactive');
           catMoodBubble.innerHTML = `${getSvgIcon('heart', 15)} Мурчит: Клик x1.5 (${remainingSec}с)`;
+        } else if (activeCatMood === 'zoomies') {
+          catMoodBubble.classList.remove('interactive');
+          catMoodBubble.innerHTML = `${getSvgIcon('lightning', 15)} Тыгыдык: Лихорадка x2 (${remainingSec}с)`;
         } else if (activeCatMood === 'pet' || activeCatMood === 'scratch') {
           catMoodBubble.classList.add('interactive');
           catMoodBubble.innerHTML = `${getSvgIcon('paw', 15)} Гладь котика! ${Math.floor(petProgress)}%`;
@@ -355,7 +359,7 @@
           purrHeartsInterval = null;
         }
 
-        const events = ['purr', 'sleep', 'scratch'];
+        const events = ['purr', 'sleep', 'scratch', 'zoomies'];
         const selectedMood = forcedType || events[Math.floor(Math.random() * events.length)];
         const now = Date.now();
 
@@ -364,19 +368,27 @@
         const wrapper = document.getElementById('fever-wrapper');
         if (target) target.classList.remove('cat-blissful');
         if (wrapper) wrapper.classList.remove('sleep-active');
+        if (target) target.classList.remove('cat-zoomies');
 
         activeCatMood = selectedMood;
 
+        const moodExtraMs = ((typeof getWardrobeEffect === 'function' ? getWardrobeEffect(state, 'sleepAndPurrDurationBonus') : 0) || 0) * 1000;
+
         if (activeCatMood === 'purr') {
-          moodTimerEnd = now + MOOD_CONFIG.purrDuration;
+          moodTimerEnd = now + MOOD_CONFIG.purrDuration + moodExtraMs;
           doughTarget.classList.add('cat-blissful');
           spawnAmbientPurrHeart();
           purrHeartsInterval = setInterval(spawnAmbientPurrHeart, 900);
         } else if (activeCatMood === 'sleep') {
-          moodTimerEnd = now + MOOD_CONFIG.sleepDuration;
+          moodTimerEnd = now + MOOD_CONFIG.sleepDuration + moodExtraMs;
           feverWrapper.classList.add('sleep-active');
           spawnZzzLetter();
           zzzSpawnInterval = setInterval(spawnZzzLetter, 850);
+        } else if (activeCatMood === 'zoomies') {
+          /* Тыгыдык: короткая 9-секундная вспышка, во время которой шкала Лихорадки растёт вдвое быстрее */
+          moodTimerEnd = now + Math.max(6000, Math.round(MOOD_CONFIG.purrDuration * 0.6)) + moodExtraMs;
+          doughTarget.classList.add('cat-zoomies');
+          SoundFX.playClick(state.settings?.soundMuted);
         } else if (activeCatMood === 'scratch' || activeCatMood === 'pet') {
           activeCatMood = 'pet';
           moodTimerEnd = now + 15000; // 15 секунд на поглаживание
@@ -470,7 +482,6 @@
         } catch (err) {}
 
         triggerSquash();
-        __ultraPatched = true;
         processTap(state, floatingContainer, e.clientX, e.clientY);
         checkAchievements(state, showAchievementToast);
         renderStaticUI();
@@ -899,12 +910,16 @@
           buffDur = 25;
         }
 
+        // «Бабочка бариста»: +15% времени на срочные контракты
+        const contractTimeBonus = (typeof getWardrobeEffect === 'function') ? getWardrobeEffect(state, 'contractTimeBonus') : 0;
+        const finalDur = Math.round(dur * (1 + contractTimeBonus));
+
         state.boosts.activeOrder = {
           diff: diff,
           targetRate: Math.ceil(currentRate * mult),
           initialRate: currentRate,
-          duration: dur,
-          timeLeft: dur,
+          duration: finalDur,
+          timeLeft: finalDur,
           rewardFish: rewardFish,
           rewardCookies: Math.floor(currentRate * rewardCookiesSec),
           buffMult: buffMult,
@@ -1145,8 +1160,12 @@
               rainbowBubblesLeft--;
               SoundFX.playClick(state.settings?.soundMuted);
               if (rainbowBubblesLeft <= 0) {
-                state.meta.yarn += 1;
-                const rewardCookies = Math.max(1000, calculateTotalRate(state) * 1800);
+                // «Неоновый ошейник»: x2 награда за радужные пузыри
+                const bubbleMult = (typeof getWardrobeEffect === 'function')
+                  ? (1 + (getWardrobeEffect(state, 'bubbleRewardMult') || 0))
+                  : 1;
+                state.meta.yarn += 1 * bubbleMult;
+                const rewardCookies = Math.max(1000, calculateTotalRate(state) * 1800 * bubbleMult);
                 state.run.cookies += rewardCookies;
                 state.stats.totalCookiesAllTime += rewardCookies;
                 showGenericToast(getYarnIconSvg(20), 'Радужная магия!', 'Все пузыри лопнуты!', `+1 ${getYarnIconSvg(16)} +${formatNumber(rewardCookies)} ${getSvgIcon('cookie', 16)}`);
@@ -1166,8 +1185,11 @@
 
       function getNextFishIntervalSec() {
         const bellLvl = state.meta?.shop?.catBell || 0;
+        // Перк «Рыбный магнит»: рыбка появляется чаще (по +12% к частоте за уровень)
+        const magnetLvl = state.meta?.perks?.fish_magnet || 0;
         const baseInterval = 60 + Math.random() * 30;
-        return Math.max(45, baseInterval - bellLvl * 3);
+        const withBell = Math.max(45, baseInterval - bellLvl * 3);
+        return withBell / (1 + magnetLvl * 0.12);
       }
 
       let nextFishSpawnTimestamp = Date.now() + 1000 * getNextFishIntervalSec();
@@ -1199,7 +1221,9 @@
         activeFlyingFish = fish;
 
         const startTime = performance.now();
-        const duration = 5000;
+        // Перк «Рыбный магнит»: рыбка летит на 25% медленнее за уровень (легче поймать)
+        const magnetSlow = 1 + (state.meta?.perks?.fish_magnet || 0) * 0.25;
+        const duration = 5000 * magnetSlow;
         let animationFrameId = null;
         let lastSparkleTime = 0;
 
@@ -1261,7 +1285,7 @@
           modalBoxReward.classList.remove('hidden');
 
           btnClaimBoxReward.onclick = () => {
-            state.meta.fish += 1; state.stats.fishCaught = (state.stats.fishCaught || 0) + 1; state.stats.boxesCaught = (state.stats.boxesCaught || 0) + 1;
+            state.meta.fish += 1; state.stats.fishCaught = (state.stats.fishCaught || 0) + 1;
             modalBoxReward.classList.add('hidden');
             SoundFX.playBuy(state.settings.soundMuted);
             saveToLocal(state);
@@ -1364,7 +1388,10 @@
       let boxDespawnTimeout = null;
 
       function getNextBoxIntervalSec() {
-        return 90 + Math.random() * 50; // 90–140 сек
+        const base = 90 + Math.random() * 50; // 90–140 сек
+        // «Бубенчик на ленточке»: +20% к частоте посылок-сюрпризов
+        const rateBonus = (typeof getWardrobeEffect === 'function') ? getWardrobeEffect(state, 'boxSpawnRateBonus') : 0;
+        return Math.max(30, base / (1 + rateBonus));
       }
 
       let nextBoxSpawnTimestamp = Date.now() + 1000 * getNextBoxIntervalSec();
@@ -1438,6 +1465,8 @@
 
         hideMysteryBox();
         SoundFX.playFever(state.settings.soundMuted);
+        /* Достижение «Открыватель сюрпризов» считает именно открытые посылки */
+        state.stats.boxesCaught = (state.stats.boxesCaught || 0) + 1;
 
         const roll = Math.random();
         let claimCallback = null;
@@ -1760,6 +1789,7 @@
       function startUltraBake() {
         ultraBakeActive = true;
         ultraBakeRemaining = 10;
+        window.__kotoUltraMult = 2;
         purrComboValue = 100;
         document.body.classList.add('ultra-bake');
         if (SoundFX && SoundFX.setTempo) SoundFX.setTempo(85);
@@ -1771,6 +1801,7 @@
       function endUltraBake() {
         ultraBakeActive = false;
         ultraBakeRemaining = 0;
+        window.__kotoUltraMult = 1;
         purrComboValue = 0;
         purrComboTapTimes = [];
         document.body.classList.remove('ultra-bake');
@@ -2868,6 +2899,14 @@
           } else {
             if (typeof updateMoodStatusPill === 'function') updateMoodStatusPill();
           }
+        }
+
+        /* Учёт реального времени в игре (для «Паспорта пекарни») */
+        state.stats.playTimeSeconds = (state.stats.playTimeSeconds || 0) + dt;
+
+        /* «Скоростной заквас»: храним пиковый пассивный доход за забег */
+        if (currentRate > (state.run.peakRate || 0)) {
+          state.run.peakRate = currentRate;
         }
 
         saveAccumulator += dt;

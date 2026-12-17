@@ -13,6 +13,7 @@
           cookies: 0,
           lifetimeCookiesRun: 0,
           clickLevel: 1,
+          peakRate: 0,
           generators: GENERATOR_IDS.reduce((acc, id) => ({ ...acc, [id]: 0 }), {})
         },
         meta: {
@@ -68,6 +69,7 @@
           totalCookiesAllTime: 0,
           fishCaught: 0,
           boxesCaught: 0,
+          feverActivations: 0,
           playTimeSeconds: 0
         }
       };
@@ -164,6 +166,7 @@
           cookies: Math.floor(sanitizeNumber(data.run?.cookies, defaults.run.cookies)),
           lifetimeCookiesRun: Math.floor(sanitizeNumber(data.run?.lifetimeCookiesRun, 0)),
           clickLevel: Math.max(1, Math.floor(sanitizeNumber(data.run?.clickLevel, 1))),
+          peakRate: Math.floor(sanitizeNumber(data.run?.peakRate, 0)),
           generators: mergedGenerators
         },
         meta: {
@@ -219,6 +222,7 @@
           totalCookiesAllTime: Math.floor(sanitizeNumber(data.stats?.totalCookiesAllTime, 0)),
           fishCaught: Math.floor(sanitizeNumber(data.stats?.fishCaught, 0)),
           boxesCaught: Math.floor(sanitizeNumber(data.stats?.boxesCaught, 0)),
+          feverActivations: Math.floor(sanitizeNumber(data.stats?.feverActivations, 0)),
           playTimeSeconds: Math.floor(sanitizeNumber(data.stats?.playTimeSeconds, 0))
         }
       };

@@ -1,0 +1,17 @@
+# Бэкапы и служебные копии
+*.bak
+*.bak_*
+*.backup.html
+*.orig
+*.tmp
+
+# Служебные папки агента и сборки
+.undo_cache/
+.trash/
+__pycache__/
+node_modules/
+.tg_media/
+
+# Локальные секреты и отчёты
+.env
+*.log

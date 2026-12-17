@@ -349,6 +349,20 @@
       return 1.0;
     }
 
+    /* Бейдж комбо у шкалы Мур-комбо: показывает текущий множитель клика */
+    function updateComboBadge() {
+      const badge = document.getElementById('combo-badge');
+      if (!badge) return;
+      const mult = getComboMultiplier();
+      if (mult > 1) {
+        badge.textContent = 'x' + mult.toFixed(2).replace(/0$/, '');
+        badge.classList.add('active');
+      } else {
+        badge.textContent = 'x1';
+        badge.classList.remove('active');
+      }
+    }
+
     function spawnPurrHeart(clientX, clientY) {
       const container = document.getElementById('floating-container');
       if (!container) return;
@@ -564,10 +578,10 @@
       lastTapTime = now;
 
       if (comboResetTimer) clearTimeout(comboResetTimer);
+      updateComboBadge();
       comboResetTimer = setTimeout(() => {
         clickComboCounter = 0;
-        const comboBadge = document.getElementById('combo-badge');
-        if (comboBadge) comboBadge.classList.remove('active');
+        updateComboBadge();
       }, 1000);
 
       if (Math.random() < 0.08) {

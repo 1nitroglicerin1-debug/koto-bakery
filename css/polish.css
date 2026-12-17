@@ -1164,13 +1164,36 @@
   outline-offset: 2px;
 }
 
-/* ---------- 11. РўРћРЎРўР«, РљРћР РћР‘РљРђ, РљРћР›Р•РЎРћ ---------- */
+/* ---------- 11. ТОСТЫ, КОРОБКА, КОЛЕСО ---------- */
+/* Тост — узкая лента в свободном зазоре между полосой бустов и котом.
+   Клики проходят сквозь неё (pointer-events: none), поэтому она не может
+   перехватить нажатие у «Активировать» или у кнопок покупки. */
 .toast-card {
-  border-radius: 18px;
+  top: 148px;
+  bottom: auto;
+  left: 12px;
+  right: 12px;
+  padding: 8px 12px;
+  gap: 10px;
+  border-radius: 16px;
   border: 1.5px solid rgba(180, 130, 90, 0.22);
   background: linear-gradient(180deg, #ffffff 0%, #fff8f0 100%);
   box-shadow: 0 12px 34px rgba(60, 36, 18, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  padding: 10px 14px;
+  z-index: 60;
+  pointer-events: none;
+}
+.toast-card.hidden {
+  transform: translateY(-20px);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Три строки текста собираем в одну компактную строку */
+.toast-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
 }
 .toast-badge {
   font-size: 0.68rem;
@@ -1571,4 +1594,180 @@
   background: rgba(12, 10, 24, 0.86) !important;
   color: #fff !important;
   border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+/* ---------- 27. БЕЙДЖ КОМБО (множитель клика у шкалы Мур-комбо) ---------- */
+.purr-combo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(300px, 84vw);
+  margin: 4px auto 2px;
+}
+#app-root .purr-combo-row .purr-combo-wrap {
+  width: auto;
+  flex: 1 1 auto;
+  max-width: 230px;
+  margin: 0;
+}
+#app-root .combo-badge {
+  flex: 0 0 auto;
+  min-width: 46px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(160, 110, 70, 0.16);
+  color: #6a5242;
+  font-weight: 900;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.16s ease, color 0.16s ease;
+}
+#app-root .combo-badge.active {
+  background: linear-gradient(180deg, #ffb703 0%, #e07a1c 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 0 #a94c07, 0 6px 14px rgba(224, 122, 28, 0.32);
+  transform: scale(1.08);
+}
+
+/* ---------- 28. ТОСТ: НЕ ПЕРЕХВАТЫВАЕТ КЛИКИ И НЕ ЗАГОРАЖИВАЕТ КНОПКИ ---------- */
+#app-root .toast-card {
+  pointer-events: none;
+}
+
+/* ---------- 29. ПРАВЫЙ ВЕРХНИЙ БЛОК: ТРИ ИКОНКИ В ОДНУ ЛИНИЮ ---------- */
+#app-root .top-bar-actions {
+  grid-template-columns: repeat(3, auto);
+  gap: 6px;
+}
+#app-root .icon-button {
+  position: relative;
+}
+
+/* Виджеты (таймлапс и клад) ушли из шапки в игровую зону */
+#app-root .side-widgets-stack {
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  gap: 10px;
+}
+#app-root .side-widget-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border-width: 1.5px;
+  border-color: rgba(255, 255, 255, 0.7);
+}
+#app-root .side-widget-label {
+  font-size: 11px;
+  margin-top: 2px;
+}
+#app-root .side-widget-btn:focus-visible {
+  outline: 3px solid rgba(232, 132, 60, 0.6);
+  outline-offset: 2px;
+}
+
+/* ---------- 30. ДЕСКТОП: ДВЕ КОЛОНКИ ВМЕСТО УЗКОЙ ПОЛОСЫ ---------- */
+@media (min-width: 1024px) and (min-height: 680px) {
+  #app-root.app-container {
+    max-width: 1180px;
+    height: min(920px, calc(100dvh - 32px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 476px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "top    side"
+      "boosts side"
+      "play   side";
+  }
+  /* Шапка живёт только в игровой колонке (704px), поэтому счётчик печенья
+     встаёт ровно по оси кота: 704 / 2 = 352px от левого края */
+  #app-root .top-bar {
+    grid-area: top;
+    padding: 14px 20px 6px;
+  }
+  #app-root .click-zone {
+    grid-area: play;
+    min-height: 0;
+    padding: 10px 0 18px;
+    gap: 10px;
+  }
+  #app-root .bottom-panel {
+    grid-area: side;
+    border-radius: 0 22px 22px 0;
+    border-left: 1px solid rgba(180, 120, 70, 0.18);
+    box-shadow: -10px 0 28px rgba(90, 55, 30, 0.08);
+  }
+  #app-root .panel-header {
+    padding: 14px 14px 8px;
+  }
+  #app-root .panel-content-scroll {
+    padding: 12px 14px 26px !important;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%);
+  }
+  #app-root .dough-fever-wrapper {
+    width: 344px;
+    height: 344px;
+    max-width: none;
+    max-height: none;
+  }
+  #app-root .purr-combo-row {
+    width: min(340px, 90%);
+  }
+  #app-root .click-upgrade-btn {
+    font-size: 0.95rem;
+    padding: 11px 24px;
+  }
+  /* Виджеты остаются в игровой колонке и не садятся поверх списка покупок */
+  #app-root .side-widgets-stack {
+    right: calc(476px + 16px);
+  }
+  /* Тост живёт в левой колонке и не заезжает на панель покупок */
+  #app-root .toast-card {
+    left: 20px;
+    right: auto;
+    top: 158px;
+    bottom: auto;
+    width: 420px;
+    max-width: calc(100% - 520px);
+  }
+}
+
+/* Планшеты: чуть шире карточка, чтобы не оставалось пустых полей */
+@media (min-width: 760px) and (max-width: 1023px) and (min-height: 620px) {
+  #app-root.app-container {
+    max-width: 620px;
+  }
+}
+
+/* ---------- 31. МИНИМАЛЬНЫЙ КЕГЛЬ ПОДПИСЕЙ: 12px ---------- */
+/* Подписи-виджеты и служебные плашки читаются с телефона только начиная
+   с 12px — держим нижнюю границу жёстко, перекрывая базовые 0.7–0.78rem. */
+#app-root .side-widget-label {
+  font-size: 12px !important;
+  line-height: 1.2;
+}
+
+#app-root .ach-desc,
+#app-root .toast-badge,
+#app-root .devtools-title {
+  font-size: 12px !important;
+}
+
+#app-root .toggle-btn,
+#app-root .dev-btn,
+#app-root .reset-warning-text,
+#app-root .btn-danger-reset,
+#app-root .btn-danger-confirm {
+  font-size: 12px !important;
+}
+
+/* Плашка «БОНУС» на кнопке удвоенной выпечки */
+#app-root #btn-claim-offline-double > span {
+  font-size: 12px !important;
+  padding: 2px 6px !important;
+  line-height: 1.1;
 }

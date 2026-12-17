@@ -216,6 +216,7 @@
         toastBadgeSlot.textContent = badge;
         toastTitle.textContent = title;
         toastRewardSlot.innerHTML = rewardHtml;
+        /* Тост выезжает снизу: он не касается кнопок в шапке и полосы бустов */
         toastCard.classList.remove('hidden');
         SoundFX.playBuy(state.settings.soundMuted);
         toastTimeoutId = setTimeout(() => {
@@ -2535,6 +2536,12 @@
 
       const btnToggleFullscreen = document.getElementById('btn-toggle-fullscreen');
       if (btnToggleFullscreen) {
+        /* Кнопка живёт в окне настроек и работает как переключатель ВКЛ/ВЫКЛ */
+        const syncFullscreenBtn = () => {
+          const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          btnToggleFullscreen.textContent = isFull ? 'ВЫКЛ' : 'ВКЛ';
+          btnToggleFullscreen.classList.toggle('off', isFull);
+        };
         btnToggleFullscreen.addEventListener('click', () => {
           const docEl = document.documentElement;
           const isFull = document.fullscreenElement || document.webkitFullscreenElement;
@@ -2554,7 +2561,11 @@
             }
           }
           SoundFX.init();
+          setTimeout(syncFullscreenBtn, 60);
         });
+        document.addEventListener('fullscreenchange', syncFullscreenBtn);
+        document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+        syncFullscreenBtn();
       }
 
       btnCloseSettings.addEventListener('click', () => {

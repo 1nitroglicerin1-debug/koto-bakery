@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/polish.css">
 </head>
-<body>
+<body data-i18n-doc-title="meta.title">
   <div id="app-root" class="app-container theme-bakery-0">
     <!-- Глобальные SVG ресурсы -->
     <svg width="0" height="0" style="position:absolute; pointer-events:none;">
@@ -176,17 +176,17 @@
     <!-- Верхняя панель валют -->
     <header class="top-bar">
       <div class="top-bar-currencies">
-        <div class="currency-badge stars" title="Звёзды Мишлен">
+        <div class="currency-badge stars" title="Звёзды Мишлен" data-i18n-title="cur.stars">
           <svg class="icon-svg-badge" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2L14.9 8.5L22 9.2L16.7 14L18.2 21L12 17.3L5.8 21L7.3 14L2 9.2L9.1 8.5L12 2Z" fill="#f1c40f" stroke="#d4ac0d" stroke-width="1.2" stroke-linejoin="round"/>
           </svg>
           <span id="stars-display">0</span>
         </div>
-        <div class="currency-badge fish" title="Золотые рыбки">
+        <div class="currency-badge fish" title="Золотые рыбки" data-i18n-title="cur.fish">
           <svg class="icon-svg-badge" width="20" height="20" viewBox="0 0 24 24"><use href="#universal-gold-fish" /></svg>
           <span id="fish-display">0</span>
         </div>
-        <div class="currency-badge yarn" title="Клубки пряжи">
+        <div class="currency-badge yarn" title="Клубки пряжи" data-i18n-title="cur.yarn">
           <svg class="icon-svg-badge" width="20" height="20" viewBox="0 0 24 24"><use href="#universal-yarn-ball" /></svg>
           <span id="yarn-display">0</span>
         </div>
@@ -206,26 +206,26 @@
           <span id="cookies-display" class="cookies-value">0</span>
         </div>
         <div class="rate-counter">
-          <span id="rate-display">0</span> в сек<span id="sleep-rate-tag" style="display:none; color:#3b82f6; margin-left:3px; font-weight:800;">(Сон x2.5)</span>
+          <span id="rate-display">0</span> <span data-i18n="header.rateInline">в сек</span><span id="sleep-rate-tag" style="display:none; color:#3b82f6; margin-left:3px; font-weight:800;" data-i18n="header.sleepTag">(Сон x2.5)</span>
         </div>
       </div>
 
             <div class="top-bar-actions">
-        <button id="btn-open-achievements" class="icon-button" title="Достижения">
+        <button id="btn-open-achievements" class="icon-button" title="Достижения" data-i18n-title="btn.achievements">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M7 4H17V9C17 11.8 14.8 14 12 14C9.2 14 7 11.8 7 9V4Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
             <path d="M7 6H4C3.4 6 3 6.4 3 7C3 9 4.5 10.6 6.5 10.9M17 6H20C20.6 6 21 6.4 21 7C21 9 19.5 10.6 17.5 10.9" stroke="#b45309" stroke-width="1.2" stroke-linecap="round"/>
             <path d="M10 14V17H14V14M8 20H16V17H8V20Z" fill="#d97706" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
           </svg>
         </button>
-        <button id="btn-open-settings" class="icon-button" title="Настройки">
+        <button id="btn-open-settings" class="icon-button" title="Настройки" data-i18n-title="btn.settings">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="12" cy="12" r="3" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
             <path d="M12 2V4M12 20V22M4 12H2M22 12H20M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
             <circle cx="12" cy="12" r="6" stroke="#64748b" stroke-width="1.5"/>
           </svg>
         </button>
-        <button id="btn-open-wheel" class="icon-button" title="Рулетка котика">
+        <button id="btn-open-wheel" class="icon-button" title="Рулетка котика" data-i18n-title="btn.wheel">
           <span data-icon="wheel" data-size="24"></span>
           <div id="wheel-badge-dot" class="wheel-alert-dot"></div>
         </button>
@@ -239,32 +239,33 @@
           <span data-icon="lightning" data-size="16"></span> x2
         </span>
         <span class="ad-badge-video"><span data-icon="video_cam" data-size="13"></span></span>
-        <span id="ad-boost-timer">Активировать</span>
+        <span id="ad-boost-timer" data-i18n="boost.activate">Активировать</span>
       </button>
 
       <div id="order-rush-pill" class="ad-boost-pill" style="display:none; background:linear-gradient(135deg, #f59e0b, #d97706); box-shadow:0 4px 12px rgba(217,119,6,0.35);">
         <span class="boost-icon"><span data-icon="lightning" data-size="15"></span> <span id="order-rush-mult-label">x2</span></span>
-        <span id="order-rush-timer-label">25с</span>
+        <span id="order-rush-timer-label">25s</span>
       </div>
 
       <div id="sugar-rush-pill" class="ad-boost-pill" style="display:none; background:linear-gradient(135deg, #e11d48, #be123c); box-shadow:0 4px 12px rgba(225,29,72,0.35);">
         <span class="boost-icon"><span data-icon="lightning" data-size="15"></span> <span>x3</span></span>
-        <span id="sugar-rush-timer-label">20с</span>
+        <span id="sugar-rush-timer-label">20s</span>
       </div>
     </div>
 
     <!-- Боковой стек виджетов у правого края экрана -->
     <aside class="side-widgets-stack">
-      <button id="btn-timelapse-boost" class="side-widget-btn blue" title="Мгновенный таймлапс (+2 часа выпечки за просмотр рекламы)">
+      <button id="btn-timelapse-boost" class="side-widget-btn blue" title="Мгновенный таймлапс (+2 часа выпечки за просмотр рекламы)" data-i18n-title="boost.timelapseTitle">
         <span data-icon="timelapse" data-size="20"></span>
         <span class="ad-badge-video side"><span data-icon="video_cam" data-size="12"></span></span>
-        <span id="timelapse-btn-label" class="side-widget-label">+2ч</span>
+        <span id="timelapse-btn-label" class="side-widget-label" data-i18n="boost.timelapseLabel">+2ч</span>
       </button>
 
-      <button id="btn-summon-spawner" class="side-widget-btn orange" title="Призвать клад (Посылка / Золотая рыбка)">
+      <button id="btn-summon-spawner" class="side-widget-btn orange" title="Призвать клад (Посылка / Золотая рыбка)" data-i18n-title="boost.summonTitle">
         <span data-icon="video_cam" data-size="18"></span>
-        <span class="side-widget-label">Клад</span>
+        <span class="side-widget-label" data-i18n="boost.summonLabel">Клад</span>
       </button>
+    </aside>
     </aside>
     <!-- Основная зона выпечки -->
     <main class="click-zone">
@@ -282,7 +283,7 @@
 
       <div id="floating-container" class="floating-container"></div>
 
-      <div id="fever-wrapper" class="dough-fever-wrapper" role="button" tabindex="0" aria-label="Размять котика-пекаря">
+      <div id="fever-wrapper" class="dough-fever-wrapper" role="button" tabindex="0" aria-label="Размять котика-пекаря" data-i18n-aria="fever.ariaIdle">
         <svg class="fever-ring" viewBox="0 0 240 240">
           <circle class="ring-bg" cx="120" cy="120" r="108" />
           <circle id="fever-ring-progress" class="ring-fill" cx="120" cy="120" r="108" />
@@ -380,7 +381,7 @@
           <div class="purr-combo-bar-bg">
             <div id="purr-combo-fill" class="purr-combo-bar-fill" style="width:0%"></div>
           </div>
-          <span id="purr-combo-label" class="purr-combo-label">Мур-комбо</span>
+          <span id="purr-combo-label" class="purr-combo-label" data-i18n="purr.label">Мур-комбо</span>
         </div>
       </div>
 
@@ -398,29 +399,29 @@
               <path d="M6 14C3.5 14 2 11.5 3 9C2.5 6 6 4 8.5 5.5C10 3 14 3 15.5 5.5C18 4 21.5 6 21 9C22 11.5 20.5 14 18 14Z" fill="#ffffff" stroke="#78350f" stroke-width="1.2"/>
               <rect x="6" y="14" width="12" height="5" rx="1.5" fill="#fef3c7" stroke="#78350f" stroke-width="1.2"/>
             </svg>
-            <span>Пекари</span>
+            <span data-i18n="menu.generators">Пекари</span>
           </button>
           <button class="tab-btn" data-tab="prestige">
             <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 2L14.9 8.5L22 9.2L16.7 14L18.2 21L12 17.3L5.8 21L7.3 14L2 9.2L9.1 8.5L12 2Z" fill="#f1c40f" stroke="#d4ac0d" stroke-width="1.2" stroke-linejoin="round"/>
             </svg>
-            <span>Филиал</span>
+            <span data-i18n="menu.prestige">Филиал</span>
           </button>
           <button class="tab-btn" data-tab="shop">
             <svg class="icon-svg-badge" width="18" height="18" viewBox="0 0 24 24"><use href="#universal-gold-fish" /></svg>
-            <span>Лавка</span>
+            <span data-i18n="menu.shop">Лавка</span>
           </button>
           <button class="tab-btn" data-tab="wardrobe">
             <svg class="icon-svg-badge" width="18" height="18" viewBox="0 0 24 24"><use href="#universal-yarn-ball" /></svg>
-            <span>Гардероб</span>
+            <span data-i18n="menu.wardrobe">Гардероб</span>
           </button>
         </nav>
 
         <div id="batch-container" class="batch-selector">
-          <button class="batch-btn active" data-batch="1">x1</button>
-          <button class="batch-btn" data-batch="10">x10</button>
-          <button class="batch-btn" data-batch="milestone">до вехи</button>
-          <button class="batch-btn" data-batch="max">Макс</button>
+          <button class="batch-btn active" data-batch="1" data-i18n="batch.1">x1</button>
+          <button class="batch-btn" data-batch="10" data-i18n="batch.10">x10</button>
+          <button class="batch-btn" data-batch="milestone" data-i18n="batch.milestone">до вехи</button>
+          <button class="batch-btn" data-batch="max" data-i18n="batch.max">Макс</button>
         </div>
       </div>
 
@@ -451,12 +452,12 @@
         <div class="modal-header-row" style="width: 100%; margin-bottom: 2px;">
           <div class="modal-title-wrap">
             <span data-icon="wheel" data-size="20"></span>
-            <span style="font-size: 1.05rem;">Рулетка котика</span>
+            <span style="font-size: 1.05rem;" data-i18n="wheel.title">Рулетка котика</span>
           </div>
           <button id="btn-close-wheel" class="btn-close-modal">✕</button>
         </div>
 
-        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 4px; text-align: center;">
+        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 4px; text-align: center;" data-i18n="wheel.subtitle">
           Крутите барабан и получайте супер-бонусы для кухни!
         </div>
 
@@ -466,7 +467,7 @@
         </div>
 
         <button id="btn-spin-wheel" class="wheel-spin-btn">
-          <span id="spin-wheel-btn-text">Крутить бесплатно</span>
+          <span id="spin-wheel-btn-text" data-i18n="wheel.spinFree">Крутить бесплатно</span>
         </button>
       </div>
     </div>
@@ -475,13 +476,13 @@
     <div id="modal-box-reward" class="modal-backdrop hidden">
       <div class="modal-card" style="text-align: center;">
         <div id="box-reward-icon" style="margin-bottom: 6px; display: flex; justify-content: center;"></div>
-        <h2 id="box-reward-title" style="font-size: 1.2rem; font-weight: 900; margin-bottom: 6px;">Посылка от шефа!</h2>
+        <h2 id="box-reward-title" style="font-size: 1.2rem; font-weight: 900; margin-bottom: 6px;" data-i18n="box.title">Посылка от шефа!</h2>
         <p id="box-reward-desc" style="font-size: 0.84rem; color: var(--color-text-muted); line-height: 1.35; margin-bottom: 12px;"></p>
         <div class="box-reward-badge">
           <span id="box-reward-badge-icon" style="display: flex; align-items: center;"></span>
           <span id="box-reward-amount" class="box-reward-val"></span>
         </div>
-        <button id="btn-claim-box-reward" style="background: linear-gradient(135deg, var(--color-primary), #f44336); color: #fff; border: none; padding: 11px 22px; border-radius: var(--radius-pill); font-weight: 900; font-size: 0.88rem; cursor: pointer; box-shadow: var(--shadow-pop);">
+        <button id="btn-claim-box-reward" style="background: linear-gradient(135deg, var(--color-primary), #f44336); color: #fff; border: none; padding: 11px 22px; border-radius: var(--radius-pill); font-weight: 900; font-size: 0.88rem; cursor: pointer; box-shadow: var(--shadow-pop);" data-i18n="box.claim">
           Забрать награду!
         </button>
       </div>
@@ -505,9 +506,9 @@
         <div style="margin-bottom: 4px;">
           <span data-icon="cat_sleep" data-size="38"></span>
         </div>
-        <h2 style="font-size: 1.2rem; font-weight: 900; margin-bottom: 6px;">Котики пекли без вас!</h2>
+        <h2 style="font-size: 1.2rem; font-weight: 900; margin-bottom: 6px;" data-i18n="offline.title">Котики пекли без вас!</h2>
         <p style="font-size: 0.84rem; color: var(--color-text-muted); margin-bottom: 12px;">
-          Вас не было: <span id="offline-time-spent" style="color: var(--color-text-main); font-weight: 800;">0 мин</span>
+          <span data-i18n="offline.timePrefix">Вас не было:</span> <span id="offline-time-spent" style="color: var(--color-text-main); font-weight: 800;">0</span>
         </p>
         <div style="display: inline-flex; align-items: center; gap: 6px; background: var(--color-bg-secondary); padding: 7px 16px; border-radius: var(--radius-pill); margin-bottom: 14px; border: 1px solid var(--color-border); align-self: center;">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="9.5" fill="#e09e53" stroke="#a06023" stroke-width="1.2"/><circle cx="8" cy="9" r="1.5" fill="#5c2e0b"/><circle cx="15.5" cy="8.5" r="1.4" fill="#5c2e0b"/><circle cx="11.5" cy="14" r="1.6" fill="#5c2e0b"/><circle cx="16" cy="15.5" r="1.3" fill="#5c2e0b"/><circle cx="7.5" cy="14.5" r="1.2" fill="#5c2e0b"/></svg>
@@ -515,10 +516,10 @@
         </div>
         <div style="display: flex; flex-direction: column; gap: 7px;">
           <button id="btn-claim-offline-double" style="position: relative; background: linear-gradient(135deg, var(--color-accent-mint), #258f64); color: #fff; border: none; padding: 10px; border-radius: var(--radius-md); font-weight: 900; font-size: 0.86rem; cursor: pointer;">
-            <span style="position: absolute; top: -5px; right: 10px; background: var(--color-accent-gold); color: #fff; font-size: 0.58rem; font-weight: 900; padding: 2px 4px; border-radius: 4px;">БОНУС</span>
-            Забрать удвоенную выпечку (<span id="offline-double-amount">0</span>)
+            <span style="position: absolute; top: -5px; right: 10px; background: var(--color-accent-gold); color: #fff; font-size: 0.58rem; font-weight: 900; padding: 2px 4px; border-radius: 4px;" data-i18n="offline.bonus">БОНУС</span>
+            <span data-i18n="offline.claimDouble">Забрать удвоенную выпечку</span> (<span id="offline-double-amount">0</span>)
           </button>
-          <button id="btn-claim-offline-base" style="background: transparent; border: 1.5px solid var(--color-border); color: var(--color-text-muted); padding: 8px; border-radius: var(--radius-md); font-weight: 800; font-size: 0.82rem; cursor: pointer;">
+          <button id="btn-claim-offline-base" style="background: transparent; border: 1.5px solid var(--color-border); color: var(--color-text-muted); padding: 8px; border-radius: var(--radius-md); font-weight: 800; font-size: 0.82rem; cursor: pointer;" data-i18n="offline.claimBase">
             Забрать просто так
           </button>
         </div>
@@ -531,7 +532,7 @@
         <div class="modal-header-row">
           <div class="modal-title-wrap">
             <span data-icon="star" data-size="18"></span>
-            <span>Валюты пекарни</span>
+            <span data-i18n="curguide.title">Валюты пекарни</span>
           </div>
           <button id="btn-close-currencies-guide" class="btn-close-modal">✕</button>
         </div>
@@ -540,8 +541,8 @@
             <div class="ach-left">
               <div class="ach-icon" style="filter:none; opacity:1;"><span data-icon="star" data-size="26"></span></div>
               <div class="ach-texts">
-                <span class="ach-title" style="color:#b45309;">Звёзды Мишлен</span>
-                <span class="ach-desc">Выдаются за открытие новых филиалов пекарни во вкладке «Филиал». Постоянно увеличивают силу лапки и выпечку всех поваров.</span>
+                <span class="ach-title" style="color:#b45309;" data-i18n="cur.stars">Звёзды Мишлен</span>
+                <span class="ach-desc" data-i18n="curguide.starsDesc">Выдаются за открытие новых филиалов пекарни во вкладке «Филиал». Постоянно увеличивают силу лапки и выпечку всех поваров.</span>
               </div>
             </div>
           </div>
@@ -549,8 +550,8 @@
             <div class="ach-left">
               <div class="ach-icon" style="filter:none; opacity:1;"><svg class="icon-svg-badge" width="26" height="26" viewBox="0 0 24 24"><use href="#universal-gold-fish" /></svg></div>
               <div class="ach-texts">
-                <span class="ach-title" style="color:#854d0e;">Золотые рыбки</span>
-                <span class="ach-desc">Ловите пролетающих рыбок над пекарней и закрывайте срочные контракты. Тратятся в «Лавке» на редкие артефакты.</span>
+                <span class="ach-title" style="color:#854d0e;" data-i18n="cur.fish">Золотые рыбки</span>
+                <span class="ach-desc" data-i18n="curguide.fishDesc">Ловите пролетающих рыбок над пекарней и закрывайте срочные контракты. Тратятся в «Лавке» на редкие артефакты.</span>
               </div>
             </div>
           </div>
@@ -558,8 +559,8 @@
             <div class="ach-left">
               <div class="ach-icon" style="filter:none; opacity:1;"><svg class="icon-svg-badge" width="26" height="26" viewBox="0 0 24 24"><use href="#universal-yarn-ball" /></svg></div>
               <div class="ach-texts">
-                <span class="ach-title" style="color:#166534;">Клубки пряжи</span>
-                <span class="ach-desc">Добываются поглаживанием котика, из посылок-сюрпризов и лопанием радужных пузырей. Открывают наряды в «Гардеробе».</span>
+                <span class="ach-title" style="color:#166534;" data-i18n="cur.yarn">Клубки пряжи</span>
+                <span class="ach-desc" data-i18n="curguide.yarnDesc">Добываются поглаживанием котика, из посылок-сюрпризов и лопанием радужных пузырей. Открывают наряды в «Гардеробе».</span>
               </div>
             </div>
           </div>
@@ -573,13 +574,13 @@
         <div class="modal-header-row">
           <div class="modal-title-wrap">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 4H17V9C17 11.8 14.8 14 12 14C9.2 14 7 11.8 7 9V4Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/><path d="M7 6H4C3.4 6 3 6.4 3 7C3 9 4.5 10.6 6.5 10.9M17 6H20C20.6 6 21 6.4 21 7C21 9 19.5 10.6 17.5 10.9" stroke="#b45309" stroke-width="1.2" stroke-linecap="round"/><path d="M10 14V17H14V14M8 20H16V17H8V20Z" fill="#d97706" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/></svg>
-            <span>Книга достижений</span>
+            <span data-i18n="ach.title">Книга достижений</span>
           </div>
           <button id="btn-close-achievements" class="btn-close-modal">✕</button>
         </div>
         <div class="modal-tabs-row">
-          <button class="modal-tab-btn active" data-ach-tab="achievements">🏆 Достижения</button>
-          <button class="modal-tab-btn" data-ach-tab="passport">🐾 Паспорт пекарни</button>
+          <button class="modal-tab-btn active" data-ach-tab="achievements" data-i18n="ach.tabAch">🏆 Достижения</button>
+          <button class="modal-tab-btn" data-ach-tab="passport" data-i18n="ach.tabPassport">🐾 Паспорт пекарни</button>
         </div>
         <div id="achievements-modal-list" class="modal-scroll-body"></div>
         <div id="passport-modal-list" class="modal-scroll-body hidden"></div>
@@ -592,7 +593,7 @@
         <div class="modal-header-row">
           <div class="modal-title-wrap">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/><path d="M12 2V4M12 20V22M4 12H2M22 12H20M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5" stroke="#64748b" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6" stroke="#64748b" stroke-width="1.5"/></svg>
-            <span>Настройки пекарни</span>
+            <span data-i18n="settings.title">Настройки пекарни</span>
           </div>
           <button id="btn-close-settings" class="btn-close-modal">✕</button>
         </div>
@@ -602,9 +603,9 @@
               <span id="sound-icon-indicator">
                 <span data-icon="sound_on" data-size="18"></span>
               </span>
-              <span>Звуковые эффекты</span>
+              <span data-i18n="settings.sfx">Звуковые эффекты</span>
             </span>
-            <button id="btn-toggle-sound" class="toggle-btn">ВКЛ</button>
+            <button id="btn-toggle-sound" class="toggle-btn" data-i18n="common.on">ВКЛ</button>
           </div>
 
           <div class="settings-row">
@@ -612,26 +613,26 @@
               <span id="music-icon-indicator">
                 <span data-icon="music_on" data-size="18"></span>
               </span>
-              <span>Фоновая музыка</span>
+              <span data-i18n="settings.music">Фоновая музыка</span>
             </span>
-            <button id="btn-toggle-music" class="toggle-btn">ВКЛ</button>
+            <button id="btn-toggle-music" class="toggle-btn" data-i18n="common.on">ВКЛ</button>
           </div>
 
           <div class="settings-row">
             <span class="settings-label">
               <span><span data-icon="gear" data-size="18"></span></span>
-              <span>Полный экран</span>
+              <span data-i18n="settings.fullscreen">Полный экран</span>
             </span>
-            <button id="btn-toggle-fullscreen" class="toggle-btn" type="button">ВКЛ</button>
+            <button id="btn-toggle-fullscreen" class="toggle-btn" type="button" data-i18n="common.on">ВКЛ</button>
           </div>
 
           <div class="reset-danger-box">
-            <div class="reset-warning-text">Сброс очистит всю выпечку, нанятых пекарей и гардероб!</div>
-            <button id="btn-prompt-reset" class="btn-danger-reset">Сбросить весь прогресс (Сброс игры)</button>
+            <div class="reset-warning-text" data-i18n="settings.resetWarn">Сброс очистит всю выпечку, нанятых пекарей и гардероб!</div>
+            <button id="btn-prompt-reset" class="btn-danger-reset" data-i18n="settings.resetBtn">Сбросить весь прогресс (Сброс игры)</button>
             <div id="reset-confirm-actions" style="display: none; flex-direction: column; gap: 5px;">
-              <div class="reset-confirm-title" style="font-size: 0.78rem; font-weight: 900; color: #991b1b;">Точно сбросить?</div>
-              <button id="btn-execute-reset" class="btn-danger-confirm">ДА, ОЧИСТИТЬ ВСЁ</button>
-              <button id="btn-cancel-reset" style="background: #e5e7eb; border: none; padding: 7px; border-radius: var(--radius-xs); font-weight: 700; cursor: pointer;">Отмена</button>
+              <div class="reset-confirm-title" style="font-size: 0.78rem; font-weight: 900; color: #991b1b;" data-i18n="settings.resetConfirmTitle">Точно сбросить?</div>
+              <button id="btn-execute-reset" class="btn-danger-confirm" data-i18n="settings.resetConfirmYes">ДА, ОЧИСТИТЬ ВСЁ</button>
+              <button id="btn-cancel-reset" style="background: #e5e7eb; border: none; padding: 7px; border-radius: var(--radius-xs); font-weight: 700; cursor: pointer;" data-i18n="settings.resetCancel">Отмена</button>
             </div>
           </div>
         </div>
@@ -644,14 +645,15 @@
         <span data-icon="trophy" data-size="22"></span>
       </div>
       <div class="toast-body">
-        <div id="toast-badge-slot" class="toast-badge">Новое достижение!</div>
-        <div id="toast-title" class="toast-title">Мастер-разминатель</div>
+        <div id="toast-badge-slot" class="toast-badge" data-i18n="ach.toastBadge">Новое достижение!</div>
+        <div id="toast-title" class="toast-title" data-i18n="ach.click_master.title">Мастер-разминатель</div>
         <div id="toast-reward" class="toast-reward"></div>
       </div>
     </div>
   </div>
 
   <!-- Игровые скрипты: строгий порядок зависимостей -->
+  <script defer src="js/i18n.js"></script>
   <script defer src="js/icons.js"></script>
   <script defer src="js/config.js"></script>
   <script defer src="js/sound.js"></script>

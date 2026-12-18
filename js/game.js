@@ -4,6 +4,16 @@
    Зависит от: js/icons.js, js/config.js, js/sound.js, js/state.js
    =========================================================================== */
 
+    /* Патч 3: короткий доступ к строкам интерфейса из игровой логики */
+    function uiText(key, fallback) {
+      const i18n = window.I18N;
+      if (i18n && typeof i18n.t === 'function') {
+        const val = i18n.t(key);
+        if (val && val !== key) return val;
+      }
+      return fallback;
+    }
+
     function getGeneratorMilestoneMultiplier(count) {
       let milestoneMult = 1;
       if (count >= 25) milestoneMult *= 2;
@@ -193,7 +203,7 @@
         progress = Math.min(1, Math.max(0, (currentLevel - prevMilestone) / (nextMilestone - prevMilestone)));
         progressText = `${currentLevel}/${nextMilestone}`;
       } else {
-        progressText = `${currentLevel}/200 (МАКС)`;
+        progressText = `${currentLevel}/200 (${(typeof I18N !== 'undefined' ? I18N.t('common.maxUpper') : 'МАКС')})`;
       }
 
       return {
@@ -487,7 +497,7 @@
         const cRect = container.getBoundingClientRect();
         const fEl = document.createElement('div');
         fEl.className = 'floating-number crit';
-        fEl.textContent = `+${formatNumber(critReward)} КРИТ!`;
+        fEl.textContent = `+${formatNumber(critReward)} ${uiText('game.critSuffix', 'КРИТ!')}`;
         fEl.style.left = `${posX - cRect.left}px`;
         fEl.style.top = `${posY - cRect.top}px`;
         fEl.style.setProperty('--dx', `${(Math.random() - 0.5) * 35}px`);

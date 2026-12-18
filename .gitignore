@@ -15,3 +15,10 @@ node_modules/
 # Локальные секреты и отчёты
 .env
 *.log
+
+# Память агента, бэкапы и архивы сборок
+.project_memory.json
+*.bak*
+*.zip
+.trash/
+.undo_cache/

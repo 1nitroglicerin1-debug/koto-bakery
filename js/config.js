@@ -895,6 +895,50 @@
 /* === Экспорт в глобальную область (window) ===
    const на верхнем уровне скрипта не попадает в window автоматически,
    поэтому явно пробрасываем каждое имя, чтобы им пользовались другие модули. */
+/* === Патч 3: локализация справочников ===
+   ID, ключи localStorage и числовые параметры остаются языконезависимыми.
+   Текстовые поля (name/desc/title/bonusText/...) — аксессоры, которые тянут
+   строку из I18N по ключу `${prefix}.${id}.${field}`. Если I18N нет,
+   возвращается исходная русская строка. */
+window.attachI18n = function attachI18n(target, prefix, fields, keyFor) {
+  if (!target) return target;
+  fields.forEach((field) => {
+    const ru = target[field];
+    if (typeof ru !== 'string') return;
+    Object.defineProperty(target, field, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        const i18n = window.I18N;
+        if (!i18n || typeof i18n.has !== 'function') return ru;
+        const key = keyFor ? keyFor(field, target.id) : `${prefix}.${target.id}.${field}`;
+        if (key && i18n.has(key)) return i18n.t(key);
+        return ru;
+      }
+    });
+  });
+  return target;
+};
+function i18nArray(list, prefix, fields, keyFor) {
+  if (Array.isArray(list)) list.forEach((it) => window.attachI18n(it, prefix, fields, keyFor));
+  return list;
+}
+
+/* Имена в словаре лежат как `<prefix>.<id>` (gen.lapkolap, perk.start_van),
+   поля — как `<prefix>.<id>.<field>` (perk.start_van.desc, ach.*.title).
+   Исключения: bonusText локаций — locbonus.<id>, bonusDesc гардероба — item.<id>.bonus. */
+i18nArray(LOCATIONS_CONFIG, 'loc', ['name', 'bonusText'], (field, id) => (field === 'bonusText' ? `locbonus.${id}` : `loc.${id}`));
+i18nArray(CAT_SKINS_CATALOG, 'skin', ['name'], (field, id) => `skin.${id}`);
+i18nArray(WARDROBE_CATALOG.head, 'item', ['name', 'bonusDesc', 'desc'], (field, id) => (field === 'bonusDesc' ? `item.${id}.bonus` : `item.${id}.${field}`));
+i18nArray(WARDROBE_CATALOG.neck, 'item', ['name', 'bonusDesc', 'desc'], (field, id) => (field === 'bonusDesc' ? `item.${id}.bonus` : `item.${id}.${field}`));
+Object.keys(GENERATORS_CONFIG).forEach((id) => {
+  window.attachI18n(Object.assign(GENERATORS_CONFIG[id], { id }), 'gen', ['name'], (field, gid) => `gen.${gid}`);
+});
+Object.keys(PRESTIGE_PERKS_CONFIG).forEach((id) => {
+  window.attachI18n(PRESTIGE_PERKS_CONFIG[id], 'perk', ['name', 'desc'], (field, pid) => (field === 'name' ? `perk.${pid}` : `perk.${pid}.desc`));
+});
+i18nArray(ACHIEVEMENTS_CONFIG, 'ach', ['title', 'desc'], (field, id) => `ach.${id}.${field}`);
+
 window.KotoApp = window.KotoApp || {};
 window.STORAGE_KEY = STORAGE_KEY;
 window.FEVER_CIRCUMFERENCE = FEVER_CIRCUMFERENCE;

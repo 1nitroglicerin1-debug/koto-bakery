@@ -250,45 +250,65 @@
         return createInitialState();
       }
     }
-    /* Форматирование чисел и таймеров */
-    const NUMBER_SUFFIXES = ['', ' тыс.', ' млн.', ' млрд.', ' трлн.', ' квдр.', ' квнт.'];
+     /* Форматирование чисел и таймеров.
+        Патч 3: суффиксы и единицы времени берутся из I18N по ключам num.s0..num.s6,
+        num.unitH/Min/Sec; для ru остаются «тыс./млн/млрд/трлн», для en/tr — K/M/B/T. */
+     const NUMBER_SUFFIXES = ['', ' тыс.', ' млн.', ' млрд.', ' трлн.', ' квдр.', ' квнт.'];
 
-    function formatNumber(num) {
-      if (typeof num !== 'number' || !Number.isFinite(num) || Number.isNaN(num) || num <= 0) {
-        return '0';
-      }
-      if (num < 1000) {
-        return Math.floor(num).toLocaleString('ru-RU');
-      }
-      const tier = Math.floor(Math.log10(num) / 3);
-      if (tier < NUMBER_SUFFIXES.length) {
-        const suffix = NUMBER_SUFFIXES[tier];
-        const scale = Math.pow(10, tier * 3);
-        const scaled = num / scale;
-        let decimals = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
-        return `${scaled.toFixed(decimals)}${suffix}`;
-      }
-      return num.toExponential(2).replace('e+', 'e');
-    }
+     function i18nText(key, fallback) {
+       const i18n = window.I18N;
+       if (i18n && typeof i18n.t === 'function') {
+         const val = i18n.t(key);
+         if (val && val !== key) return val;
+       }
+       return fallback;
+     }
 
-    function formatTime(totalSeconds, mode = 'timer') {
-      const safeSeconds = Math.max(0, Math.floor(totalSeconds));
-      const hours = Math.floor(safeSeconds / 3600);
-      const minutes = Math.floor((safeSeconds % 3600) / 60);
-      const seconds = safeSeconds % 60;
+     function getNumberSuffixes() {
+       return [0, 1, 2, 3, 4, 5, 6].map((i) => i18nText(`num.s${i}`, NUMBER_SUFFIXES[i] || ''));
+     }
 
-      if (mode === 'duration') {
-        const parts = [];
-        if (hours > 0) parts.push(`${hours} ч`);
-        if (minutes > 0 || hours > 0) parts.push(`${minutes} мин`);
-        if (parts.length === 0) parts.push(`${seconds} сек`);
-        return parts.join(' ');
-      }
+     function formatNumber(num) {
+       if (typeof num !== 'number' || !Number.isFinite(num) || Number.isNaN(num) || num <= 0) {
+         return '0';
+       }
+        if (num < 1000) {
+          const lang = (window.I18N && typeof window.I18N.getLang === 'function') ? window.I18N.getLang() : 'ru';
+          return Math.floor(num).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US');
+        }
+       const suffixes = getNumberSuffixes();
+       const tier = Math.floor(Math.log10(num) / 3);
+       if (tier < suffixes.length) {
+         const suffix = suffixes[tier] || '';
+         const scale = Math.pow(10, tier * 3);
+         const scaled = num / scale;
+         let decimals = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+         return `${scaled.toFixed(decimals)}${suffix}`;
+       }
+       return num.toExponential(2).replace('e+', 'e');
+     }
 
-      const mm = String(minutes).padStart(2, '0');
-      const ss = String(seconds).padStart(2, '0');
-      return hours > 0 ? `${String(hours).padStart(2, '0')}:${mm}:${ss}` : `${mm}:${ss}`;
-    }
+     function formatTime(totalSeconds, mode = 'timer') {
+       const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+       const hours = Math.floor(safeSeconds / 3600);
+       const minutes = Math.floor((safeSeconds % 3600) / 60);
+       const seconds = safeSeconds % 60;
+
+       if (mode === 'duration') {
+         const uH = i18nText('num.unitH', 'ч');
+         const uM = i18nText('num.unitMin', 'мин');
+         const uS = i18nText('num.unitSec', 'сек');
+         const parts = [];
+         if (hours > 0) parts.push(`${hours} ${uH}`);
+         if (minutes > 0 || hours > 0) parts.push(`${minutes} ${uM}`);
+         if (parts.length === 0) parts.push(`${seconds} ${uS}`);
+         return parts.join(' ');
+       }
+
+       const mm = String(minutes).padStart(2, '0');
+       const ss = String(seconds).padStart(2, '0');
+       return hours > 0 ? `${String(hours).padStart(2, '0')}:${mm}:${ss}` : `${mm}:${ss}`;
+     }
 
 
 

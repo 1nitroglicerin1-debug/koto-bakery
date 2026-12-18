@@ -27,18 +27,18 @@
     const GENERATORS_CONFIG = {
       /* Патч 2.3: baseCost ×2 по всем пекарям — старт (0–3 мин) становится
          кликовым (≈52–60% дохода кликом), пассив выходит вперёд с 2-го филиала. */
-      lapkolap: { name: 'Лапколап', baseCost: 100, baseRate: 1, costGrowthRate: 1.12 },
-      mur_pech: { name: 'Мур-Печь', baseCost: 1200, baseRate: 8, costGrowthRate: 1.12 },
-      ponchik_master: { name: 'Пончик-Мастер', baseCost: 6800, baseRate: 36, costGrowthRate: 1.12 },
-      kot_barista: { name: 'Кот-Бариста', baseCost: 40000, baseRate: 160, costGrowthRate: 1.13 },
-      courier: { name: 'Курьер', baseCost: 240000, baseRate: 760, costGrowthRate: 1.14 },
-      chef_murych: { name: 'Шеф Мурыч', baseCost: 1440000, baseRate: 3600, costGrowthRate: 1.14 },
-      croissant_factory: { name: 'Круассан-фабрика', baseCost: 8600000, baseRate: 17500, costGrowthRate: 1.14 },
-      brioche_lord: { name: 'Бриошь-Лорд', baseCost: 52000000, baseRate: 86000, costGrowthRate: 1.14 },
-      molecular_chef: { name: 'Молекулярный шеф', baseCost: 320000000, baseRate: 430000, costGrowthRate: 1.15 },
-      cyber_autoclave: { name: 'Кибер-Пекарь 3000', baseCost: 2000000000, baseRate: 2200000, costGrowthRate: 1.15 },
-      nebular_baker: { name: 'Небулярный пекарь', baseCost: 13000000000, baseRate: 11500000, costGrowthRate: 1.16 },
-      astral_portal: { name: 'Портал пряностей', baseCost: 84000000000, baseRate: 62000000, costGrowthRate: 1.16 }
+      lapkolap: { name: 'Pawclap', baseCost: 100, baseRate: 1, costGrowthRate: 1.12 },
+      mur_pech: { name: 'Purr-Oven', baseCost: 1200, baseRate: 8, costGrowthRate: 1.12 },
+      ponchik_master: { name: 'Donut Master', baseCost: 6800, baseRate: 36, costGrowthRate: 1.12 },
+      kot_barista: { name: 'Cat Barista', baseCost: 40000, baseRate: 160, costGrowthRate: 1.13 },
+      courier: { name: 'Courier', baseCost: 240000, baseRate: 760, costGrowthRate: 1.14 },
+      chef_murych: { name: 'Chef Murych', baseCost: 1440000, baseRate: 3600, costGrowthRate: 1.14 },
+      croissant_factory: { name: 'Croissant Factory', baseCost: 8600000, baseRate: 17500, costGrowthRate: 1.14 },
+      brioche_lord: { name: 'Brioche Lord', baseCost: 52000000, baseRate: 86000, costGrowthRate: 1.14 },
+      molecular_chef: { name: 'Molecular Chef', baseCost: 320000000, baseRate: 430000, costGrowthRate: 1.15 },
+      cyber_autoclave: { name: 'Cyber Baker 3000', baseCost: 2000000000, baseRate: 2200000, costGrowthRate: 1.15 },
+      nebular_baker: { name: 'Nebular Baker', baseCost: 13000000000, baseRate: 11500000, costGrowthRate: 1.16 },
+      astral_portal: { name: 'Spice Portal', baseCost: 84000000000, baseRate: 62000000, costGrowthRate: 1.16 }
     };
 
     const GENERATOR_ICONS = {
@@ -61,10 +61,10 @@
     const LOCATIONS_CONFIG = [
     {
       id: 'loc_0',
-      name: 'Уютная кухня',
+      name: 'Cozy Kitchen',
       icon: getSvgIcon('home', 14),
       reqCookies: 0,
-      bonusText: 'Базовая выпечка',
+      bonusText: 'Basic baking',
       cpsMultiplier: 1.0,
       clickBonus: 0,
       bgClass: 'bg-loc-kitchen',
@@ -74,10 +74,10 @@
     },
     {
       id: 'loc_1',
-      name: 'Городское кафе',
+      name: 'City Cafe',
       icon: getSvgIcon('coffee', 14),
       reqCookies: 400000000,
-      bonusText: '+100% выпечка / +5 к клику',
+      bonusText: '+100% baking / +5 click',
       cpsMultiplier: 2.0,
       clickBonus: 5,
       bgClass: 'bg-loc-cafe',
@@ -87,10 +87,10 @@
     },
     {
       id: 'loc_2',
-      name: 'Королевский дворец',
+      name: 'Royal Palace',
       icon: getSvgIcon('crown', 14),
       reqCookies: 110264278386295,
-      bonusText: '+350% выпечка / +25 к клику',
+      bonusText: '+350% baking / +25 click',
       cpsMultiplier: 4.5,
       clickBonus: 25,
       bgClass: 'bg-loc-palace',
@@ -100,10 +100,10 @@
     },
     {
       id: 'loc_3',
-      name: 'Кондитерская Мишлен',
+      name: 'Michelin Patisserie',
       icon: getSvgIcon('star', 14),
       reqCookies: 18377379731049325,
-      bonusText: '+1000% выпечка / +100 к клику',
+      bonusText: '+1000% baking / +100 click',
       cpsMultiplier: 11.0,
       clickBonus: 100,
       bgClass: 'bg-loc-michelin',
@@ -113,10 +113,10 @@
     },
     {
       id: 'loc_4',
-      name: 'Кибер-Пекарня 2077',
+      name: 'Cyber Bakery 2077',
       icon: getSvgIcon('lightning', 14),
       reqCookies: 611023241236615700,
-      bonusText: '+2500% выпечка / +500 к клику',
+      bonusText: '+2500% baking / +500 click',
       cpsMultiplier: 26.0,
       clickBonus: 500,
       bgClass: 'bg-loc-cyber',
@@ -126,10 +126,10 @@
     },
     {
       id: 'loc_5',
-      name: 'Астральная Обсерватория',
+      name: 'Astral Observatory',
       icon: getSvgIcon('star', 14),
       reqCookies: 4000000000000000000,
-      bonusText: '+7500% выпечка / +2000 к клику',
+      bonusText: '+7500% baking / +2000 click',
       cpsMultiplier: 76.0,
       clickBonus: 2000,
       bgClass: 'bg-loc-astral',
@@ -179,12 +179,12 @@
 
     /* 6 скинов котика */
     const CAT_SKINS_CATALOG = [
-      { id: 'default', name: 'Стандартный', color: 'linear-gradient(135deg, #FFFDF9 0%, #FEDAC2 50%, #DE9168 100%)' },
-      { id: 'pink', name: 'Розовый зефир', color: 'linear-gradient(135deg, #FFF1F2 0%, #FBCFE8 50%, #F472B6 100%)' },
-      { id: 'black', name: 'Дымчатый британец', color: 'linear-gradient(135deg, #F1F5F9 0%, #CBD5E1 50%, #94A3B8 100%)' },
-      { id: 'ginger', name: 'Рыжий имбирь', color: 'linear-gradient(135deg, #FFFBEB 0%, #FED7AA 50%, #FB923C 100%)' },
-      { id: 'blue', name: 'Мятно-голубой', color: 'linear-gradient(135deg, #F0F9FF 0%, #BAE6FD 50%, #7DD3FC 100%)' },
-      { id: 'green', name: 'Фисташковый чай', color: 'linear-gradient(135deg, #F7FEE7 0%, #BBF7D0 50%, #86EFAC 100%)' }
+      { id: 'default', name: 'Classic', color: 'linear-gradient(135deg, #FFFDF9 0%, #FEDAC2 50%, #DE9168 100%)' },
+      { id: 'pink', name: 'Pink Marshmallow', color: 'linear-gradient(135deg, #FFF1F2 0%, #FBCFE8 50%, #F472B6 100%)' },
+      { id: 'black', name: 'Smoky British', color: 'linear-gradient(135deg, #F1F5F9 0%, #CBD5E1 50%, #94A3B8 100%)' },
+      { id: 'ginger', name: 'Ginger Spice', color: 'linear-gradient(135deg, #FFFBEB 0%, #FED7AA 50%, #FB923C 100%)' },
+      { id: 'blue', name: 'Mint Blue', color: 'linear-gradient(135deg, #F0F9FF 0%, #BAE6FD 50%, #7DD3FC 100%)' },
+      { id: 'green', name: 'Pistachio Tea', color: 'linear-gradient(135deg, #F7FEE7 0%, #BBF7D0 50%, #86EFAC 100%)' }
     ];
 
     /* Полный каталог гардероба с пассивными бонусами */
@@ -193,13 +193,13 @@
         /* 1-й блок: Базовые вещи (Локация 1: Уютная кухня) */
         {
           id: 'chef_hat_1',
-          name: 'Поварской колпачок',
+          name: 'Chef Cap',
           iconSvg: 'wardrobe-icon-chef-hat',
           cost: 0,
           currency: 'yarn',
           isBase: true,
-          bonusDesc: 'Базовый',
-          desc: 'Уютная шапочка из плотной ткани для выпечки булочек',
+          bonusDesc: 'Basic',
+          desc: 'A cozy thick-cloth cap for baking buns',
           svg: `
             <g id="acc-chef_hat_1">
               <path d="M 76 62 C 66 48, 70 34, 86 34 C 92 24, 108 24, 114 34 C 130 34, 134 48, 124 62 Z" 
@@ -215,13 +215,13 @@
         /* 2-й блок: Награды за филиалы/престиж (Локации 2 -> 6) */
         {
           id: 'chef_hat_2',
-          name: 'Высокий колпак шефа',
+          name: 'Tall Chef Hat',
           icon: getSvgIcon('baker', 28),
           cost: 0,
           currency: 'yarn',
           unlockStage: 1,
-          bonusDesc: '+3% к доходу',
-          desc: 'Классический высокий шефский колпак со строгими складками',
+          bonusDesc: '+3% income',
+          desc: 'A classic tall chef hat with crisp pleats',
           svg: `
             <g id="acc-chef_hat_2">
               <path d="M 82 58 C 76 38, 80 14, 94 14 C 98 6, 106 6, 110 14 C 124 14, 128 38, 122 58 Z" 
@@ -235,13 +235,13 @@
         },
         {
           id: 'beret_royal',
-          name: 'Бордовый берет с пером',
+          name: 'Burgundy Beret with Feather',
           iconSvg: 'wardrobe-icon-beret',
           cost: 0,
           currency: 'yarn',
           unlockStage: 2,
-          bonusDesc: '+4% ко всем доходам',
-          desc: 'Церемониальный берет шеф-мастера с золотой брошью и пушистым пером',
+          bonusDesc: '+4% to all income',
+          desc: 'A ceremonial master-chef beret with a gold brooch and a fluffy feather',
           svg: `
             <g id="acc-beret_royal">
               <path d="M 78 48 C 72 34, 86 22, 108 24 C 130 20, 144 30, 140 44 C 136 50, 126 52, 118 51 C 104 48, 88 50, 78 48 Z" 
@@ -254,13 +254,13 @@
         },
         {
           id: 'gold_crown',
-          name: 'Корона Мишлен',
+          name: 'Michelin Crown',
           icon: getSvgIcon('crown', 28),
           cost: 0,
           currency: 'yarn',
           unlockStage: 3,
-          bonusDesc: '+6% ко всем доходам',
-          desc: 'Сверкающая золотая тиара с тремя рубинами высшей кондитерской пробы',
+          bonusDesc: '+6% to all income',
+          desc: 'A sparkling gold tiara with three rubies of the highest pastry grade',
           svg: `
             <g id="acc-gold_crown">
               <path d="M 72 50 L 68 28 L 84 37 L 100 18 L 116 37 L 132 28 L 128 50 Z" 
@@ -274,26 +274,26 @@
         },
         {
           id: 'cyber_visor',
-          name: 'Кибер-визор 2077',
+          name: 'Cyber Visor 2077',
           iconSvg: 'wardrobe-icon-visor',
           cost: 0,
           currency: 'yarn',
           unlockStage: 4,
-          bonusDesc: '+8% к силе клика',
-          desc: 'Неоновый голографический дисплей с проекцией прицела и данных выпечки',
+          bonusDesc: '+8% click power',
+          desc: 'A neon holographic display projecting a reticle and baking data',
           svg: `
             <g id="acc-cyber_visor">
-              <!-- Опущен на 3px вниз (y: 94..110) ровно по линии прищуренных глаз -->
+              <!-- Lowered by 3px (y: 94..110) exactly along the squinting eye line -->
               <polygon points="48,94 152,94 145,110 55,110" 
                        fill="rgba(6, 182, 212, 0.68)" stroke="#0891b2" stroke-width="2.2" filter="drop-shadow(0 0 8px rgba(6,182,212,0.9))" />
-              <!-- Глянцевый световой блик -->
+              <!-- Glossy light highlight -->
               <polygon points="56,96 82,96 70,108 52,108" fill="#ffffff" opacity="0.35" />
               <polygon points="86,96 94,96 84,108 76,108" fill="#ffffff" opacity="0.2" />
-              <!-- Центральный видоискатель -->
+              <!-- Center viewfinder -->
               <path d="M 94 99 L 92 99 L 92 105 L 94 105" fill="none" stroke="#ecfeff" stroke-width="1.2" opacity="0.85" />
               <path d="M 106 99 L 108 99 L 108 105 L 106 105" fill="none" stroke="#ecfeff" stroke-width="1.2" opacity="0.85" />
               <circle cx="100" cy="102" r="1.6" fill="#ecfeff" />
-              <!-- Диоды -->
+              <!-- Diodes -->
               <circle cx="136" cy="102" r="1.4" fill="#a5f3fc" />
               <circle cx="140" cy="102" r="1.4" fill="#a5f3fc" />
             </g>
@@ -301,16 +301,16 @@
         },
         {
           id: 'astral_halo',
-          name: 'Астральный нимб',
+          name: 'Astral Halo',
           iconSvg: 'wardrobe-icon-halo',
           cost: 0,
           currency: 'yarn',
           unlockStage: 5,
-          bonusDesc: '+10% ко всем доходам',
-          desc: 'Пульсирующее кольцо космической энергии с парящими вокруг звездами',
+          bonusDesc: '+10% to all income',
+          desc: 'A pulsing ring of cosmic energy with stars floating around it',
           svg: `
             <g id="acc-astral_halo">
-              <!-- Поднят выше кончиков ушей (y: 17), чтобы не задевать их -->
+              <!-- Raised above the ear tips (y: 17) so it does not touch them -->
               <ellipse cx="100" cy="17" rx="42" ry="11" fill="none" stroke="#c084fc" stroke-width="3" 
                        stroke-dasharray="12,6" filter="drop-shadow(0 0 10px rgba(192,132,252,0.95))" />
               
@@ -332,12 +332,12 @@
         /* 3-й блок: Покупные аксессуары за клубки пряжи (по возрастанию цены: 3 -> 5 -> 8 -> 12 -> 16 -> 25) */
         {
           id: 'glasses_cool',
-          name: 'Крутые очки',
+          name: 'Cool Shades',
           iconSvg: 'wardrobe-icon-glasses',
           cost: 3,
           currency: 'yarn',
-          bonusDesc: '+5% к клику',
-          desc: 'Глянцевые черные очки с красивыми белыми бликами',
+          bonusDesc: '+5% click',
+          desc: 'Glossy black glasses with sharp white highlights',
           svg: `
             <g id="acc-glasses_cool">
               <rect x="46" y="94" width="46" height="22" rx="5" fill="#111827" stroke="#000000" stroke-width="2.5" />
@@ -354,12 +354,12 @@
         },
         {
           id: 'red_bow',
-          name: 'Красный бантик',
+          name: 'Red Bow',
           icon: getSvgIcon('bow', 28),
           cost: 5,
           currency: 'yarn',
-          bonusDesc: '+2 сек Лихорадки',
-          desc: 'Яркий и объёмный красный бант у левого ушка котика',
+          bonusDesc: '+2 sec of Fever',
+          desc: 'A bright, voluminous red bow by the cat’s left ear',
           svg: `
             <g id="acc-red_bow">
               <ellipse cx="44" cy="58" rx="12" ry="8" fill="#E11D48" stroke="#881337" stroke-width="2.4" transform="rotate(-15 44 58)" />
@@ -375,12 +375,12 @@
         },
         {
           id: 'flower_wreath',
-          name: 'Венок из сакуры',
+          name: 'Sakura Wreath',
           icon: getSvgIcon('flower', 28),
           cost: 8,
           currency: 'yarn',
-          bonusDesc: '+3% к доходу',
-          desc: 'Пышный веночек из нежных розовых цветков с листочками',
+          bonusDesc: '+3% income',
+          desc: 'A lush little wreath of soft pink blossoms and leaves',
           svg: `
             <g id="acc-flower_wreath">
               <path d="M 75 58 Q 100 48 125 58" fill="none" stroke="#65A30D" stroke-width="2.8" stroke-linecap="round" />
@@ -416,12 +416,12 @@
         },
         {
           id: 'devil_horns',
-          name: 'Озорной чертёнок',
+          name: 'Playful Imp',
           icon: getSvgIcon('devil', 28),
           cost: 12,
           currency: 'yarn',
-          bonusDesc: '+10% к улову рыбки',
-          desc: 'Симпатичные рубиновые рожки на лобике и хвостик со стрелочкой',
+          bonusDesc: '+10% fish catch',
+          desc: 'Cute ruby horns on the forehead and a little arrow tail',
           svg: `
             <g id="acc-devil_horns">
               <path d="M 148 165 C 168 162, 182 148, 178 132 C 175 124, 166 122, 169 114 C 172 107, 182 106, 186 111" 
@@ -442,12 +442,12 @@
         },
         {
           id: 'love_hearts',
-          name: 'Парящие сердечки',
+          name: 'Floating Hearts',
           icon: getSvgIcon('heart', 28),
           cost: 16,
           currency: 'yarn',
-          bonusDesc: '+5% к Лихорадке',
-          desc: 'Три нежных парящих сердечка вокруг довольного котика',
+          bonusDesc: '+5% Fever',
+          desc: 'Three gentle hearts floating around the happy cat',
           svg: `
             <g id="acc-love_hearts">
               <g transform="translate(38, 38)">
@@ -478,26 +478,26 @@
         },
         {
           id: 'magic_tophat',
-          name: 'Цилиндр фокусника',
+          name: 'Magician Top Hat',
           iconSvg: 'wardrobe-icon-tophat',
           cost: 25,
           currency: 'yarn',
-          bonusDesc: '+5% ко всем доходам',
-          desc: 'Шелковый вечерний цилиндр с фиолетовой лентой и золотой пряжкой',
+          bonusDesc: '+5% to all income',
+          desc: 'A silk evening top hat with a purple band and a gold buckle',
           svg: `
             <g id="acc-magic_tophat">
-              <!-- Поля цилиндра -->
+              <!-- Top hat brim -->
               <ellipse cx="100" cy="54" rx="36" ry="7" fill="#1e1b4b" stroke="#0f172a" stroke-width="2.5" />
-              <!-- Тулья цилиндра -->
+              <!-- Top hat crown -->
               <path d="M 74 52 L 77 18 C 77 16, 85 14, 100 14 C 115 14, 123 16, 123 18 L 126 52 Z" 
                     fill="#1e1b4b" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
               <ellipse cx="100" cy="18" rx="23" ry="5.5" fill="#312e81" stroke="#0f172a" stroke-width="1.8" />
-              <!-- Шёлковая фиолетовая лента -->
+              <!-- Purple silk band -->
               <path d="M 74.5 44 C 84 46, 116 46, 125.5 44 L 126 51 C 116 53, 84 53, 74 51 Z" fill="#9333ea" />
-              <!-- Золотая пряжка -->
+              <!-- Golden buckle -->
               <rect x="94" y="43" width="12" height="9" rx="2" fill="#fbbf24" stroke="#b45309" stroke-width="1.2" />
               <rect x="97" y="45.5" width="6" height="4" rx="1" fill="#1e1b4b" />
-              <!-- Магические искры над шляпой -->
+              <!-- Magic sparks above the hat -->
               <circle cx="68" cy="22" r="1.8" fill="#fde047" opacity="0.85" />
               <circle cx="132" cy="28" r="1.5" fill="#fde047" opacity="0.85" />
             </g>
@@ -508,26 +508,26 @@
         /* 1-й блок: Базовые вещи (Локация 1: Уютная кухня) */
         {
           id: 'neck_none',
-          name: 'Без украшений',
+          name: 'No Accessories',
           icon: getSvgIcon('cancel', 26),
           cost: 0,
           currency: 'yarn',
           isBase: true,
-          bonusDesc: 'По умолчанию',
-          desc: 'Оставить животик и подбородок котика свободными',
+          bonusDesc: 'Default',
+          desc: 'Keep the cat’s belly and chin clear',
           svg: ''
         },
 
         /* 2-й блок: Награды за филиалы/престиж (Локации 2 -> 6) */
         {
           id: 'red_bowtie',
-          name: 'Шейная бабочка',
+          name: 'Neck Bow Tie',
           icon: getSvgIcon('bow', 28),
           cost: 0,
           currency: 'yarn',
           unlockStage: 1,
-          bonusDesc: '+3% к клику',
-          desc: 'Элегантная красная бабочка с золотым зажимом на пузике',
+          bonusDesc: '+3% click',
+          desc: 'An elegant red bow tie with a gold clasp on the belly',
           svg: `
             <g id="acc-red_bowtie">
               <polygon points="90,138 100,141 90,145" fill="#E11D48" stroke="#881337" stroke-width="1.8" />
@@ -538,16 +538,16 @@
         },
         {
           id: 'gold_medal',
-          name: 'Золотой орден шефа',
+          name: 'Chef Gold Medal',
           iconSvg: 'wardrobe-icon-order',
           cost: 0,
           currency: 'yarn',
           unlockStage: 2,
-          bonusDesc: '+15% к улову рыбки',
-          desc: 'Приколотый золотой орден с кошачьей лапкой прямо на манишке',
+          bonusDesc: '+15% fish catch',
+          desc: 'A pinned gold medal with a cat paw on the chest',
           svg: `
             <g id="acc-gold_medal" pointer-events="none">
-              <!-- Смещено левее на x: 72 (было 82), лежит строго по левой стороне манишки -->
+              <!-- Shifted left to x: 72 (was 82), sits strictly on the left side of the bib -->
               <circle cx="72" cy="136" r="9.5" fill="url(#goldMedalBroochGrad)" stroke="#3D2314" stroke-width="1.6" />
               <circle cx="72" cy="136" r="7.4" fill="none" stroke="#B45309" stroke-width="0.75" stroke-dasharray="1.5,1.2" />
               <ellipse cx="72" cy="137.3" rx="3.0" ry="2.2" fill="#B45309" />
@@ -560,13 +560,13 @@
         },
         {
           id: 'ruby_collar',
-          name: 'Рубиновое колье',
+          name: 'Ruby Collar',
           icon: getSvgIcon('heart', 28),
           cost: 0,
           currency: 'yarn',
           unlockStage: 3,
-          bonusDesc: '+5% к клику',
-          desc: 'Тёмно-изумрудный бархатный ошейник с сияющим огранённым рубином',
+          bonusDesc: '+5% click',
+          desc: 'A red velvet collar with a ruby stone in a gold setting',
           svg: `
             <g id="acc-ruby_collar" pointer-events="none">
               <path d="M 52 142 Q 100 160 148 142" fill="none" stroke="#064e3b" stroke-width="4" stroke-linecap="round" />
@@ -577,13 +577,13 @@
         },
         {
           id: 'neon_choker',
-          name: 'Кибер-ошейник',
+          name: 'Neon Choker',
           icon: getSvgIcon('lightning', 28),
           cost: 0,
           currency: 'yarn',
           unlockStage: 4,
-          bonusDesc: '+5% к выпечке пекарей',
-          desc: 'Матовый неоновый чокер с микрочипом и светодиодным питанием',
+          bonusDesc: '+8% click power',
+          desc: 'A glowing cyberpunk band with neon inlays',
           svg: `
             <g id="acc-neon_choker" pointer-events="none">
               <path d="M 52 142 Q 100 160 148 142" fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" />
@@ -595,13 +595,13 @@
         },
         {
           id: 'star_pendant',
-          name: 'Кулон «Сверхновая»',
+          name: 'Star Pendant',
           icon: getSvgIcon('star', 28),
           cost: 0,
           currency: 'yarn',
           unlockStage: 5,
-          bonusDesc: '+20% к улову рыбки',
-          desc: 'Фрагмент настоящей метеоритной пыли в филигранной платиновой оправе',
+          bonusDesc: '+12% to all income',
+          desc: 'A shining star pendant on a thin chain',
           svg: `
             <g id="acc-star_pendant" pointer-events="none">
               <path d="M 56 140 Q 100 156 144 140" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" />
@@ -614,12 +614,12 @@
         /* Покупные аксессуары для шеи за клубки пряжи */
         {
           id: 'bell_collar',
-          name: 'Бубенчик на ленточке',
+          name: 'Bell Collar',
           icon: getSvgIcon('bell', 28),
           cost: 15,
           currency: 'yarn',
-          bonusDesc: '+20% к частоте посылок-сюрпризов',
-          desc: 'Маленький звенящий бубенчик на нежной ленточке',
+          bonusDesc: '+5% fish catch',
+          desc: 'A soft collar with a gold bell you can hear from afar',
           effect: { boxSpawnRateBonus: 0.2 },
           svg: `
             <g id="acc-bell_collar" pointer-events="none">
@@ -632,12 +632,12 @@
         },
         {
           id: 'knit_scarf',
-          name: 'Вязаный шарф',
+          name: 'Knitted Scarf',
           icon: getSvgIcon('herb', 28),
           cost: 40,
           currency: 'yarn',
-          bonusDesc: '+5 сек к длительности Сна и Мурчания',
-          desc: 'Тёплый вязаный шарф из муршерстяных ниток',
+          bonusDesc: '+4% baking',
+          desc: 'A warm striped scarf knitted by caring paws',
           effect: { sleepAndPurrDurationBonus: 5 },
           svg: `
             <g id="acc-knit_scarf" pointer-events="none">
@@ -650,12 +650,12 @@
         },
         {
           id: 'barista_bowtie',
-          name: 'Бабочка бариста',
+          name: 'Barista Bow Tie',
           icon: getSvgIcon('bow', 28),
           cost: 80,
           currency: 'yarn',
-          bonusDesc: '+15% времени на Срочные контракты',
-          desc: 'Стильная бабочка настоящего кофейного мастера',
+          bonusDesc: '+15% contract time',
+          desc: 'A neat coffee-toned bow tie for urgent orders',
           effect: { contractTimeBonus: 0.15 },
           svg: `
             <g id="acc-barista_bowtie" pointer-events="none">
@@ -669,12 +669,12 @@
         },
         {
           id: 'neon_collar',
-          name: 'Неоновый ошейник',
+          name: 'Rainbow Collar',
           icon: getSvgIcon('lightning', 28),
           cost: 150,
           currency: 'yarn',
-          bonusDesc: 'x2 награда за радужные пузыри',
-          desc: 'Светящийся ошейник цвета радужной глазури',
+          bonusDesc: 'x2 reward for rainbow bubbles',
+          desc: 'A glowing collar the color of rainbow glaze',
           effect: { bubbleRewardMult: 2 },
           svg: `
             <g id="acc-neon_collar" pointer-events="none">
@@ -830,66 +830,66 @@
     const PRESTIGE_PERKS_CONFIG = {
       start_van: {
         id: 'start_van',
-        name: 'Стартовый фургон',
-        desc: 'Дает +2 Лапколапа сразу после переезда за каждый уровень',
+        name: 'Starter Van',
+        desc: 'Gives +2 Pawclaps right after moving, per level',
         icon: getSvgIcon('van', 22),
         maxLevel: 10,
         getCost: (l) => (l === 0 ? 1 : (l + 1) * 2)
       },
       strong_paws: {
         id: 'strong_paws',
-        name: 'Крепкие лапки',
-        desc: '+25% к силе клика за каждый уровень (до +250%, макс. 10 ур.)',
+        name: 'Strong Paws',
+        desc: '+25% click power per level (up to +250%, max Lv. 10)',
         icon: getSvgIcon('paw', 22),
         maxLevel: 10,
         getCost: (l) => (l === 0 ? 1 : Math.floor(1 * Math.pow(1.35, l)))
       },
       cat_sleep: {
         id: 'cat_sleep',
-        name: 'Кошачий сон',
-        desc: 'Увеличивает максимальный сон без вас: 4ч → 6ч → 8ч → 12ч → 16ч',
+        name: 'Cat Nap',
+        desc: 'Increases max offline sleep: 4h → 6h → 8h → 12h → 16h',
         icon: getSvgIcon('cat_sleep', 22),
         maxLevel: 4,
         getCost: (l) => (l === 0 ? 1 : (l + 1) * 5)
       },
       bulk_buy: {
         id: 'bulk_buy',
-        name: 'Оптовая закупка',
-        desc: 'Постоянная скидка -1% на всех пекарей (до -10%)',
+        name: 'Bulk Purchase',
+        desc: 'Permanent -1% discount on all bakers (up to -10%)',
         icon: getSvgIcon('tag', 22),
         maxLevel: 10,
         getCost: (l) => (l === 0 ? 1 : (l + 1) * 3)
       },
       generous_inspector: {
         id: 'generous_inspector',
-        name: 'Щедрый инспектор',
-        desc: 'Снижает порог выпечки для филиалов на 4% за уровень (до -40%)',
+        name: 'Generous Inspector',
+        desc: 'Lowers the baking threshold for branches by 4% per level (up to -40%)',
         icon: getSvgIcon('inspector', 22),
         maxLevel: 10,
         getCost: (l) => (l === 0 ? 1 : (l + 1) * 4)
       },
-    auto_baker: { id: 'auto_baker', name: 'Авто-булочник', desc: 'Автоклик по коту 2 раза/сек за уровень (до 10/сек). Не копит шкалу Лихорадки и не наносит криты', icon: getSvgIcon('cookie', 22), maxLevel: 5, getCost: (l) => (l === 0 ? 6 : (l + 1) * 5) },
-    crit_crust: { id: 'crit_crust', name: 'Хрустящий крит', desc: '+3% за уровень шанс критического клика x5', icon: getSvgIcon('lightning', 22), maxLevel: 10, getCost: (l) => (l === 0 ? 4 : (l + 1) * 3) },
-    fish_magnet: { id: 'fish_magnet', name: 'Рыбный магнит', desc: 'Рыбки летят на 25% медленнее и появляются чаще', icon: getSvgIcon('fish', 22), maxLevel: 4, getCost: (l) => (l === 0 ? 5 : (l + 1) * 4) },
-    paw_memory: { id: 'paw_memory', name: 'Память лапок', desc: 'Сохраняет 5% за уровень от прокачки клика после переезда', icon: getSvgIcon('paw', 22), maxLevel: 5, getCost: (l) => (l === 0 ? 7 : (l + 1) * 5) },
+    auto_baker: { id: 'auto_baker', name: 'Auto Baker', desc: 'Auto-click on the cat 2 times/s per level (up to 10/s). Does not charge the Fever gauge and never crits', icon: getSvgIcon('cookie', 22), maxLevel: 5, getCost: (l) => (l === 0 ? 6 : (l + 1) * 5) },
+    crit_crust: { id: 'crit_crust', name: 'Crispy Crit', desc: '+3% crit chance per level (crit multiplier x5)', icon: getSvgIcon('lightning', 22), maxLevel: 10, getCost: (l) => (l === 0 ? 4 : (l + 1) * 3) },
+    fish_magnet: { id: 'fish_magnet', name: 'Fish Magnet', desc: 'Fish fly 25% slower and appear more often', icon: getSvgIcon('fish', 22), maxLevel: 4, getCost: (l) => (l === 0 ? 5 : (l + 1) * 4) },
+    paw_memory: { id: 'paw_memory', name: 'Paw Memory', desc: 'Keeps 5% of click upgrades after moving, per level', icon: getSvgIcon('paw', 22), maxLevel: 5, getCost: (l) => (l === 0 ? 7 : (l + 1) * 5) },
     };
 
     const ACHIEVEMENTS_CONFIG = [
-      { id: 'click_warmup', icon: getSvgIcon('paw', 24), title: 'Разминка лапок', desc: 'Сделайте первые 100 нажатий по тесту', rewardFish: 1, goal: 100, getProgress: (s) => Math.min(s.stats?.totalClicks || 0, 100), isUnlocked: (s) => (s.stats?.totalClicks || 0) >= 100 },
-      { id: 'click_master', icon: getSvgIcon('lightning', 24), title: 'Мастер-разминатель', desc: 'Сделайте 1 000 нажатий по тесту', rewardFish: 3, goal: 1000, getProgress: (s) => Math.min(s.stats?.totalClicks || 0, 1000), isUnlocked: (s) => (s.stats?.totalClicks || 0) >= 1000 },
-      { id: 'first_batch', icon: getSvgIcon('cookie', 24), title: 'Первая свежая выпечка', desc: 'Заработайте суммарно 10 000 печенек', rewardFish: 1, goal: 10000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 10000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 10000 },
-      { id: 'cookie_millionaire', icon: getSvgIcon('money_bag', 24), title: 'Печеньковый миллионер', desc: 'Напеките 1 000 000 печенек за всё время', rewardFish: 3, goal: 1000000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 1000000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 1000000 },
-      { id: 'bakery_empire', icon: getSvgIcon('crown', 24), title: 'Сдобная империя', desc: 'Преодолейте планку в 100 000 000 выпечки', rewardFish: 5, goal: 100000000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 100000000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 100000000 },
-      { id: 'lapkolap_brigade', icon: getSvgIcon('cat_sleep', 24), title: 'Кошачья бригада', desc: 'Наймите 25 поварят Лапколапов', rewardFish: 2, goal: 25, getProgress: (s) => Math.min(s.run?.generators?.lapkolap || 0, 25), isUnlocked: (s) => (s.run?.generators?.lapkolap || 0) >= 25 },
-      { id: 'hire_chef_murych', icon: getSvgIcon('baker', 24), title: 'Звездный шеф на кухне', desc: 'Наймите легендарного Шефа Мурыча', rewardFish: 5, goal: 1, getProgress: (s) => Math.min(s.run?.generators?.chef_murych || 0, 1), isUnlocked: (s) => (s.run?.generators?.chef_murych || 0) >= 1 },
-      { id: 'automated_bakery', icon: getSvgIcon('star', 24), title: 'Полный штат', desc: 'Наймите хотя бы по 1 пекарю каждого типа', rewardFish: 3, goal: 1, getProgress: (s) => { const g = s.run?.generators; return (g && g.lapkolap >= 1 && g.mur_pech >= 1 && g.kot_barista >= 1 && g.courier >= 1 && g.chef_murych >= 1) ? 1 : 0; }, isUnlocked: (s) => { const g = s.run?.generators; return g && g.lapkolap >= 1 && g.mur_pech >= 1 && g.kot_barista >= 1 && g.courier >= 1 && g.chef_murych >= 1; } },
-      { id: 'first_relocation', icon: getSvgIcon('star', 24), title: 'Новый филиал', desc: 'Совершите свой первый переезд в новый филиал', rewardFish: 10, goal: 1, getProgress: (s) => Math.min(s.meta?.prestigeCount || 0, 1), isUnlocked: (s) => (s.meta?.prestigeCount || 0) >= 1 },
-      { id: 'fish_collector', icon: getSvgIcon('fish', 24), title: 'Рыбный коллекционер', desc: 'Поймайте 20 золотых рыбок', rewardFish: 5, goal: 20, getProgress: (s) => Math.min(s.stats?.fishCaught || 0, 20), isUnlocked: (s) => (s.stats?.fishCaught || 0) >= 20 },
-      { id: 'wardrobe_fan', icon: getSvgIcon('wardrobe', 24), title: 'Модник пекарни', desc: 'Купите 5 любых предметов в Гардеробе', rewardFish: 4, goal: 5, getProgress: (s) => Math.min(countPurchasedWardrobeItems(s), 5), isUnlocked: (s) => countPurchasedWardrobeItems(s) >= 5 },
-      { id: 'fever_veteran', icon: getSvgIcon('fire', 24), title: 'Лихорадочный пекарь', desc: 'Активируйте Лихорадку выпечки 10 раз', rewardFish: 8, goal: 10, getProgress: (s) => Math.min(s.stats?.feverActivations || 0, 10), isUnlocked: (s) => (s.stats?.feverActivations || 0) >= 10 },
-      { id: 'box_opener', icon: getSvgIcon('box', 24), title: 'Открыватель сюрпризов', desc: 'Откройте 30 посылок-сюрпризов', rewardFish: 3, goal: 30, getProgress: (s) => Math.min(s.stats?.boxesCaught || 0, 30), isUnlocked: (s) => (s.stats?.boxesCaught || 0) >= 30 },
-      { id: 'cookie_billionaire', icon: getSvgIcon('star', 24), title: 'Печеньковый миллиардер', desc: 'Напеките 1 000 000 000 печенек за всё время', rewardFish: 10, goal: 1000000000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 1000000000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 1000000000 },
-      { id: 'speed_demon', icon: getSvgIcon('timelapse', 24), title: 'Скоростной заквас', desc: 'Наберите пассивный доход свыше 50 000 в секунду', rewardFish: 6, goal: 50000, getProgress: (s) => Math.min(s.run?.peakRate || 0, 50000), isUnlocked: (s) => (s.run?.peakRate || 0) >= 50000 },
+      { id: 'click_warmup', icon: getSvgIcon('paw', 24), title: 'Paw Warm-Up', desc: 'Make your first 100 taps on the dough', rewardFish: 1, goal: 100, getProgress: (s) => Math.min(s.stats?.totalClicks || 0, 100), isUnlocked: (s) => (s.stats?.totalClicks || 0) >= 100 },
+      { id: 'click_master', icon: getSvgIcon('lightning', 24), title: 'Master Kneader', desc: 'Make 1,000 taps on the dough', rewardFish: 3, goal: 1000, getProgress: (s) => Math.min(s.stats?.totalClicks || 0, 1000), isUnlocked: (s) => (s.stats?.totalClicks || 0) >= 1000 },
+      { id: 'first_batch', icon: getSvgIcon('cookie', 24), title: 'First Fresh Batch', desc: 'Earn 10,000 cookies in total', rewardFish: 1, goal: 10000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 10000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 10000 },
+      { id: 'cookie_millionaire', icon: getSvgIcon('money_bag', 24), title: 'Cookie Millionaire', desc: 'Bake 1,000,000 cookies all time', rewardFish: 3, goal: 1000000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 1000000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 1000000 },
+      { id: 'bakery_empire', icon: getSvgIcon('crown', 24), title: 'Pastry Empire', desc: 'Pass the 100,000,000 baking mark', rewardFish: 5, goal: 100000000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 100000000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 100000000 },
+      { id: 'lapkolap_brigade', icon: getSvgIcon('cat_sleep', 24), title: 'Cat Brigade', desc: 'Hire 25 Pawclap bakers', rewardFish: 2, goal: 25, getProgress: (s) => Math.min(s.run?.generators?.lapkolap || 0, 25), isUnlocked: (s) => (s.run?.generators?.lapkolap || 0) >= 25 },
+      { id: 'hire_chef_murych', icon: getSvgIcon('baker', 24), title: 'Star Chef in the Kitchen', desc: 'Hire the legendary Chef Murych', rewardFish: 5, goal: 1, getProgress: (s) => Math.min(s.run?.generators?.chef_murych || 0, 1), isUnlocked: (s) => (s.run?.generators?.chef_murych || 0) >= 1 },
+      { id: 'automated_bakery', icon: getSvgIcon('star', 24), title: 'Full Staff', desc: 'Hire at least 1 baker of every type', rewardFish: 3, goal: 1, getProgress: (s) => { const g = s.run?.generators; return (g && g.lapkolap >= 1 && g.mur_pech >= 1 && g.kot_barista >= 1 && g.courier >= 1 && g.chef_murych >= 1) ? 1 : 0; }, isUnlocked: (s) => { const g = s.run?.generators; return g && g.lapkolap >= 1 && g.mur_pech >= 1 && g.kot_barista >= 1 && g.courier >= 1 && g.chef_murych >= 1; } },
+      { id: 'first_relocation', icon: getSvgIcon('star', 24), title: 'New Branch', desc: 'Make your first move to a new branch', rewardFish: 10, goal: 1, getProgress: (s) => Math.min(s.meta?.prestigeCount || 0, 1), isUnlocked: (s) => (s.meta?.prestigeCount || 0) >= 1 },
+      { id: 'fish_collector', icon: getSvgIcon('fish', 24), title: 'Fish Collector', desc: 'Catch 20 golden fish', rewardFish: 5, goal: 20, getProgress: (s) => Math.min(s.stats?.fishCaught || 0, 20), isUnlocked: (s) => (s.stats?.fishCaught || 0) >= 20 },
+      { id: 'wardrobe_fan', icon: getSvgIcon('wardrobe', 24), title: 'Bakery Fashionista', desc: 'Buy any 5 items in the Wardrobe', rewardFish: 4, goal: 5, getProgress: (s) => Math.min(countPurchasedWardrobeItems(s), 5), isUnlocked: (s) => countPurchasedWardrobeItems(s) >= 5 },
+      { id: 'fever_veteran', icon: getSvgIcon('fire', 24), title: 'Fever Baker', desc: 'Activate Baking Fever 10 times', rewardFish: 8, goal: 10, getProgress: (s) => Math.min(s.stats?.feverActivations || 0, 10), isUnlocked: (s) => (s.stats?.feverActivations || 0) >= 10 },
+      { id: 'box_opener', icon: getSvgIcon('box', 24), title: 'Surprise Opener', desc: 'Open 30 surprise parcels', rewardFish: 3, goal: 30, getProgress: (s) => Math.min(s.stats?.boxesCaught || 0, 30), isUnlocked: (s) => (s.stats?.boxesCaught || 0) >= 30 },
+      { id: 'cookie_billionaire', icon: getSvgIcon('star', 24), title: 'Cookie Billionaire', desc: 'Bake 1,000,000,000 cookies all time', rewardFish: 10, goal: 1000000000, getProgress: (s) => Math.min(s.stats?.totalCookiesAllTime || 0, 1000000000), isUnlocked: (s) => (s.stats?.totalCookiesAllTime || 0) >= 1000000000 },
+      { id: 'speed_demon', icon: getSvgIcon('timelapse', 24), title: 'Speed Starter', desc: 'Reach passive income above 50,000 per second', rewardFish: 6, goal: 50000, getProgress: (s) => Math.min(s.run?.peakRate || 0, 50000), isUnlocked: (s) => (s.run?.peakRate || 0) >= 50000 },
     ];
 
 /* === Экспорт в глобальную область (window) ===

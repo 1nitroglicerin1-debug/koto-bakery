@@ -572,7 +572,21 @@
     'unit.millions': 'млн',
     'unit.billions': 'млрд',
     'fever.ariaIdle': 'Размять котика-пекаря',
-    'fever.ariaCooldown': 'Шкала Лихорадки остывает: {s} с'
+    'fever.ariaCooldown': 'Шкала Лихорадки остывает: {s} с',
+
+    /* Патч 3.1: ключи, у которых раньше не было перевода (показывался ru-фолбэк) */
+    'common.maxUpper': 'МАКС',
+    'common.secShort': 'с',
+    'game.critSuffix': 'КРИТ!',
+    'purr.ultraLabel': 'Ультра-Выпечка',
+    'purr.ultraToastBadge': 'Ультра-Выпечка!',
+    'purr.ultraToastTitle': 'Клик x2 на 10 секунд!',
+    'purr.ultraToastReward': 'Мур-комбо заполнено',
+    'fish.escapeTitle': 'Рыбка выскользнула!',
+    'fish.escapeDesc': 'Рыбка вильнула хвостом и уплыла, но обронила в воду клубок!',
+    'fish.escapeAmount': '+{n} Клубок',
+    'fish.lostTitle': 'Рыбка сорвалась!',
+    'fish.lostDesc': 'Она уплыла в глубину, но подняла со дна корзинку свежей выпечки!'
   });
 
   /* ------------------------------------------------------------------ */
@@ -1005,7 +1019,21 @@
     'unit.millions': 'M',
     'unit.billions': 'B',
     'fever.ariaIdle': 'Pet the baker cat',
-    'fever.ariaCooldown': 'Fever gauge cooling down: {s}s'
+    'fever.ariaCooldown': 'Fever gauge cooling down: {s}s',
+
+    /* Patch 3.1: keys that previously had no translation (fell back to ru) */
+    'common.maxUpper': 'MAX',
+    'common.secShort': 's',
+    'game.critSuffix': 'CRIT!',
+    'purr.ultraLabel': 'Ultra Bake',
+    'purr.ultraToastBadge': 'Ultra Bake!',
+    'purr.ultraToastTitle': 'Click x2 for 10 seconds!',
+    'purr.ultraToastReward': 'Purr Combo filled',
+    'fish.escapeTitle': 'The fish slipped away!',
+    'fish.escapeDesc': 'It flicked its tail and swam off, but dropped a yarn ball into the water!',
+    'fish.escapeAmount': '+{n} Yarn Ball',
+    'fish.lostTitle': 'The fish got away!',
+    'fish.lostDesc': 'It dove into the deep, but kicked up a basket of fresh cookies from the bottom!'
   });
 })();
 
@@ -1410,6 +1438,20 @@
     'unit.millions': 'Mn',
     'unit.billions': 'Mr',
     'fever.ariaIdle': 'Kedi fırıncıyı sev',
-    'fever.ariaCooldown': 'Ateş ölçeği soğuyor: {s} sn'
+    'fever.ariaCooldown': 'Ateş ölçeği soğuyor: {s} sn',
+
+    /* Patch 3.1: daha önce çevirisi olmayan anahtarlar (ru'ya düşüyordu) */
+    'common.maxUpper': 'MAKS',
+    'common.secShort': 'sn',
+    'game.critSuffix': 'KRİTİK!',
+    'purr.ultraLabel': 'Ultra Pişirme',
+    'purr.ultraToastBadge': 'Ultra Pişirme!',
+    'purr.ultraToastTitle': '10 saniye boyunca tıklama x2!',
+    'purr.ultraToastReward': 'Mır Kombosu doldu',
+    'fish.escapeTitle': 'Balık kayıp gitti!',
+    'fish.escapeDesc': 'Kuyruğunu sallayıp yüzüp gitti ama suya bir yumak bıraktı!',
+    'fish.escapeAmount': '+{n} Yumak',
+    'fish.lostTitle': 'Balık kurtuldu!',
+    'fish.lostDesc': 'Derinlere daldı ama dipten taze pişmiş bir sepet kurabiye çıkardı!'
   });
 })();

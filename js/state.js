@@ -253,7 +253,7 @@
      /* Форматирование чисел и таймеров.
         Патч 3: суффиксы и единицы времени берутся из I18N по ключам num.s0..num.s6,
         num.unitH/Min/Sec; для ru остаются «тыс./млн/млрд/трлн», для en/tr — K/M/B/T. */
-     const NUMBER_SUFFIXES = ['', ' тыс.', ' млн.', ' млрд.', ' трлн.', ' квдр.', ' квнт.'];
+     const NUMBER_SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi'];
 
      function i18nText(key, fallback) {
        const i18n = window.I18N;
@@ -295,9 +295,9 @@
        const seconds = safeSeconds % 60;
 
        if (mode === 'duration') {
-         const uH = i18nText('num.unitH', 'ч');
-         const uM = i18nText('num.unitMin', 'мин');
-         const uS = i18nText('num.unitSec', 'сек');
+         const uH = i18nText('num.unitH', 'h');
+         const uM = i18nText('num.unitMin', 'min');
+         const uS = i18nText('num.unitSec', 'sec');
          const parts = [];
          if (hours > 0) parts.push(`${hours} ${uH}`);
          if (minutes > 0 || hours > 0) parts.push(`${minutes} ${uM}`);

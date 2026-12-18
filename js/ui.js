@@ -226,7 +226,7 @@
       }
 
       function showAchievementToast(ach) {
-        showGenericToast(getSvgIcon('trophy', 20), TT('ach.toastBadge', 'Новое достижение!'), ach.title, `+${ach.rewardFish} ${getFishIconSvg(16)}`);
+        showGenericToast(getSvgIcon('trophy', 20), TT('ach.toastBadge', 'New achievement!'), ach.title, `+${ach.rewardFish} ${getFishIconSvg(16)}`);
       }
 
       function checkAndTriggerOffline(overrideSec = null) {
@@ -334,16 +334,16 @@
 
         if (activeCatMood === 'sleep') {
           catMoodBubble.classList.remove('interactive');
-          catMoodBubble.innerHTML = `${getSvgIcon('cat_sleep', 15)} ${T('mood.sleep', { s: remainingSec }, 'Спит: Выпечка x2.5 ({s}с)')}`;
+          catMoodBubble.innerHTML = `${getSvgIcon('cat_sleep', 15)} ${T('mood.sleep', { s: remainingSec }, 'Sleeping: Baking x2.5 ({s}s)')}`;
         } else if (activeCatMood === 'purr') {
           catMoodBubble.classList.remove('interactive');
-          catMoodBubble.innerHTML = `${getSvgIcon('heart', 15)} ${T('mood.purr', { s: remainingSec }, 'Мурчит: Клик x1.5 ({s}с)')}`;
+          catMoodBubble.innerHTML = `${getSvgIcon('heart', 15)} ${T('mood.purr', { s: remainingSec }, 'Purring: Click x1.5 ({s}s)')}`;
         } else if (activeCatMood === 'zoomies') {
           catMoodBubble.classList.remove('interactive');
-          catMoodBubble.innerHTML = `${getSvgIcon('lightning', 15)} ${T('mood.zoomies', { s: remainingSec }, 'Тыгыдык: Лихорадка x2 ({s}с)')}`;
+          catMoodBubble.innerHTML = `${getSvgIcon('lightning', 15)} ${T('mood.zoomies', { s: remainingSec }, 'Zoomies: Fever x2 ({s}s)')}`;
         } else if (activeCatMood === 'pet' || activeCatMood === 'scratch') {
           catMoodBubble.classList.add('interactive');
-          catMoodBubble.innerHTML = `${getSvgIcon('paw', 15)} ${T('mood.pet', { p: Math.floor(petProgress) }, 'Гладь котика! {p}%')}`;
+          catMoodBubble.innerHTML = `${getSvgIcon('paw', 15)} ${T('mood.pet', { p: Math.floor(petProgress) }, 'Pet the cat! {p}%')}`;
         }
       }
 
@@ -412,7 +412,7 @@
 
         if (givesYarn) {
           state.meta.yarn += 1;
-          rewardHtml = `${TT('mood.petDoneYarn', 'Довольный мур! +1')} ${getYarnIconSvg(15)}`;
+          rewardHtml = `${TT('mood.petDoneYarn', 'Happy purr! +1')} ${getYarnIconSvg(15)}`;
         } else {
           const currentCps = calculateTotalRate(state);
           const rawCap = currentCps > 0 
@@ -422,7 +422,7 @@
           state.run.cookies += cookiesPrize;
           state.run.lifetimeCookiesRun += cookiesPrize;
           state.stats.totalCookiesAllTime += cookiesPrize;
-          rewardHtml = `${T('mood.petDoneCookies', { n: formatNumber(cookiesPrize) }, 'Довольный мур! +{n}')} ${getSvgIcon('cookie', 15)}`;
+          rewardHtml = `${T('mood.petDoneCookies', { n: formatNumber(cookiesPrize) }, 'Happy purr! +{n}')} ${getSvgIcon('cookie', 15)}`;
         }
 
         catMoodBubble.innerHTML = rewardHtml;
@@ -522,7 +522,7 @@
         const nowAd = Date.now();
         const currentEnd = Math.max(nowAd, state.boosts.adMultiplierExpiresAt || 0);
         if ((currentEnd - nowAd) + AD_BOOST_STEP_MS > AD_BOOST_CAP_MS) {
-          showGenericToast(getSvgIcon('lightning', 22), TT('boost.capToastBadge', 'Лимит множителя'), TT('boost.capToastTitle', 'x2 уже накоплен на максимум вперёд'), T('boost.capToastReward', { m: Math.round(AD_BOOST_CAP_MS / 60000) }, 'Потолок: {m} мин'));
+          showGenericToast(getSvgIcon('lightning', 22), TT('boost.capToastBadge', 'Multiplier limit'), TT('boost.capToastTitle', 'x2 is already stacked to the maximum'), T('boost.capToastReward', { m: Math.round(AD_BOOST_CAP_MS / 60000) }, 'Cap: {m} min'));
           return;
         }
         showRewardedAd(() => {
@@ -531,7 +531,7 @@
           SoundFX.playBuy(state.settings.soundMuted);
           saveToLocal(state);
           renderStaticUI();
-          showGenericToast(getSvgIcon('lightning', 22), TT('boost.adToastBadge', 'Множитель удвоен!'), TT('boost.adToastTitle', 'Выпечка x2 активна ещё на 20 минут'), TT('boost.adToastReward', 'Все доходы увеличены'));
+          showGenericToast(getSvgIcon('lightning', 22), TT('boost.adToastBadge', 'Multiplier doubled!'), TT('boost.adToastTitle', 'Baking x2 is active for 20 more minutes'), TT('boost.adToastReward', 'All income increased'));
         });
       });
 
@@ -557,7 +557,7 @@
             SoundFX.playFever(state.settings.soundMuted);
             saveToLocal(state);
             renderStaticUI();
-            showGenericToast(getSvgIcon('timelapse', 24), TT('boost.timelapseToastBadge', 'Машина времени!'), TT('boost.timelapseToastTitle', '+2 часа выпечки начислено!'), `+${formatNumber(earned)} ${getSvgIcon('cookie', 16)}`);
+            showGenericToast(getSvgIcon('timelapse', 24), TT('boost.timelapseToastBadge', 'Time machine!'), TT('boost.timelapseToastTitle', '+2 hours of baking credited!'), `+${formatNumber(earned)} ${getSvgIcon('cookie', 16)}`);
           });
         });
       }
@@ -571,12 +571,12 @@
             if (summonFish) {
               spawnFlyingFish();
               nextFishSpawnTimestamp = Date.now() + 1000 * getNextFishIntervalSec();
-              showGenericToast(getFishIconSvg(22), TT('boost.fishToastBadge', 'Призыв улова!'), TT('boost.fishToastTitle', 'Золотая рыбка выпрыгнула на экран!'), TT('boost.fishToastReward', 'Ловите скорее!'));
+              showGenericToast(getFishIconSvg(22), TT('boost.fishToastBadge', 'Catch summoned!'), TT('boost.fishToastTitle', 'A Golden Fish jumped onto the screen!'), TT('boost.fishToastReward', 'Catch it fast!'));
             } else {
               hideMysteryBox();
               spawnSurpriseBox();
               nextBoxSpawnTimestamp = Date.now() + 1000 * getNextBoxIntervalSec();
-              showGenericToast(getSvgIcon('box', 22), TT('boost.boxToastBadge', 'Посылка шефа!'), TT('boost.boxToastTitle', 'Срочная доставка прибыла!'), TT('boost.boxToastReward', 'Стукните 3 раза!'));
+              showGenericToast(getSvgIcon('box', 22), TT('boost.boxToastBadge', 'Chef parcel!'), TT('boost.boxToastTitle', 'Express delivery has arrived!'), TT('boost.boxToastReward', 'Tap it 3 times!'));
             }
             SoundFX.playBuy(state.settings.soundMuted);
           });
@@ -592,14 +592,14 @@
       const wheelCanvas = document.getElementById('fortune-wheel-canvas');
 
       const WHEEL_SECTORS = [
-        { label: TT('wheel.s1', '+1 Рыбка'), type: 'fish', val: 1, color: '#fef3c7', textCol: '#b45309' },
-        { label: TT('wheel.s2', '300с выпечки'), type: 'cookies', val: 300, color: '#fed7aa', textCol: '#9a3412' },
-        { label: TT('wheel.s3', '+2 Клубка'), type: 'yarn', val: 2, color: '#dcfce7', textCol: '#166534' },
-        { label: TT('wheel.s4', 'Сахар x3 (30с)'), type: 'sugar', val: 30, color: '#ffe4e6', textCol: '#be123c' },
-        { label: TT('wheel.s5', '+3 Рыбки'), type: 'fish', val: 3, color: '#fef9c3', textCol: '#854d0e' },
-        { label: TT('wheel.s6', '600с выпечки'), type: 'cookies', val: 600, color: '#ffedd5', textCol: '#c2410c' },
-        { label: TT('wheel.s7', '+4 Клубка'), type: 'yarn', val: 4, color: '#bbf7d0', textCol: '#14532d' },
-        { label: TT('wheel.s8', '+1 Звезда'), type: 'star', val: 1, color: '#fef08a', textCol: '#713f12' }
+        { label: TT('wheel.s1', '+1 Fish'), type: 'fish', val: 1, color: '#fef3c7', textCol: '#b45309' },
+        { label: TT('wheel.s2', '300s baking'), type: 'cookies', val: 300, color: '#fed7aa', textCol: '#9a3412' },
+        { label: TT('wheel.s3', '+2 Yarn'), type: 'yarn', val: 2, color: '#dcfce7', textCol: '#166534' },
+        { label: TT('wheel.s4', 'Sugar x3 (30s)'), type: 'sugar', val: 30, color: '#ffe4e6', textCol: '#be123c' },
+        { label: TT('wheel.s5', '+3 Fish'), type: 'fish', val: 3, color: '#fef9c3', textCol: '#854d0e' },
+        { label: TT('wheel.s6', '600s baking'), type: 'cookies', val: 600, color: '#ffedd5', textCol: '#c2410c' },
+        { label: TT('wheel.s7', '+4 Yarn'), type: 'yarn', val: 4, color: '#bbf7d0', textCol: '#14532d' },
+        { label: TT('wheel.s8', '+1 Star'), type: 'star', val: 1, color: '#fef08a', textCol: '#713f12' }
       ];
 
       let isWheelSpinning = false;
@@ -674,9 +674,9 @@
 
         if (spinWheelBtnText) {
           if (isFree) {
-            spinWheelBtnText.innerHTML = `${getSvgIcon('star', 16)} ${TT('wheel.spinFree', 'Крутить бесплатно')}`;
+            spinWheelBtnText.innerHTML = `${getSvgIcon('star', 16)} ${TT('wheel.spinFree', 'Spin for free')}`;
           } else {
-            spinWheelBtnText.innerHTML = `${getSvgIcon('video_cam', 16)} ${TT('wheel.spinAd', 'Крутить за рекламу')}`;
+            spinWheelBtnText.innerHTML = `${getSvgIcon('video_cam', 16)} ${TT('wheel.spinAd', 'Spin for an ad')}`;
           }
         }
       }
@@ -766,38 +766,38 @@
 
           if (prize.type === 'fish') {
             boxRewardIcon.innerHTML = getFishIconSvg(48);
-            boxRewardTitle.textContent = TT('wheel.prizeTitle', 'Приз Колеса фортуны!');
-            boxRewardDesc.textContent = TT('wheel.fishDesc', 'Стрелка указала на золотую чешуйку для редких артефактов Лавки!');
+            boxRewardTitle.textContent = TT('wheel.prizeTitle', 'Wheel of Fortune prize!');
+            boxRewardDesc.textContent = TT('wheel.fishDesc', 'The arrow landed on a golden scale for rare Shop artifacts!');
             boxRewardBadgeIcon.innerHTML = getFishIconSvg(24);
-            boxRewardAmount.textContent = T('wheel.fishAmount', { n: prize.val }, '+{n} Золотая рыбка');
+            boxRewardAmount.textContent = T('wheel.fishAmount', { n: prize.val }, '+{n} Golden Fish');
             claimCallback = () => {
               state.meta.fish += prize.val; state.stats.fishCaught = (state.stats.fishCaught || 0) + prize.val;
             };
           } else if (prize.type === 'yarn') {
             boxRewardIcon.innerHTML = getYarnIconSvg(48);
-            boxRewardTitle.textContent = TT('wheel.prizeTitle', 'Приз Колеса фортуны!');
-            boxRewardDesc.textContent = TT('wheel.yarnDesc', 'Уютные изумрудные клубки пряжи для стильных нарядов и шапочек шефа!');
+            boxRewardTitle.textContent = TT('wheel.prizeTitle', 'Wheel of Fortune prize!');
+            boxRewardDesc.textContent = TT('wheel.yarnDesc', 'Cozy emerald yarn balls for stylish outfits and chef hats!');
             boxRewardBadgeIcon.innerHTML = getYarnIconSvg(24);
-            boxRewardAmount.textContent = T('wheel.yarnAmount', { n: prize.val }, '+{n} Клубка пряжи');
+            boxRewardAmount.textContent = T('wheel.yarnAmount', { n: prize.val }, '+{n} Yarn Balls');
             claimCallback = () => {
               state.meta.yarn += prize.val;
             };
           } else if (prize.type === 'star') {
             boxRewardIcon.innerHTML = getSvgIcon('star', 48);
-            boxRewardTitle.textContent = TT('wheel.starTitle', 'Королевский джекпот!');
-            boxRewardDesc.textContent = TT('wheel.starDesc', 'Невероятная удача! Колесо подарило редчайшую постоянную Звезду Мишлен!');
+            boxRewardTitle.textContent = TT('wheel.starTitle', 'Royal jackpot!');
+            boxRewardDesc.textContent = TT('wheel.starDesc', 'Incredible luck! The wheel gifted a rarest permanent Michelin Star!');
             boxRewardBadgeIcon.innerHTML = getSvgIcon('star', 24);
-            boxRewardAmount.textContent = T('wheel.starAmount', { n: prize.val }, '+{n} Звезда Мишлен');
+            boxRewardAmount.textContent = T('wheel.starAmount', { n: prize.val }, '+{n} Michelin Star');
             claimCallback = () => {
               state.meta.stars += prize.val;
               state.meta.lifetimeStars += prize.val;
             };
           } else if (prize.type === 'sugar') {
             boxRewardIcon.innerHTML = getSvgIcon('lightning', 48);
-            boxRewardTitle.textContent = TT('wheel.sugarTitle', 'Сахарный раж!');
-            boxRewardDesc.textContent = TT('wheel.sugarDesc', 'Колоссальный взрыв энергии! Доход всех пекарей увеличен в 3 раза на 30 секунд!');
+            boxRewardTitle.textContent = TT('wheel.sugarTitle', 'Sugar Rush!');
+            boxRewardDesc.textContent = TT('wheel.sugarDesc', 'A huge burst of energy! All bakers’ income is tripled for 30 seconds!');
             boxRewardBadgeIcon.innerHTML = getSvgIcon('lightning', 24);
-            boxRewardAmount.textContent = TT('wheel.sugarAmount', 'Выпечка x3 на 30 секунд!');
+            boxRewardAmount.textContent = TT('wheel.sugarAmount', 'Baking x3 for 30 seconds!');
             claimCallback = () => {
               state.boosts.sugarRushExpiresAt = Date.now() + (prize.val * 1000);
             };
@@ -806,10 +806,10 @@
             const clickPower = getClickPower(state);
             const reward = currentCps > 0 ? (currentCps * prize.val) : (clickPower * (prize.val / 5));
             boxRewardIcon.innerHTML = getSvgIcon('cookie', 48);
-            boxRewardTitle.textContent = TT('wheel.prizeTitle', 'Приз Колеса фортуны!');
-            boxRewardDesc.textContent = T('wheel.cookiesDesc', { n: prize.val }, 'Горячий куш выпечки прямиком из жарочных печей за целых {n} секунд дохода!');
+            boxRewardTitle.textContent = TT('wheel.prizeTitle', 'Wheel of Fortune prize!');
+            boxRewardDesc.textContent = T('wheel.cookiesDesc', { n: prize.val }, 'A hot baking payout straight from the ovens for a full {n} seconds of income!');
             boxRewardBadgeIcon.innerHTML = getSvgIcon('cookie', 24);
-            boxRewardAmount.textContent = T('wheel.cookiesAmount', { n: formatNumber(reward) }, '+{n} печенек');
+            boxRewardAmount.textContent = T('wheel.cookiesAmount', { n: formatNumber(reward) }, '+{n} cookies');
             claimCallback = () => {
               state.run.cookies += reward;
               state.run.lifetimeCookiesRun += reward;
@@ -974,11 +974,11 @@
         const currentRate = calculateTotalRate(state);
 
         if (modalLiveRate) {
-          modalLiveRate.textContent = `${formatNumber(currentRate)}${TT('common.perSec', '/сек')}`;
+          modalLiveRate.textContent = `${formatNumber(currentRate)}${TT('common.perSec', '/s')}`;
           modalLiveRate.style.color = currentRate >= ord.targetRate ? '#10b981' : '#b45309';
         }
         if (modalLiveTime) {
-          modalLiveTime.textContent = `${Math.ceil(Math.max(0, ord.timeLeft))} ${TT('common.sec', 'сек')}`;
+          modalLiveTime.textContent = `${Math.ceil(Math.max(0, ord.timeLeft))} ${TT('common.sec', 'sec')}`;
         }
 
         // Если цель достигнута — завершаем и сразу выходим
@@ -994,9 +994,9 @@
 
         const currentRate = calculateTotalRate(state);
         const diffLabels = {
-          easy: '<span class="order-difficulty-pill diff-easy">' + TT('order.diffEasy', 'Легкий заказ') + '</span>',
-          medium: '<span class="order-difficulty-pill diff-medium">' + TT('order.diffMedium', 'Особый заказ') + '</span>',
-          hard: '<span class="order-difficulty-pill diff-hard">' + TT('order.diffHard', 'Королевский челлендж') + '</span>'
+          easy: '<span class="order-difficulty-pill diff-easy">' + TT('order.diffEasy', 'Easy order') + '</span>',
+          medium: '<span class="order-difficulty-pill diff-medium">' + TT('order.diffMedium', 'Special order') + '</span>',
+          hard: '<span class="order-difficulty-pill diff-hard">' + TT('order.diffHard', 'Royal challenge') + '</span>'
         };
 
         const overlay = document.createElement('div');
@@ -1007,49 +1007,49 @@
         overlay.innerHTML = `
           <div class="order-modal-card">
             ${diffLabels[ord.diff]}
-            <div style="font-size:1.15rem; font-weight:900; color:#1e293b;">${TT('order.title', 'Срочный контракт!')}</div>
+            <div style="font-size:1.15rem; font-weight:900; color:#1e293b;">${TT('order.title', 'Urgent contract!')}</div>
             <div style="font-size:0.85rem; color:#475569; line-height:1.4;">
-              ${TT('order.goal', 'Разгоните кухню до целевой скорости выпечки, докупая пекарей и прокачки:')}
+              ${TT('order.goal', 'Boost the kitchen to the target baking rate by buying bakers and upgrades:')}
             </div>
             
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; display:flex; justify-content:space-around;">
               <div>
-                <div style="font-size:0.75rem; color:#64748b;">${TT('order.now', 'Сейчас:')}</div>
-                <div id="order-modal-live-rate" style="font-weight:900; font-size:1rem; color:#b45309;">${formatNumber(currentRate)}${TT('common.perSec', '/сек')}</div>
+                <div style="font-size:0.75rem; color:#64748b;">${TT('order.now', 'Now:')}</div>
+                <div id="order-modal-live-rate" style="font-weight:900; font-size:1rem; color:#b45309;">${formatNumber(currentRate)}${TT('common.perSec', '/s')}</div>
               </div>
               <div style="border-left:1px solid #cbd5e1;"></div>
               <div>
-                <div style="font-size:0.75rem; color:#64748b;">${TT('order.need', 'Нужно:')}</div>
-                <div style="font-weight:900; font-size:1rem; color:#059669;">${formatNumber(ord.targetRate)}${TT('common.perSec', '/сек')}</div>
+                <div style="font-size:0.75rem; color:#64748b;">${TT('order.need', 'Needed:')}</div>
+                <div style="font-weight:900; font-size:1rem; color:#059669;">${formatNumber(ord.targetRate)}${TT('common.perSec', '/s')}</div>
               </div>
             </div>
 
             <div style="font-size:0.8rem; font-weight:700; color:#64748b;">
-              ${TT('order.timeLeft', 'Осталось времени:')} <span id="order-modal-live-time" style="color:#ef4444;">${Math.ceil(ord.timeLeft)} ${TT('common.sec', 'сек')}</span>
+              ${TT('order.timeLeft', 'Time left:')} <span id="order-modal-live-time" style="color:#ef4444;">${Math.ceil(ord.timeLeft)} ${TT('common.sec', 'sec')}</span>
             </div>
 
             <div style="font-size:0.78rem; color:#64748b; background:#f8fafc; border:1.5px dashed #cbd5e1; padding:8px 12px; border-radius:12px; text-align:left; display:flex; flex-direction:column; gap:3px;">
               <div style="font-weight:800; color:#334155; display:flex; align-items:center; gap:5px;">
                 ${getSvgIcon('lock', 14)}
-                <span>${TT('order.rewardHeader', 'Награда при выполнении:')}</span>
+                <span>${TT('order.rewardHeader', 'Reward on completion:')}</span>
               </div>
               <div style="color:#475569; font-weight:700; display:flex; align-items:center; gap:4px;">
                 ${getSvgIcon('cookie', 14)}
-                <span>${T('order.rewardCookies', { n: formatNumber(ord.rewardCookies) }, '+{n} печенек')}</span>
+                <span>${T('order.rewardCookies', { n: formatNumber(ord.rewardCookies) }, '+{n} cookies')}</span>
               </div>
               <div style="color:#0284c7; font-weight:700; display:flex; align-items:center; gap:4px;">
                 ${getSvgIcon('lightning', 14)}
-                <span>${T('order.rewardBuff', { m: ord.buffMult, d: ord.buffDur || 15 }, 'Выпечка х{m} на {d}с')}</span>
+                <span>${T('order.rewardBuff', { m: ord.buffMult, d: ord.buffDur || 15 }, 'Baking x{m} for {d}s')}</span>
               </div>
               ${ord.rewardFish > 0 ? `
                 <div style="color:#b45309; font-weight:800; display:flex; align-items:center; gap:4px;">
-                  ${getFishIconSvg(15)}                   <span>${T('order.rewardFish', { n: ord.rewardFish }, '+{n} Золотая рыбка')}</span>
+                  ${getFishIconSvg(15)}                   <span>${T('order.rewardFish', { n: ord.rewardFish }, '+{n} Golden Fish')}</span>
                 </div>
               ` : ''}
             </div>
 
             <button id="btn-close-order-modal" style="background: linear-gradient(180deg, #f59e0b, #d97706); color:#fff; border:none; padding:11px; border-radius:12px; font-weight:900; font-size:0.9rem; cursor:pointer; box-shadow:0 3px 10px rgba(217,119,6,0.3);">
-              ${TT('order.accept', 'Принять вызов!')}
+              ${TT('order.accept', 'Accept the challenge!')}
             </button>
           </div>
         `;
@@ -1107,31 +1107,31 @@
         overlay.innerHTML = `
           <div class="order-complete-card">
             <div style="filter: drop-shadow(0 4px 12px rgba(245,158,11,0.35));">${getSvgIcon('scroll', 54)}</div>
-            <div style="font-size: 1.35rem; font-weight: 900; color: #1e293b;">${TT('order.closedTitle', 'Контракт закрыт!')}</div>
+            <div style="font-size: 1.35rem; font-weight: 900; color: #1e293b;">${TT('order.closedTitle', 'Contract closed!')}</div>
             <div style="font-size: 0.86rem; color: #64748b; line-height: 1.4;">
-              ${TT('order.closedText', 'Отличный разгон кухни! Ваша заслуженная выплата:')}
+              ${TT('order.closedText', 'Great kitchen boost! Your well-earned payout:')}
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin: 4px 0;">
               <div class="order-reward-badge-pill" style="background: #fffbeb; border-color: #fde68a; color: #b45309;">
                 ${getSvgIcon('cookie', 18)}
-                <span>${T('order.rewardCookies', { n: formatNumber(rewardCookies) }, '+{n} печенек')}</span>
+                <span>${T('order.rewardCookies', { n: formatNumber(rewardCookies) }, '+{n} cookies')}</span>
               </div>
               <div class="order-reward-badge-pill" style="background: #f0fdf4; border-color: #86efac; color: #166534;">
                 ${getSvgIcon('lightning', 18)}
-                <span>${T('order.closedBuff', { m: buffMult, d: buffDur }, 'Выпечка х{m} на {d}с!')}</span>
+                <span>${T('order.closedBuff', { m: buffMult, d: buffDur }, 'Baking x{m} for {d}s!')}</span>
               </div>
               ${rewardFish > 0 ? `
                 <div class="order-reward-badge-pill" style="background: #fefce8; border-color: #facc15; color: #854d0e;">
                   <span>+${rewardFish}</span>
                   ${getFishIconSvg(18)}
-                  <span>${TT('order.closedFish', 'Золотая рыбка')}</span>
+                  <span>${TT('order.closedFish', 'Golden Fish')}</span>
                 </div>
               ` : ''}
             </div>
 
             <button id="btn-claim-order-reward" style="width: 100%; padding: 12px; background: linear-gradient(180deg, #f59e0b, #d97706); color: #ffffff; font-weight: 900; font-size: 1rem; border: none; border-radius: 14px; box-shadow: 0 4px 14px rgba(217,119,6,0.35); cursor: pointer;">
-              ${TT('order.claim', 'Забрать награду!')}
+              ${TT('order.claim', 'Claim the reward!')}
             </button>
           </div>
         `;
@@ -1183,7 +1183,7 @@
                 const rewardCookies = Math.max(1000, calculateTotalRate(state) * 1800 * bubbleMult);
                 state.run.cookies += rewardCookies;
                 state.stats.totalCookiesAllTime += rewardCookies;
-                showGenericToast(getYarnIconSvg(20), TT('bubble.toastBadge', 'Радужная магия!'), TT('bubble.toastTitle', 'Все пузыри лопнуты!'), `+1 ${getYarnIconSvg(16)} +${formatNumber(rewardCookies)} ${getSvgIcon('cookie', 16)}`);
+                showGenericToast(getYarnIconSvg(20), TT('bubble.toastBadge', 'Rainbow magic!'), TT('bubble.toastTitle', 'All bubbles popped!'), `+1 ${getYarnIconSvg(16)} +${formatNumber(rewardCookies)} ${getSvgIcon('cookie', 16)}`);
                 saveToLocal(state);
                 renderStaticUI();
               }
@@ -1360,10 +1360,10 @@
           triggerConfetti(rect.left - rootRect.left + 23, rect.top - rootRect.top + 23);
 
           boxRewardIcon.innerHTML = getSvgIcon('fish', 48);
-          boxRewardTitle.textContent = TT('fish.caughtTitle', 'Золотая добыча!');
-          boxRewardDesc.textContent = TT('fish.caughtDesc', 'Редкая чешуйчатая красавица попалась в лапки!');
+          boxRewardTitle.textContent = TT('fish.caughtTitle', 'Golden catch!');
+          boxRewardDesc.textContent = TT('fish.caughtDesc', 'A rare scaly beauty landed right in the paws!');
           boxRewardBadgeIcon.innerHTML = getFishIconSvg(24);
-          boxRewardAmount.textContent = T('fish.caughtAmount', { n: 1 }, '+{n} Золотая рыбка');
+          boxRewardAmount.textContent = T('fish.caughtAmount', { n: 1 }, '+{n} Golden Fish');
 
           modalBoxReward.classList.remove('hidden');
 
@@ -1405,10 +1405,10 @@
 
           if (isSuccess) {
             boxRewardIcon.innerHTML = getSvgIcon('fish', 48);
-            boxRewardTitle.textContent = TT('fish.caughtTitle', 'Золотая добыча!');
-            boxRewardDesc.textContent = TT('fish.caughtDesc', 'Редкая чешуйчатая красавица попалась в лапки!');
+            boxRewardTitle.textContent = TT('fish.caughtTitle', 'Golden catch!');
+            boxRewardDesc.textContent = TT('fish.caughtDesc', 'A rare scaly beauty landed right in the paws!');
             boxRewardBadgeIcon.innerHTML = getFishIconSvg(24);
-            boxRewardAmount.textContent = T('fish.caughtAmount', { n: 1 }, '+{n} Золотая рыбка');
+            boxRewardAmount.textContent = T('fish.caughtAmount', { n: 1 }, '+{n} Golden Fish');
 
             claimCallback = () => {
               state.meta.fish += 1; state.stats.fishCaught = (state.stats.fishCaught || 0) + 1;
@@ -1417,10 +1417,10 @@
             const fallbackYarn = Math.random() < 0.4;
             if (fallbackYarn) {
               boxRewardIcon.innerHTML = getYarnIconSvg(48);
-              boxRewardTitle.textContent = TT('fish.escapeTitle', 'Рыбка выскользнула!');
-              boxRewardDesc.textContent = TT('fish.escapeDesc', 'Рыбка вильнула хвостом и уплыла, но обронила в воду клубок!');
+              boxRewardTitle.textContent = TT('fish.escapeTitle', 'The fish slipped away!');
+              boxRewardDesc.textContent = TT('fish.escapeDesc', 'It flicked its tail and swam off, but dropped a yarn ball into the water!');
               boxRewardBadgeIcon.innerHTML = getYarnIconSvg(24);
-              boxRewardAmount.textContent = T('fish.escapeAmount', { n: 1 }, '+{n} Клубок');
+              boxRewardAmount.textContent = T('fish.escapeAmount', { n: 1 }, '+{n} Yarn Ball');
 
               claimCallback = () => {
                 state.meta.yarn += 1;
@@ -1432,8 +1432,8 @@
                 : getClickPower(state) * 30;
               const consolation = Math.max(50, Math.floor(rawConsolation));
               boxRewardIcon.innerHTML = getSvgIcon('cookie', 48);
-              boxRewardTitle.textContent = TT('fish.lostTitle', 'Рыбка сорвалась!');
-              boxRewardDesc.textContent = TT('fish.lostDesc', 'Она уплыла в глубину, но подняла со дна корзинку свежей выпечки!');
+              boxRewardTitle.textContent = TT('fish.lostTitle', 'The fish got away!');
+              boxRewardDesc.textContent = TT('fish.lostDesc', 'It dove into the deep, but kicked up a basket of fresh cookies from the bottom!');
               boxRewardBadgeIcon.innerHTML = getSvgIcon('cookie', 24);
               boxRewardAmount.textContent = `+${formatNumber(consolation)}`;
 
@@ -1566,10 +1566,10 @@
             : Math.max(100, currentClick * 80);
 
           boxRewardIcon.innerHTML = getSvgIcon('cookie', 48);
-          boxRewardTitle.textContent = TT('box.cashTitle', 'Куш пекарни!');
-          boxRewardDesc.textContent = TT('box.cashDesc', 'В коробке оказался отборный запас муки высшего сорта от шефа!');
+          boxRewardTitle.textContent = TT('box.cashTitle', 'Bakery jackpot!');
+          boxRewardDesc.textContent = TT('box.cashDesc', 'The box held a select stash of premium flour from the chef!');
           boxRewardBadgeIcon.innerHTML = getSvgIcon('cookie', 22);
-          boxRewardAmount.textContent = T('box.cashAmount', { n: formatNumber(prize) }, '+{n} печенек');
+          boxRewardAmount.textContent = T('box.cashAmount', { n: formatNumber(prize) }, '+{n} cookies');
 
           claimCallback = () => {
             state.run.cookies += prize;
@@ -1581,10 +1581,10 @@
           const yarnCount = 2 + Math.floor(Math.random() * 3);
 
           boxRewardIcon.innerHTML = getYarnIconSvg(48);
-          boxRewardTitle.textContent = TT('box.yarnTitle', 'Пряжа для шефа!');
-          boxRewardDesc.textContent = TT('box.yarnDesc', 'Мягкие клубки изумрудной пряжи для новых нарядов и головных уборов!');
+          boxRewardTitle.textContent = TT('box.yarnTitle', 'Yarn for the chef!');
+          boxRewardDesc.textContent = TT('box.yarnDesc', 'Soft balls of emerald yarn for new outfits and headwear!');
           boxRewardBadgeIcon.innerHTML = getYarnIconSvg(22);
-          boxRewardAmount.textContent = T('box.yarnAmount', { n: yarnCount }, '+{n} клубка');
+          boxRewardAmount.textContent = T('box.yarnAmount', { n: yarnCount }, '+{n} yarn balls');
 
           claimCallback = () => {
             state.meta.yarn += yarnCount;
@@ -1592,10 +1592,10 @@
         } else if (roll < 0.90) {
           // 15%: Сахарный раж (доход x3 на 20 сек)
           boxRewardIcon.innerHTML = getSvgIcon('lightning', 48);
-          boxRewardTitle.textContent = TT('box.sugarTitle', 'Сахарный раж!');
-          boxRewardDesc.textContent = TT('box.sugarDesc', 'Кондитеры поймали кулинарный экстаз! Выпечка всей пекарни увеличена в 3 раза на 20 секунд!');
+          boxRewardTitle.textContent = TT('box.sugarTitle', 'Sugar Rush!');
+          boxRewardDesc.textContent = TT('box.sugarDesc', 'The pastry chefs hit culinary ecstasy! The whole bakery’s baking is tripled for 20 seconds!');
           boxRewardBadgeIcon.innerHTML = getSvgIcon('lightning', 22);
-          boxRewardAmount.textContent = TT('box.sugarAmount', 'Выпечка x3 на 20 секунд!');
+          boxRewardAmount.textContent = TT('box.sugarAmount', 'Baking x3 for 20 seconds!');
 
           claimCallback = () => {
             state.boosts.sugarRushExpiresAt = Date.now() + 20000;
@@ -1605,10 +1605,10 @@
         } else {
           // 10%: Золотая чешуйка (1 Золотая рыбка)
           boxRewardIcon.innerHTML = getFishIconSvg(48);
-          boxRewardTitle.textContent = TT('box.fishTitle', 'Редкий улов!');
-          boxRewardDesc.textContent = TT('box.fishDesc', 'На самом дне коробки поблескивает драгоценная золотая рыбка для Лавки редкостей!');
+          boxRewardTitle.textContent = TT('box.fishTitle', 'Rare catch!');
+          boxRewardDesc.textContent = TT('box.fishDesc', 'At the very bottom of the box glimmers a precious golden fish for the Rarities Shop!');
           boxRewardBadgeIcon.innerHTML = getFishIconSvg(22);
-          boxRewardAmount.textContent = T('box.fishAmount', { n: 1 }, '+{n} Золотая рыбка');
+          boxRewardAmount.textContent = T('box.fishAmount', { n: 1 }, '+{n} Golden Fish');
 
           claimCallback = () => {
             state.meta.fish += 1; state.stats.fishCaught = (state.stats.fishCaught || 0) + 1;
@@ -1666,9 +1666,9 @@
           if (tabKey === 'prestige' && !state.tutorials.prestigeSeen) {
             showTutorial(
               getSvgIcon('star', 48),
-              `${getSvgIcon('star', 22)} ${TT('prestige.tutTitle', 'Новый филиал пекарни!')}`,
-              TT('prestige.tutText', 'Переезд сбрасывает текущих нанятых пекарей, но награждает постоянными Звёздами Мишлен. Каждая звезда навсегда увеличивает базовый клик на +1 и повышает пассивный доход пекарни на +25%!'),
-              TT('prestige.tutOk', 'Понятно!'),
+              `${getSvgIcon('star', 22)} ${TT('prestige.tutTitle', 'A new bakery branch!')}`,
+              TT('prestige.tutText', 'Moving resets your hired bakers, but rewards you with permanent Michelin Stars. Each star permanently adds +1 to base click and raises bakery passive income by +25%!'),
+              TT('prestige.tutOk', 'Got it!'),
               () => {
                 state.tutorials.prestigeSeen = true;
                 saveToLocal(state);
@@ -1677,9 +1677,9 @@
           } else if (tabKey === 'shop' && !state.tutorials.shopSeen) {
             showTutorial(
               getFishIconSvg(48),
-              `${getFishIconSvg(22)} ${TT('shop.tutTitle', 'Лавка редкостей!')}`,
-              TT('shop.tutText', 'Здесь можно обменять пойманные золотые рыбки на постоянные улучшения скорости Лихорадки, силы клика и помощи верных пекарей!'),
-              TT('shop.tutOk', 'Замечательно!'),
+              `${getFishIconSvg(22)} ${TT('shop.tutTitle', 'Rarities Shop!')}`,
+              TT('shop.tutText', 'Here you can trade caught golden fish for permanent upgrades to Fever speed, click power and help from loyal bakers!'),
+              TT('shop.tutOk', 'Great!'),
               () => {
                 state.tutorials.shopSeen = true;
                 saveToLocal(state);
@@ -1688,9 +1688,9 @@
           } else if (tabKey === 'wardrobe' && !state.tutorials.wardrobeSeen) {
             showTutorial(
               getYarnIconSvg(48),
-              `${getYarnIconSvg(22)} ${TT('wardrobe.tutTitle', 'Гардероб шефа!')}`,
-              TT('wardrobe.tutText', 'Здесь за зелёные клубки пряжи можно примерить стильные головные уборы и шейные украшения. Все бонусы действуют навсегда за сам факт открытия, так что наряжайте котика в своё удовольствие!'),
-              TT('wardrobe.tutOk', 'Какая красота!'),
+              `${getYarnIconSvg(22)} ${TT('wardrobe.tutTitle', 'Chef Wardrobe!')}`,
+              TT('wardrobe.tutText', 'Here you can spend green yarn balls on stylish headwear and neck accessories. Every bonus is permanent from the moment it is unlocked, so dress the cat however you like!'),
+              TT('wardrobe.tutOk', 'Beautiful!'),
               () => {
                 state.tutorials.wardrobeSeen = true;
                 saveToLocal(state);
@@ -1730,8 +1730,8 @@
         if (purrComboFillEl) purrComboFillEl.style.width = purrComboValue + '%';
         if (purrComboLabelEl) {
           purrComboLabelEl.textContent = ultraBakeActive
-            ? TT('purr.ultraLabel', 'Ультра-Выпечка') + ' ' + Math.ceil(ultraBakeRemaining) + TT('common.sec', 'с')
-            : (purrComboValue > 0 ? (TT('purr.label', 'Мур-комбо') + ' ' + Math.round(purrComboValue) + '%') : TT('purr.label', 'Мур-комбо'));
+            ? TT('purr.ultraLabel', 'Ultra Bake') + ' ' + Math.ceil(ultraBakeRemaining) + TT('common.sec', 's')
+            : (purrComboValue > 0 ? (TT('purr.label', 'Purr Combo') + ' ' + Math.round(purrComboValue) + '%') : TT('purr.label', 'Purr Combo'));
         }
         if (purrComboWrapEl) purrComboWrapEl.classList.toggle('ultra', ultraBakeActive);
       }
@@ -1745,7 +1745,7 @@
         if (SoundFX && SoundFX.setTempo) SoundFX.setTempo(85);
         if (SoundFX && SoundFX.playClick) SoundFX.playClick(state.settings?.soundMuted);
         updatePurrComboUI();
-        showGenericToast(getSvgIcon('fire', 22), TT('purr.ultraToastBadge', 'Ультра-Выпечка!'), TT('purr.ultraToastTitle', 'Клик x2 на 10 секунд!'), TT('purr.ultraToastReward', 'Мур-комбо заполнено'));
+        showGenericToast(getSvgIcon('fire', 22), TT('purr.ultraToastBadge', 'Ultra Bake!'), TT('purr.ultraToastTitle', 'Click x2 for 10 seconds!'), TT('purr.ultraToastReward', 'Purr Combo filled'));
       }
 
       function endUltraBake() {
@@ -1802,7 +1802,7 @@
           card.dataset.cardGenId = id;
 
           const spikeBadge = data.milestoneMult > 1 
-            ? `<span class="milestone-badge-spike">x${data.milestoneMult} ${TT('gen.spike', 'СКОРОСТЬ!')}</span>` 
+            ? `<span class="milestone-badge-spike">x${data.milestoneMult} ${TT('gen.spike', 'SPEED!')}</span>` 
             : '';
 
           card.innerHTML = `
@@ -1811,9 +1811,9 @@
               <div class="generator-info">
                 <div class="gen-title-row">
                   <span class="gen-name">${T('gen.' + id, null, data.name)} ${spikeBadge}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'ур.')} ${data.currentLevel}</span>
+                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${data.currentLevel}</span>
                 </div>
-                <div class="gen-rate">+${formatNumber(data.currentTotalRate)}${TT('common.perSec', '/сек')}</div>
+                <div class="gen-rate">+${formatNumber(data.currentTotalRate)}${TT('common.perSec', '/s')}</div>
                 <div class="milestone-progress-wrap">
                   <div class="milestone-bar-bg">
                     <div class="milestone-bar-fill" style="width: ${Math.round(data.milestoneProgress * 100)}%"></div>
@@ -1927,16 +1927,16 @@
         if (prevPrestige === 0 && state.meta.prestigeCount === 1) {
           showTutorial(
             getSvgIcon('baker', 48),
-            `${getSvgIcon('baker', 22)} ${TT('prestige.new1Title', 'Новый филиал: Городское кафе!')}`,
-            TT('prestige.new1Text', 'Поздравляем! Ваша пекарня вышла на городской уровень! Котику открылись высокий колпак шефа и шейная бабочка, а также начислено +5 зелёных клубков пряжи!'),
-            TT('prestige.new1Btn', 'Великолепно!')
+            `${getSvgIcon('baker', 22)} ${TT('prestige.new1Title', 'New branch: City Cafe!')}`,
+            TT('prestige.new1Text', 'Congratulations! Your bakery reached the city level! The cat unlocked a tall chef hat and a neck bow tie, plus you got +5 green yarn balls!'),
+            TT('prestige.new1Btn', 'Awesome!')
           );
         } else if (prevPrestige === 1 && state.meta.prestigeCount >= 2) {
           showTutorial(
             getSvgIcon('crown', 48),
-            `${getSvgIcon('crown', 22)} ${TT('prestige.new2Title', 'Новый филиал: Королевский дворец!')}`,
-            TT('prestige.new2Text', 'Триумф кондитерского искусства! На груди засиял золотой орден мастера с лапкой, открылся бархатный берет с пером и получено +10 зелёных клубков пряжи!'),
-            TT('prestige.new2Btn', 'Вперёд к новым вершинам!')
+            `${getSvgIcon('crown', 22)} ${TT('prestige.new2Title', 'New branch: Royal Palace!')}`,
+            TT('prestige.new2Text', 'Triumph of pastry art! A gold master medal with a paw gleams on the chest, a velvet beret with a feather is unlocked, and you got +10 green yarn balls!'),
+            TT('prestige.new2Btn', 'On to new heights!')
           );
         }
       }
@@ -1973,14 +1973,14 @@
         const canPrestige = runBaked >= targetReq;
 
         const locNameT = T('loc.' + targetLoc.id, null, targetLoc.name);
-        const branchTitle = isMaxBranch ? `${locNameT} (${TT('prestige.tickMax', 'Макс. уровень')})` : `${TT('prestige.branchNew', 'Новый филиал:')} ${locNameT}`;
+        const branchTitle = isMaxBranch ? `${locNameT} (${TT('prestige.tickMax', 'Max level branch')})` : `${TT('prestige.branchNew', 'New branch:')} ${locNameT}`;
         const currentStarsMult = Math.round((state.meta.stars || 0) * 10);
 
         const btnText = canPrestige 
           ? (isMaxBranch 
-              ? `${getSvgIcon('star', 15)} ${T('prestige.btnRun', { n: rewardStars }, 'Новый забег (+{n} Звёзд)')}` 
-              : `${getSvgIcon('crown', 15)} ${T('prestige.btnOpen', { name: locNameT, n: rewardStars }, 'Открыть «{name}» (+{n} Звёзд)')}`) 
-          : `${TT('prestige.needMore', 'До переезда:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`;
+              ? `${getSvgIcon('star', 15)} ${T('prestige.btnRun', { n: rewardStars }, 'New run (+{n} Stars)')}` 
+              : `${getSvgIcon('crown', 15)} ${T('prestige.btnOpen', { name: locNameT, n: rewardStars }, 'Open “{name}” (+{n} Stars)')}`) 
+          : `${TT('prestige.needMore', 'To move:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`;
 
         const banner = document.createElement('div');
         banner.className = 'prestige-banner';
@@ -1990,11 +1990,11 @@
               <span>${getSvgIcon('star', 18)}</span>
               <span>${branchTitle}</span>
             </div>
-            <div class="prestige-badge-mult">${T('prestige.badgeMult', { p: currentStarsMult, c: state.meta.stars || 0 }, '+{p}% выпечка / +{c} к клику')}</div>
+            <div class="prestige-badge-mult">${T('prestige.badgeMult', { p: currentStarsMult, c: state.meta.stars || 0 }, '+{p}% baking / +{c} click')}</div>
           </div>
           <div class="prestige-progress-box">
             <div class="prestige-progress-label">
-              <span id="prestige-progress-text">${isMaxBranch ? TT('prestige.progressMax', 'Филиал максимального уровня') : T('prestige.progressNext', { a: formatNumber(runBaked), b: formatNumber(targetReq), p: progressPct }, 'След. филиал: {a} / {b} ({p}%)')}</span>
+              <span id="prestige-progress-text">${isMaxBranch ? TT('prestige.progressMax', 'Max level branch') : T('prestige.progressNext', { a: formatNumber(runBaked), b: formatNumber(targetReq), p: progressPct }, 'Next branch: {a} / {b} ({p}%)')}</span>
               <span id="prestige-progress-pct">${progressPct}%</span>
             </div>
             <div class="milestone-bar-bg" style="height: 5px;">
@@ -2029,7 +2029,7 @@
               </div>
             </div>
             <button class="perk-buy-btn" ${!canAfford || isMax ? 'disabled' : ''}>
-              ${isMax ? TT('common.maxUpper', 'МАКС') : `${getSvgIcon('star', 13)} ${cost}`}
+              ${isMax ? TT('common.maxUpper', 'MAX') : `${getSvgIcon('star', 13)} ${cost}`}
             </button>
           `;
 
@@ -2072,10 +2072,10 @@
               <div class="shop-card-avatar">${getSvgIcon('herb', 26)}</div>
               <div class="shop-card-info">
                 <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.catnip.name', 'Кошачья мята')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'ур.')} ${catnipLvl}</span>
+                  <span class="gen-name">${TT('shop.catnip.name', 'Catnip')}</span>
+                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${catnipLvl}</span>
                 </div>
-                <span class="shop-card-desc">${TT('shop.catnip.desc', '+25% к скорости Лихорадки')}</span>
+                <span class="shop-card-desc">${TT('shop.catnip.desc', '+25% Fever speed')}</span>
               </div>
             </div>
             <button id="btn-shop-catnip" class="shop-buy-btn" ${state.meta.fish < catnipCost ? 'disabled' : ''}>
@@ -2088,10 +2088,10 @@
               <div class="shop-card-avatar">${getSvgIcon('pin', 26)}</div>
               <div class="shop-card-info">
                 <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.pin.name', 'Золотая скалка')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'ур.')} ${pinLvl}</span>
+                  <span class="gen-name">${TT('shop.pin.name', 'Golden Rolling Pin')}</span>
+                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${pinLvl}</span>
                 </div>
-                <span class="shop-card-desc">${TT('shop.pin.desc', '+15% к клику и синергии')}</span>
+                <span class="shop-card-desc">${TT('shop.pin.desc', '+15% click and synergy')}</span>
               </div>
             </div>
             <button id="btn-shop-rolling-pin" class="shop-buy-btn" ${state.meta.fish < pinCost ? 'disabled' : ''}>
@@ -2104,10 +2104,10 @@
               <div class="shop-card-avatar">${getSvgIcon('sauce', 26)}</div>
               <div class="shop-card-info">
                 <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.sauce.name', 'Сливочный соус')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'ур.')} ${sauceLvl}</span>
+                  <span class="gen-name">${TT('shop.sauce.name', 'Cream Sauce')}</span>
+                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${sauceLvl}</span>
                 </div>
-                <span class="shop-card-desc">${TT('shop.sauce.desc', '+15% к выпечке пекарей')}</span>
+                <span class="shop-card-desc">${TT('shop.sauce.desc', '+15% baker output')}</span>
               </div>
             </div>
             <button id="btn-shop-cream-sauce" class="shop-buy-btn" ${state.meta.fish < sauceCost ? 'disabled' : ''}>
@@ -2120,14 +2120,14 @@
               <div class="shop-card-avatar">${getSvgIcon('bell', 26)}</div>
               <div class="shop-card-info">
                 <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.bell.name', 'Кошачий колокольчик')}</span>
+                  <span class="gen-name">${TT('shop.bell.name', 'Cat Bell')}</span>
                   <span class="gen-level-badge">${bellLvl} / 8</span>
                 </div>
-                <span class="shop-card-desc">${TT('shop.bell.desc', 'Рыбка прилетает на 3 сек чаще')}</span>
+                <span class="shop-card-desc">${TT('shop.bell.desc', 'Fish arrive 3 sec sooner')}</span>
               </div>
             </div>
             <button id="btn-shop-bell" class="shop-buy-btn" ${isBellMax || state.meta.fish < bellCost ? 'disabled' : ''}>
-              ${isBellMax ? TT('common.maxUpper', 'МАКС') : `${bellCost} ${getFishIconSvg(16)}`}
+              ${isBellMax ? TT('common.maxUpper', 'MAX') : `${bellCost} ${getFishIconSvg(16)}`}
             </button>
           </div>
 
@@ -2136,10 +2136,10 @@
               <div class="shop-card-avatar">${getSvgIcon('jar', 26)}</div>
               <div class="shop-card-info">
                 <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.jar.name', 'Золотая банка')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'ур.')} ${jarLvl}</span>
+                  <span class="gen-name">${TT('shop.jar.name', 'Golden Jar')}</span>
+                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${jarLvl}</span>
                 </div>
-                <span class="shop-card-desc">${T('shop.jar.desc', { s: Math.round(getMaxFeverDuration(state)) }, '+2 сек к Лихорадке ({s}с)')}</span>
+                <span class="shop-card-desc">${T('shop.jar.desc', { s: Math.round(getMaxFeverDuration(state)) }, '+2 sec Fever ({s}s)')}</span>
               </div>
             </div>
             <button id="btn-shop-jar" class="shop-buy-btn" ${state.meta.fish < jarCost ? 'disabled' : ''}>
@@ -2152,10 +2152,10 @@
               <div class="shop-card-avatar">${getSvgIcon('star', 26)}</div>
               <div class="shop-card-info">
                 <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.meteor.name', 'Метеоритная мука')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'ур.')} ${meteorLvl}</span>
+                  <span class="gen-name">${TT('shop.meteor.name', 'Meteor Flour')}</span>
+                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${meteorLvl}</span>
                 </div>
-                <span class="shop-card-desc">${TT('shop.meteor.desc', '+30% к общему доходу пекарни')}</span>
+                <span class="shop-card-desc">${TT('shop.meteor.desc', '+30% to total bakery income')}</span>
               </div>
             </div>
             <button id="btn-shop-meteor" class="shop-buy-btn" ${state.meta.fish < meteorCost ? 'disabled' : ''}>
@@ -2233,7 +2233,7 @@
 
         let skinPillsHtml = `
           <div class="skin-palette-selector">
-            <span style="font-size: 0.76rem; font-weight: 800; color: var(--color-text-main); margin-right: 4px;">${TT('wardrobe.skinLabel', 'Окрас:')}</span>
+            <span style="font-size: 0.76rem; font-weight: 800; color: var(--color-text-main); margin-right: 4px;">${TT('wardrobe.skinLabel', 'Color:')}</span>
             <div style="display: flex; gap: 8px; align-items: center;">
         `;
 
@@ -2250,8 +2250,8 @@
 
         targetContainer.innerHTML = `
           <div class="wardrobe-slots-nav">
-            <button id="slot-tab-head" class="wardrobe-slot-tab ${activeWardrobeSlot === 'head' ? 'active' : ''}">${TT('wardrobe.tabHead', 'Головные уборы')}</button>
-            <button id="slot-tab-neck" class="wardrobe-slot-tab ${activeWardrobeSlot === 'neck' ? 'active' : ''}">${TT('wardrobe.tabNeck', 'Шея и аксессуары')}</button>
+            <button id="slot-tab-head" class="wardrobe-slot-tab ${activeWardrobeSlot === 'head' ? 'active' : ''}">${TT('wardrobe.tabHead', 'Headwear')}</button>
+            <button id="slot-tab-neck" class="wardrobe-slot-tab ${activeWardrobeSlot === 'neck' ? 'active' : ''}">${TT('wardrobe.tabNeck', 'Neck & Accessories')}</button>
           </div>
           ${skinPillsHtml}
           <div class="wardrobe-grid" id="wardrobe-grid-content"></div>
@@ -2301,26 +2301,26 @@
           card.className = `wardrobe-card${isEquipped ? ' equipped' : ''}`;
 
           let btnClass = 'buy';
-          let btnText = item.cost === 0 ? TT('common.get', 'Получить') : `${TT('common.buy', 'Купить')} ${item.cost} ${getYarnIconSvg(14)}`;
+          let btnText = item.cost === 0 ? TT('common.get', 'Get') : `${TT('common.buy', 'Buy')} ${item.cost} ${getYarnIconSvg(14)}`;
           let btnDisabled = false;
 
           // Стало:
           /* ЖЁСТКАЯ БЛОКИРОВКА ПРЕСТИЖНЫХ ШАПОК И АКСЕССУАРОВ */
           if (isStageLocked) {
             btnClass = 'loc-locked';
-            btnText = `${getSvgIcon('lock', 13)} ${T('wardrobe.btnStageLocked', { n: item.unlockStage + 1 }, 'Локация {n}')}`;
+            btnText = `${getSvgIcon('lock', 13)} ${T('wardrobe.btnStageLocked', { n: item.unlockStage + 1 }, 'Location {n}')}`;
             btnDisabled = true;
           } else if (item.isBase) {
             btnClass = 'base-locked';
-            btnText = TT('wardrobe.btnDefault', 'По умолчанию') + ' ✓';
+            btnText = TT('wardrobe.btnDefault', 'Default') + ' ✓';
             btnDisabled = true;
           } else if (isEquipped) {
             /* Кнопка «Снять ✕» доступна ТОЛЬКО на надетых купленных/престижных вещах */
             btnClass = 'unequip';
-            btnText = TT('wardrobe.btnUnequip', 'Снять') + ' ✕';
+            btnText = TT('wardrobe.btnUnequip', 'Remove') + ' ✕';
           } else if (isUnlocked) {
             btnClass = 'equip';
-            btnText = TT('wardrobe.btnEquip', 'Надеть');
+            btnText = TT('wardrobe.btnEquip', 'Equip');
           } else {
             btnDisabled = !canAfford;
           }
@@ -2379,7 +2379,7 @@
                 saveToLocal(state);
                 updateCatVisuals(state);
                 renderStaticUI();
-                showGenericToast(getSvgIcon('bow', 20), TT('wardrobe.toastBadge', 'Гардероб шефа!'), T('wardrobe.toastTitle', { name: T('item.' + item.id + '.name', null, item.name) }, 'Открыто: {name}!'), T('wardrobe.toastReward', { bonus: T('item.' + item.id + '.bonus', null, item.bonusDesc) }, '{bonus} активен!'));
+                showGenericToast(getSvgIcon('bow', 20), TT('wardrobe.toastBadge', 'Chef Wardrobe!'), T('wardrobe.toastTitle', { name: T('item.' + item.id + '.name', null, item.name) }, 'Unlocked: {name}!'), T('wardrobe.toastReward', { bonus: T('item.' + item.id + '.bonus', null, item.bonusDesc) }, '{bonus} active!'));
               }
             }
           });
@@ -2395,7 +2395,7 @@
         const done = unlockedSet.size;
         const header = document.createElement('div');
         header.className = 'ach-progress-header';
-        header.innerHTML = '<div class="ach-progress-title">' + T('ach.progress', { done: done, total: total }, 'Открыто {done} из {total} достижений') + '</div>' +
+        header.innerHTML = '<div class="ach-progress-title">' + T('ach.progress', { done: done, total: total }, 'Unlocked {done} of {total} achievements') + '</div>' +
           '<div class="ach-progress-bar-bg"><div class="ach-progress-bar-fill" style="width:' + Math.round((done/total)*100) + '%"></div></div>';
         achievementsModalList.appendChild(header);
 
@@ -2407,9 +2407,9 @@
           cur = Math.max(0, Math.min(cur, goal));
           const pct = Math.round((cur / goal) * 100);
           const fmt = (v) => {
-            if (v >= 1e9) return (v/1e9).toFixed(v % 1e9 === 0 ? 0 : 1) + TT('unit.billions', ' млрд');
-            if (v >= 1e6) return (v/1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + TT('unit.millions', ' млн');
-            if (v >= 1e3) return (v/1e3).toFixed(v % 1e3 === 0 ? 0 : 1) + TT('unit.thousands', ' тыс');
+            if (v >= 1e9) return (v/1e9).toFixed(v % 1e9 === 0 ? 0 : 1) + TT('unit.billions', ' B');
+            if (v >= 1e6) return (v/1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + TT('unit.millions', ' M');
+            if (v >= 1e3) return (v/1e3).toFixed(v % 1e3 === 0 ? 0 : 1) + TT('unit.thousands', ' K');
             return String(Math.floor(v));
           };
           const item = document.createElement('div');
@@ -2424,7 +2424,7 @@
               </div>
             </div>
             <div class="ach-status-badge ${isDone ? 'done' : 'locked'}">
-              ${isDone ? '✓ ' + TT('ach.done', 'Выполнено') : `+${ach.rewardFish} ${getFishIconSvg(15)}`}
+              ${isDone ? '✓ ' + TT('ach.done', 'Completed') : `+${ach.rewardFish} ${getFishIconSvg(15)}`}
             </div>
           `;
           achievementsModalList.appendChild(item);
@@ -2438,20 +2438,20 @@
         const hrs = Math.floor(totalTime / 3600);
         const mins = Math.floor((totalTime % 3600) / 60);
         const secs = totalTime % 60;
-        const timeStr = hrs > 0 ? T('pass.timeHours', { h: hrs, m: mins }, hrs + ' ч ' + mins + ' мин') : (mins > 0 ? T('pass.timeMinutes', { m: mins, s: secs }, mins + ' мин ' + secs + ' с') : T('pass.timeSeconds', { s: secs }, secs + ' с'));
+        const timeStr = hrs > 0 ? T('pass.timeHours', { h: hrs, m: mins }, hrs + 'h ' + mins + 'm') : (mins > 0 ? T('pass.timeMinutes', { m: mins, s: secs }, mins + 'm ' + secs + 's') : T('pass.timeSeconds', { s: secs }, secs + 's'));
         const clickPower = getClickPower(state);
         const passiveRate = calculateTotalRate(state);
         const critLvl = state.meta?.perks?.crit_crust || 0;
         const stats = [
-          { label: TT('pass.time', 'Время в игре'), value: timeStr, icon: 'clock' },
-          { label: TT('pass.totalBaked', 'Всего испечено'), value: formatNumber(state.stats?.totalCookiesAllTime || 0), icon: 'cookie' },
-          { label: TT('pass.totalClicks', 'Всего кликов'), value: formatNumber(state.stats?.totalClicks || 0), icon: 'paw' },
-          { label: TT('pass.fishCaught', 'Поймано рыбок'), value: formatNumber(state.stats?.fishCaught || 0), icon: 'fish' },
-          { label: TT('pass.boxesOpened', 'Открыто посылок'), value: formatNumber(state.stats?.boxesCaught || 0), icon: 'box' },
-          { label: TT('pass.relocations', 'Переездов (престиж)'), value: String(state.meta?.prestigeCount || 0), icon: 'star' },
-          { label: TT('pass.clickPower', 'Сила клика'), value: T('pass.clickPowerValue', { n: formatNumber(clickPower) }, formatNumber(clickPower) + ' за клик'), icon: 'lightning' },
-          { label: TT('pass.passive', 'Пассивный доход'), value: formatNumber(passiveRate) + TT('common.perSec', '/сек'), icon: 'timelapse' },
-          { label: TT('pass.critChance', 'Шанс крита'), value: Math.round(Math.min(0.3, critLvl * 0.03) * 100) + '% (x' + (typeof CRIT_MULTIPLIER === 'number' ? CRIT_MULTIPLIER : 5) + ')', icon: 'fire' }
+          { label: TT('pass.time', 'Time in game'), value: timeStr, icon: 'clock' },
+          { label: TT('pass.totalBaked', 'Total baked'), value: formatNumber(state.stats?.totalCookiesAllTime || 0), icon: 'cookie' },
+          { label: TT('pass.totalClicks', 'Total clicks'), value: formatNumber(state.stats?.totalClicks || 0), icon: 'paw' },
+          { label: TT('pass.fishCaught', 'Fish caught'), value: formatNumber(state.stats?.fishCaught || 0), icon: 'fish' },
+          { label: TT('pass.boxesOpened', 'Parcels opened'), value: formatNumber(state.stats?.boxesCaught || 0), icon: 'box' },
+          { label: TT('pass.relocations', 'Relocations (prestige)'), value: String(state.meta?.prestigeCount || 0), icon: 'star' },
+          { label: TT('pass.clickPower', 'Click power'), value: T('pass.clickPowerValue', { n: formatNumber(clickPower) }, formatNumber(clickPower) + ' per click'), icon: 'lightning' },
+          { label: TT('pass.passive', 'Passive income'), value: formatNumber(passiveRate) + TT('common.perSec', '/s'), icon: 'timelapse' },
+          { label: TT('pass.critChance', 'Crit chance'), value: Math.round(Math.min(0.3, critLvl * 0.03) * 100) + '% (x' + (typeof CRIT_MULTIPLIER === 'number' ? CRIT_MULTIPLIER : 5) + ')', icon: 'fire' }
         ];
         const wrap = document.createElement('div');
         wrap.className = 'passport-grid';
@@ -2512,7 +2512,7 @@
         /* Кнопка живёт в окне настроек и работает как переключатель ВКЛ/ВЫКЛ */
         const syncFullscreenBtn = () => {
           const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement);
-          btnToggleFullscreen.textContent = isFull ? TT('common.off', 'ВЫКЛ') : TT('common.on', 'ВКЛ');
+          btnToggleFullscreen.textContent = isFull ? TT('common.off', 'OFF') : TT('common.on', 'ON');
           btnToggleFullscreen.classList.toggle('off', isFull);
         };
         btnToggleFullscreen.addEventListener('click', () => {
@@ -2547,13 +2547,13 @@
 
       function updateSoundUI() {
         const isSoundMuted = !!state.settings.soundMuted;
-        btnToggleSound.textContent = isSoundMuted ? TT('common.off', 'ВЫКЛ') : TT('common.on', 'ВКЛ');
+        btnToggleSound.textContent = isSoundMuted ? TT('common.off', 'OFF') : TT('common.on', 'ON');
         btnToggleSound.classList.toggle('off', isSoundMuted);
         soundIconIndicator.innerHTML = isSoundMuted ? getSvgIcon('sound_off', 18) : getSvgIcon('sound_on', 18);
 
         const isMusicMuted = !!state.settings.musicMuted;
         if (btnToggleMusic) {
-          btnToggleMusic.textContent = isMusicMuted ? TT('common.off', 'ВЫКЛ') : TT('common.on', 'ВКЛ');
+          btnToggleMusic.textContent = isMusicMuted ? TT('common.off', 'OFF') : TT('common.on', 'ON');
           btnToggleMusic.classList.toggle('off', isMusicMuted);
         }
         if (musicIconIndicator) {
@@ -2595,7 +2595,7 @@
         btnPromptReset.style.display = 'none';
         resetConfirmActions.style.display = 'flex';
         const confirmTitle = resetConfirmActions.querySelector('.reset-confirm-title');
-        if (confirmTitle) confirmTitle.textContent = TT('settings.resetConfirmTitle', 'Точно сбросить?');
+        if (confirmTitle) confirmTitle.textContent = TT('settings.resetConfirmTitle', 'Really reset?');
         if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
         resetConfirmTimer = setTimeout(closeResetConfirm, 4000);
       });
@@ -2667,7 +2667,7 @@
         const clickCost = getClickUpgradeCost(state.run.clickLevel);
         const clickPower = getClickPower(state);
         
-        btnUpgradeClick.querySelector('.btn-title').innerHTML = `${getSvgIcon('paw', 15)} ${TT('click.pawLabel', 'Лапка ур.')} <span id="click-level-val">${state.run.clickLevel}</span> (+${formatNumber(clickPower)})`;
+        btnUpgradeClick.querySelector('.btn-title').innerHTML = `${getSvgIcon('paw', 15)} ${TT('click.pawLabel', 'Paw Lv.')} <span id="click-level-val">${state.run.clickLevel}</span> (+${formatNumber(clickPower)})`;
         btnUpgradeClick.querySelector('.btn-cost').innerHTML = `${getSvgIcon('cookie', 14)} <span id="click-cost-display">${formatNumber(clickCost)}</span>`;
 
         if (state.run.cookies >= clickCost) {
@@ -2916,7 +2916,7 @@
           state.boosts.orderRushTimer = Math.max(0, state.boosts.orderRushTimer - dt);
           if (orderRushPill) {
             orderRushPill.style.display = 'inline-flex';
-            if (orderRushTimerLabel) orderRushTimerLabel.textContent = `${Math.ceil(state.boosts.orderRushTimer)}${TT('common.secShort', 'с')}`;
+            if (orderRushTimerLabel) orderRushTimerLabel.textContent = `${Math.ceil(state.boosts.orderRushTimer)}${TT('common.secShort', 's')}`;
             if (orderRushMultLabel) orderRushMultLabel.textContent = `x${state.boosts.orderRushMultiplier || 2}`;
           }
         } else {
@@ -2932,7 +2932,7 @@
           if (sugarRushPill) {
             sugarRushPill.style.display = 'inline-flex';
             if (sugarRushTimerLabel) {
-              sugarRushTimerLabel.textContent = `${Math.ceil((sugarRushExpiry - nowCurrentMs) / 1000)}${TT('common.secShort', 'с')}`;
+              sugarRushTimerLabel.textContent = `${Math.ceil((sugarRushExpiry - nowCurrentMs) / 1000)}${TT('common.secShort', 's')}`;
             }
           }
         } else {
@@ -2954,7 +2954,7 @@
             btnTimelapseEl.style.opacity = '1';
             btnTimelapseEl.style.pointerEvents = 'auto';
             btnTimelapseEl.classList.remove('is-on-cooldown');
-            timelapseLabelEl.textContent = TT('boost.timelapseLabel', '+2ч');
+            timelapseLabelEl.textContent = TT('boost.timelapseLabel', '+2h');
           }
         }
 
@@ -3034,7 +3034,7 @@
           const isSleeping = activeCatMood === 'sleep' && nowMs < moodTimerEnd;
           sleepTag.style.display = isSleeping ? 'inline-flex' : 'none';
           if (isSleeping && !sleepTag.dataset.svgApplied) {
-            sleepTag.innerHTML = ` ${getSvgIcon('cat_sleep', 13)} ${TT('sleepTag.text', '(Выпечка x2.5)')}`;
+            sleepTag.innerHTML = ` ${getSvgIcon('cat_sleep', 13)} ${TT('sleepTag.text', '(Baking x2.5)')}`;
             sleepTag.dataset.svgApplied = 'true';
           }
         }
@@ -3052,10 +3052,10 @@
           const cdLeft = (typeof getFeverCooldownRemaining === 'function') ? getFeverCooldownRemaining(state) : 0;
           if (cdLeft > 0) {
             feverWrapper.setAttribute('data-fever-cooldown', String(cdLeft));
-            feverWrapper.setAttribute('aria-label', T('fever.ariaCooldown', { s: cdLeft }, 'Шкала Лихорадки остывает: {s} с'));
+            feverWrapper.setAttribute('aria-label', T('fever.ariaCooldown', { s: cdLeft }, 'Fever gauge cooling down: {s}s'));
           } else {
             feverWrapper.removeAttribute('data-fever-cooldown');
-            feverWrapper.setAttribute('aria-label', TT('fever.ariaIdle', 'Размять котика-пекаря'));
+            feverWrapper.setAttribute('aria-label', TT('fever.ariaIdle', 'Pet the baker cat'));
           }
         }
 
@@ -3065,7 +3065,7 @@
           adBoostTimer.textContent = formatTime(Math.floor((expiry - nowMs) / 1000), 'timer');
         } else {
           btnAdBoost.classList.add('inactive');
-          adBoostTimer.textContent = TT('boost.activate', 'Активировать');
+          adBoostTimer.textContent = TT('boost.activate', 'Activate');
         }
 
         if (activeTabId === 'prestige') {
@@ -3093,18 +3093,18 @@
           const doPrestigeText = document.getElementById('btn-do-prestige-text');
 
           if (barFill) barFill.style.width = `${progressPct}%`;
-          if (progText) progText.textContent = isMaxBranch ? TT('prestige.branchMax', 'Максимальный филиал') : `${TT('prestige.needMore', 'До переезда:')} ${formatNumber(runBaked)} / ${formatNumber(targetReq)} (${progressPct}%)`;
+          if (progText) progText.textContent = isMaxBranch ? TT('prestige.branchMax', 'Max level branch') : `${TT('prestige.needMore', 'To move:')} ${formatNumber(runBaked)} / ${formatNumber(targetReq)} (${progressPct}%)`;
           if (progPct) progPct.textContent = `${progressPct}%`;
 
           if (doPrestigeBtn) doPrestigeBtn.disabled = !canPrestige;
           if (doPrestigeText) {
             doPrestigeText.innerHTML = isMaxBranch
               ? (canPrestige
-                  ? `${getSvgIcon('crown', 15)} ${T('prestige.btnRepeat', { n: rewardStars }, 'Повторный переезд (+{n} Звёзд)')}`
-                  : `${TT('prestige.needMore', 'До переезда:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`)
+                  ? `${getSvgIcon('crown', 15)} ${T('prestige.btnRepeat', { n: rewardStars }, 'Repeat move (+{n} Stars)')}`
+                  : `${TT('prestige.needMore', 'To move:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`)
               : (canPrestige
-                  ? `${getSvgIcon('crown', 15)} ${T('prestige.btnOpen', { name: T('loc.' + nextLoc.id, null, nextLoc.name), n: rewardStars }, 'Открыть «{name}» (+{n} Звёзд)')}`
-                  : `${TT('prestige.needMore', 'До переезда:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`);
+                  ? `${getSvgIcon('crown', 15)} ${T('prestige.btnOpen', { name: T('loc.' + nextLoc.id, null, nextLoc.name), n: rewardStars }, 'Open “{name}” (+{n} Stars)')}`
+                  : `${TT('prestige.needMore', 'To move:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`);
           }
         }
 
@@ -3343,7 +3343,7 @@
           toast.style.left = '50%';
           toast.style.transform = 'translateX(-50%)';
           toast.style.zIndex = '9999';
-          toast.innerHTML = `${getSvgIcon('video_cam', 16)} ${TT('boost.adMock', 'Просмотр рекламы (Тестовый мок 1с)...')}`;
+          toast.innerHTML = `${getSvgIcon('video_cam', 16)} ${TT('boost.adMock', 'Watching ad (local mock 1s)...')}`;
           document.body.appendChild(toast);
           setTimeout(() => {
             toast.remove();

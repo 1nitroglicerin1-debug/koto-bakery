@@ -2273,12 +2273,18 @@
    колончатым зазором 8px. Счётчик больше не наезжает на кубок.
    =========================================================================== */
 @media (max-width: 480px) {
+  /* Патч 3.1: симметричная сетка — левая и правая колонки строго равной
+     ширины, поэтому счётчик печенек стоит ровно по центру шапки. */
   #app-root .top-bar {
     display: grid;
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     column-gap: 8px;
     padding: 8px 10px 4px;
     align-items: start;
+  }
+
+  #app-root .top-bar-currencies {
+    justify-self: start;
   }
 
   /* Счётчик живёт строго в своей колонке и умеет сжиматься */

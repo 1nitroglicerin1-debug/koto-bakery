@@ -203,7 +203,7 @@
         progress = Math.min(1, Math.max(0, (currentLevel - prevMilestone) / (nextMilestone - prevMilestone)));
         progressText = `${currentLevel}/${nextMilestone}`;
       } else {
-        progressText = `${currentLevel}/200 (${(typeof I18N !== 'undefined' ? I18N.t('common.maxUpper') : 'МАКС')})`;
+        progressText = `${currentLevel}/200 (${(typeof I18N !== 'undefined' ? I18N.t('common.maxUpper') : 'MAX')})`;
       }
 
       return {
@@ -497,7 +497,7 @@
         const cRect = container.getBoundingClientRect();
         const fEl = document.createElement('div');
         fEl.className = 'floating-number crit';
-        fEl.textContent = `+${formatNumber(critReward)} ${uiText('game.critSuffix', 'КРИТ!')}`;
+        fEl.textContent = `+${formatNumber(critReward)} ${uiText('game.critSuffix', 'CRIT!')}`;
         fEl.style.left = `${posX - cRect.left}px`;
         fEl.style.top = `${posY - cRect.top}px`;
         fEl.style.setProperty('--dx', `${(Math.random() - 0.5) * 35}px`);

@@ -2732,7 +2732,7 @@
         I18N.setLang(lang);
         window.refreshUIAfterLangChange();
       };
-      /* Патч 3.2.1: отладочные хуки window.__kotoDebug удалены из прода. */
+      /* Патч 3.2.1: отладочные хуки для E2E-проверок из продакового кода убраны. */
       try { if (window.I18N && I18N.applyDOM) I18N.applyDOM(); } catch (e) {}
 
       /* === Пауза: тик, звук и GameplayAPI идут через единый window.PauseManager === */

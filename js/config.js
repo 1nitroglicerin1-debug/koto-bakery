@@ -308,11 +308,11 @@
           desc: 'Пульсирующее кольцо космической энергии с парящими вокруг звездами',
           svg: `
             <g id="acc-astral_halo">
-              <!-- Опущен ближе к макушке котика (y: 25) -->
-              <ellipse cx="100" cy="25" rx="44" ry="12" fill="none" stroke="#c084fc" stroke-width="3" 
+              <!-- Поднят выше кончиков ушей (y: 17), чтобы не задевать их -->
+              <ellipse cx="100" cy="17" rx="42" ry="11" fill="none" stroke="#c084fc" stroke-width="3" 
                        stroke-dasharray="12,6" filter="drop-shadow(0 0 10px rgba(192,132,252,0.95))" />
               
-              <g transform="translate(100, 25)">
+              <g transform="translate(100, 17)">
                 <g class="astral-star-node">
                   <circle cx="0" cy="0" r="3.6" fill="#ffffff" filter="drop-shadow(0 0 6px #fff)" />
                 </g>
@@ -567,9 +567,9 @@
           desc: 'Тёмно-изумрудный бархатный ошейник с сияющим огранённым рубином',
           svg: `
             <g id="acc-ruby_collar" pointer-events="none">
-              <path d="M 30 126 Q 100 156 170 126" fill="none" stroke="#064e3b" stroke-width="4.5" stroke-linecap="round" />
-              <polygon points="100,140 107,147 100,154 93,147" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2" />
-              <circle cx="98.5" cy="145" r="1.2" fill="#fca5a5" />
+              <path d="M 52 142 Q 100 160 148 142" fill="none" stroke="#064e3b" stroke-width="4" stroke-linecap="round" />
+              <polygon points="100,150 105,155 100,160 95,155" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.1" />
+              <circle cx="98.6" cy="153.6" r="1.1" fill="#fca5a5" />
             </g>
           `
         },
@@ -584,10 +584,10 @@
           desc: 'Матовый неоновый чокер с микрочипом и светодиодным питанием',
           svg: `
             <g id="acc-neon_choker" pointer-events="none">
-              <path d="M 30 126 Q 100 156 170 126" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
-              <path d="M 32 126 Q 100 156 168 126" fill="none" stroke="#06b6d4" stroke-width="2.2" stroke-linecap="round" filter="drop-shadow(0 0 6px #06b6d4)" />
-              <rect x="92" y="141" width="16" height="8" rx="2.5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2" />
-              <circle cx="100" cy="145" r="1.8" fill="#ffffff" />
+              <path d="M 52 142 Q 100 160 148 142" fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" />
+              <path d="M 53 142 Q 100 159 147 142" fill="none" stroke="#06b6d4" stroke-width="1.8" stroke-linecap="round" filter="drop-shadow(0 0 6px #06b6d4)" />
+              <rect x="93" y="149" width="14" height="7" rx="2.2" fill="#38bdf8" stroke="#0284c7" stroke-width="1.1" />
+              <circle cx="100" cy="152.5" r="1.5" fill="#ffffff" />
             </g>
           `
         },
@@ -602,10 +602,10 @@
           desc: 'Фрагмент настоящей метеоритной пыли в филигранной платиновой оправе',
           svg: `
             <g id="acc-star_pendant" pointer-events="none">
-              <path d="M 32 124 Q 100 158 168 124" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
-              <polygon points="100,142 103,149 110,152 103,155 100,162 97,155 90,152 97,149" 
-                       fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" filter="drop-shadow(0 0 8px #c084fc)" />
-              <circle cx="100" cy="152" r="2" fill="#ffffff" />
+              <path d="M 56 140 Q 100 156 144 140" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" />
+              <polygon points="100,147 102.4,152 107.5,154 102.4,156 100,161 97.6,156 92.5,154 97.6,152" 
+                       fill="#f3e8ff" stroke="#9333ea" stroke-width="1.4" filter="drop-shadow(0 0 8px #c084fc)" />
+              <circle cx="100" cy="154" r="1.7" fill="#ffffff" />
             </g>
           `
         },
@@ -676,11 +676,11 @@
           effect: { bubbleRewardMult: 2 },
           svg: `
             <g id="acc-neon_collar" pointer-events="none">
-              <path d="M 30 126 Q 100 156 170 126" fill="none" stroke="#111827" stroke-width="5.5" stroke-linecap="round" />
-              <path d="M 30 126 Q 100 156 170 126" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round" filter="drop-shadow(0 0 7px #a855f7)" />
-              <path d="M 36 128 Q 60 142 84 148" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round" opacity="0.9" />
-              <circle cx="100" cy="150" r="5.5" fill="#ec4899" stroke="#831843" stroke-width="1.6" filter="drop-shadow(0 0 6px #ec4899)" />
-              <circle cx="98.6" cy="148.4" r="1.7" fill="#ffffff" opacity="0.9" />
+              <path d="M 54 143 Q 100 160 146 143" fill="none" stroke="#111827" stroke-width="4.6" stroke-linecap="round" />
+              <path d="M 54 143 Q 100 160 146 143" fill="none" stroke="#a855f7" stroke-width="2.1" stroke-linecap="round" filter="drop-shadow(0 0 7px #a855f7)" />
+              <path d="M 60 145 Q 78 154 96 157" fill="none" stroke="#22d3ee" stroke-width="1.3" stroke-linecap="round" opacity="0.9" />
+              <circle cx="100" cy="157" r="4.4" fill="#ec4899" stroke="#831843" stroke-width="1.4" filter="drop-shadow(0 0 6px #ec4899)" />
+              <circle cx="98.9" cy="155.8" r="1.4" fill="#ffffff" opacity="0.9" />
             </g>
           `
         },
@@ -736,7 +736,7 @@
 
     function getPrestigeThresholds(allTime, state) {
       const inspectorLvl = state?.meta?.perks?.generous_inspector || 0;
-      const discountMult = 1 - Math.min(0.25, inspectorLvl * 0.05);
+      const discountMult = 1 - Math.min(0.40, inspectorLvl * 0.04);
 
       let starIndex = 0;
       while (allTime >= Math.floor(getPrestigeThresholdByIndex(starIndex + 1) * discountMult)) {
@@ -750,13 +750,14 @@
 
     function calculatePrestigeReward(state) {
       const currentPrestige = state.meta?.prestigeCount || 0;
-      if (currentPrestige >= LOCATIONS_CONFIG.length - 1) return 0;
-
-      const nextLoc = LOCATIONS_CONFIG[currentPrestige + 1];
+      const isMaxBranch = currentPrestige >= LOCATIONS_CONFIG.length - 1;
+      /* На последнем филиале игрок не теряет возможность фармить звёзды:
+         повторный престиж идёт по порогу самого филиала и не сбрасывает локацию. */
+      const nextLoc = isMaxBranch ? LOCATIONS_CONFIG[LOCATIONS_CONFIG.length - 1] : LOCATIONS_CONFIG[currentPrestige + 1];
       // Учитываем выпечку строго внутри текущего филиала
       const runBaked = Math.max(state.run?.cookies || 0, state.run?.lifetimeCookiesRun || 0);
       const inspectorLvl = state?.meta?.perks?.generous_inspector || 0;
-      const discountMult = 1 - Math.min(0.25, inspectorLvl * 0.05);
+      const discountMult = 1 - Math.min(0.40, inspectorLvl * 0.04);
       const targetReq = Math.floor(nextLoc.reqCookies * discountMult);
 
       const starsByBranch = [0, 5, 15, 35, 75, 150];

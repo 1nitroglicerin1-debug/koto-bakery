@@ -637,9 +637,10 @@
         return { isEligible: false, baseEarned: 0, doubleEarned: 0, effectiveSeconds: 0 };
       }
 
-      const capsHours = [4, 6, 8, 12];
+      /* Уровни 0..4 дают 4ч → 6ч → 8ч → 12ч → 16ч (как в описании перка) */
+      const capsHours = [4, 6, 8, 12, 16];
       const perkLevel = state.meta?.perks?.cat_sleep || 0;
-      const maxCapSeconds = (capsHours[Math.min(perkLevel, 3)] || 4) * 3600;
+      const maxCapSeconds = (capsHours[Math.min(perkLevel, capsHours.length - 1)] || 4) * 3600;
       const effectiveSeconds = Math.min(secondsAway, maxCapSeconds);
 
       const rate = calculateTotalRate(state);
@@ -679,6 +680,27 @@ Object.assign(window.KotoApp, {
   processTap, calculateOfflineProgress, checkAchievements, getAutoClickRate
 });
 window.getAutoClickRate = getAutoClickRate;
+
+    /* === Сдвиг Date.now()-ориентиров на длительность паузы (реклама, blur, скрытая вкладка) ===
+       Окно настроения кота [start, moodTimerEnd] и момент следующего спавна рыбки/посылки
+       живут в реальном времени. Пока игра на паузе, они бы «сгорали» — при выходе из паузы
+       возвращаем им потраченное время. */
+    function shiftPauseTimestamps(pausedMs, pauseStartedAt) {
+      const ms = Number(pausedMs) || 0;
+      if (ms <= 0) return;
+      const pauseStart = Number(pauseStartedAt) || 0;
+
+      if (moodTimerEnd > pauseStart) {
+        moodTimerEnd += ms;
+      }
+      if (nextCatMoodTimestamp > pauseStart) {
+        nextCatMoodTimestamp += ms;
+      }
+      if (nextCroissantSpawnTimer > 0) {
+        // остаток в секундах: dt на паузе не крутится, поэтому трогать не нужно
+      }
+    }
+    window.shiftPauseTimestamps = shiftPauseTimestamps;
 
     function getAutoClickRate(state) {
       const lvl = state.meta?.perks?.auto_baker || 0;

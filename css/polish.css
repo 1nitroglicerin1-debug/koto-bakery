@@ -1081,44 +1081,6 @@
   outline-offset: 2px;
 }
 
-.devtools-box {
-  border-radius: 16px;
-  border: 1.5px dashed rgba(180, 130, 90, 0.30);
-  background: rgba(255, 250, 243, 0.7);
-  padding: 10px;
-}
-.devtools-title {
-  font-weight: 900;
-  color: var(--pk-ink-soft);
-  font-size: 0.78rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.dev-btn {
-  border-radius: 10px;
-  border: 1.5px solid rgba(180, 130, 90, 0.22);
-  background: linear-gradient(180deg, #ffffff 0%, #fff6ec 100%);
-  color: var(--pk-ink-soft);
-  font-family: inherit;
-  font-weight: 800;
-  font-size: 0.7rem;
-  padding: 6px 8px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  box-shadow: 0 1px 0 rgba(160, 110, 70, 0.14);
-  transition: transform 0.12s ease, background 0.14s ease;
-}
-.dev-btn:active { transform: translateY(1px) scale(0.97); }
-.dev-btn:focus-visible {
-  outline: 3px solid rgba(232, 132, 60, 0.5);
-  outline-offset: 2px;
-}
 
 .reset-danger-box {
   border-radius: 16px;
@@ -1403,15 +1365,10 @@
   color: #fff;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
 }
-.theme-dark .toggle-btn,
-.theme-dark .dev-btn {
+.theme-dark .toggle-btn {
   background: rgba(255, 255, 255, 0.10);
   border-color: rgba(255, 255, 255, 0.16);
   color: rgba(255, 255, 255, 0.85);
-}
-.theme-dark .devtools-box {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.16);
 }
 .theme-dark .toast-card {
   background: linear-gradient(180deg, #241c33 0%, #1a1426 100%);
@@ -1596,7 +1553,9 @@
   border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
-/* ---------- 27. БЕЙДЖ КОМБО (множитель клика у шкалы Мур-комбо) ---------- */
+/* ---------- 27. БЕЙДЖ КОМБО (множитель клика у шкалы Мур-комбо) ----------
+   Патч 2.1: x1 и полоса — строго одна линия; подпись «Мур-комбо» — отдельная
+   строка по центру всей ширины контейнера (ось кота и кнопки «Лапка»). */
 .purr-combo-row {
   display: flex;
   align-items: center;
@@ -1606,10 +1565,32 @@
   margin: 4px auto 2px;
 }
 #app-root .purr-combo-row .purr-combo-wrap {
-  width: auto;
-  flex: 1 1 auto;
-  max-width: 230px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "badge bar"
+    "label label";
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 4px;
+  width: 100%;
+  max-width: none;
   margin: 0;
+}
+#app-root .purr-combo-row .combo-badge {
+  grid-area: badge;
+  align-self: center;
+}
+#app-root .purr-combo-row .purr-combo-bar-bg {
+  grid-area: bar;
+  align-self: center;
+  width: 100%;
+}
+#app-root .purr-combo-row .purr-combo-label {
+  grid-area: label;
+  justify-self: center;
+  width: 100%;
+  text-align: center;
 }
 #app-root .combo-badge {
   flex: 0 0 auto;
@@ -1752,17 +1733,118 @@
 }
 
 #app-root .ach-desc,
-#app-root .toast-badge,
-#app-root .devtools-title {
+#app-root .toast-badge {
   font-size: 12px !important;
 }
 
 #app-root .toggle-btn,
-#app-root .dev-btn,
 #app-root .reset-warning-text,
 #app-root .btn-danger-reset,
-#app-root .btn-danger-confirm {
+#app-root .btn-danger-confirm,
+#app-root .reset-confirm-title {
   font-size: 12px !important;
+}
+
+/* Плашка «БОНУС» на кнопке удвоенной выпечки */
+/* ---------- 32. БЕЙДЖ «ЭТО РЕКЛАМА» НА КНОПКАХ БУСТОВ ----------
+   Патч 2.1: иконка видео — белая на полупрозрачной тёмной подложке,
+   чтобы не сливалась с зелёной (#btn-ad-boost в x2) и синей
+   (#btn-timelapse-boost) заливками кнопок.
+   Патч 2.2: подложка усилена до rgba(0,0,0,0.45) — на светлой кремовой
+   плашке «Активировать» прежние 0.22 давали контраст 1.9:1. */
+.ad-boost-pill .ad-badge-video,
+.side-widget-btn .ad-badge-video {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.ad-boost-pill .ad-badge-video svg,
+.side-widget-btn .ad-badge-video svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+  max-width: 12px;
+  max-height: 12px;
+  color: #ffffff;
+}
+
+/* Глиф video_cam нарисован с зелёной заливкой — внутри цветных кнопок
+   принудительно делаем корпус камеры и «клюв» белыми. */
+.ad-boost-pill .ad-badge-video svg rect,
+.ad-boost-pill .ad-badge-video svg polygon,
+.side-widget-btn .ad-badge-video svg rect,
+.side-widget-btn .ad-badge-video svg polygon {
+  fill: #ffffff !important;
+  stroke: none !important;
+}
+
+/* Внутренний play-треугольник — «дырка» цветом тёмной подложки */
+.ad-boost-pill .ad-badge-video svg polygon:last-of-type,
+.side-widget-btn .ad-badge-video svg polygon:last-of-type {
+  fill: rgba(0, 0, 0, 0.55) !important;
+}
+
+/* На светлой неактивной плашке «Активировать» подложка тоже тёмная */
+.ad-boost-pill.inactive .ad-badge-video {
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+}
+
+/* Боковой виджет: чип вынесен в угол кнопки и НЕ налезает на иконку часов */
+.side-widget-btn {
+  position: relative;
+}
+
+.side-widget-btn .ad-badge-video.side {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 15px;
+  height: 15px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.side-widget-btn .ad-badge-video.side svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* Бейдж скрыт только на кулдауне +2ч: там клик по кнопке вообще не обрабатывается
+   (guard в ui.js:522). У #btn-ad-boost активный x2 НЕ глушит иконку: клик запускает
+   rewarded-видео на продление +20 минут, поэтому иконка «это реклама» обязана
+   оставаться видимой по требованиям Яндекс Игр. */
+#btn-timelapse-boost.is-on-cooldown .ad-badge-video {
+  display: none !important;
+}
+
+/* 360px: плотнее, чтобы «x2 / Активировать» не уезжало в третью строку */
+@media (max-width: 400px) {
+  #app-root .ad-boost-pill {
+    padding: 6px 10px;
+    gap: 4px;
+    font-size: 0.76rem;
+  }
+
+  #app-root .ad-boost-pill .ad-badge-video {
+    width: 16px;
+    height: 16px;
+  }
+
+  #app-root .ad-boost-pill .ad-badge-video svg {
+    width: 11px;
+    height: 11px;
+  }
 }
 
 /* Плашка «БОНУС» на кнопке удвоенной выпечки */
@@ -1770,4 +1852,506 @@
   font-size: 12px !important;
   padding: 2px 6px !important;
   line-height: 1.1;
+}
+
+
+/* ===========================================================================
+   33. ТЁМНЫЕ ЛОКАЦИИ (Мишлен / Кибер-Пекарня / Астрал): СЕМАНТИЧЕСКИЕ ТОКЕНЫ
+   Правая панель и HUD больше не «чёрный ящик с белыми заплатками»: все
+   поверхности и тексты берут цвет из --dk-*, а оттенок задаёт сама локация.
+   =========================================================================== */
+.app-container.theme-dark {
+  /* База (Мишлен — изумрудно-графитовая) */
+  --dk-panel: #0C1A16;
+  --dk-panel-2: #071310;
+  --dk-card: #132721;
+  --dk-card-2: #0E1F1A;
+  --dk-border: rgba(74, 222, 128, 0.18);
+  --dk-border-soft: rgba(74, 222, 128, 0.12);
+  --dk-accent: #34D399;
+  --dk-accent-deep: #059669;
+  --dk-accent-ink: #04241A;
+  --dk-accent-soft: rgba(52, 211, 153, 0.22);
+  --dk-accent-line: rgba(74, 222, 128, 0.45);
+  --dk-accent-text: #A7F3D0;
+  /* Универсальные токены */
+  --dk-text: #F3F5F8;
+  --dk-text-2: #A3B1C2;
+  --dk-chip: rgba(255, 255, 255, 0.08);
+  --dk-track: rgba(255, 255, 255, 0.10);
+  --dk-glass: rgba(15, 20, 30, 0.65);
+
+  /* Перебиваем «светлые» токены самого polish.css */
+  --pk-ink: #F3F5F8;
+  --pk-ink-soft: #C6D2E0;
+  --pk-ink-mute: #A3B1C2;
+  --color-text-main: #F3F5F8;
+  --color-text-muted: #A3B1C2;
+}
+
+/* Кибер-Пекарня 2077 — тёмно-синий нави */
+.app-container.theme-dark.bg-loc-cyber {
+  --dk-panel: #0B1222;
+  --dk-panel-2: #060B16;
+  --dk-card: #121D34;
+  --dk-card-2: #0D1729;
+  --dk-border: rgba(56, 189, 248, 0.20);
+  --dk-border-soft: rgba(56, 189, 248, 0.12);
+  --dk-accent: #38BDF8;
+  --dk-accent-deep: #0284C7;
+  --dk-accent-ink: #05202E;
+  --dk-accent-soft: rgba(56, 189, 248, 0.22);
+  --dk-accent-line: rgba(56, 189, 248, 0.50);
+  --dk-accent-text: #7DD3FC;
+}
+
+/* Астральная Обсерватория — тёмный индиго */
+.app-container.theme-dark.bg-loc-astral {
+  --dk-panel: #130D24;
+  --dk-panel-2: #0A0618;
+  --dk-card: #1D1436;
+  --dk-card-2: #17102C;
+  --dk-border: rgba(192, 132, 252, 0.22);
+  --dk-border-soft: rgba(192, 132, 252, 0.14);
+  --dk-accent: #C084FC;
+  --dk-accent-deep: #7E22CE;
+  --dk-accent-ink: #1B0A2E;
+  --dk-accent-soft: rgba(192, 132, 252, 0.24);
+  --dk-accent-line: rgba(192, 132, 252, 0.50);
+  --dk-accent-text: #E9D5FF;
+}
+
+/* ---------- 33.1 Панель, шапка панели, вкладки, множитель покупки ---------- */
+#app-root.theme-dark .bottom-panel {
+  background: linear-gradient(180deg, var(--dk-panel) 0%, var(--dk-panel-2) 100%) !important;
+  border-left: 1px solid var(--dk-border-soft) !important;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45), 0 -1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+#app-root.theme-dark .panel-header {
+  background: transparent;
+  border-bottom: none;
+}
+#app-root.theme-dark .tabs-nav,
+#app-root.theme-dark .batch-selector {
+  background: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+#app-root.theme-dark .tab-btn {
+  color: var(--dk-text-2) !important;
+}
+#app-root.theme-dark .tab-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--dk-text) !important;
+}
+/* Активная вкладка — подсвеченная карточка в тон акценту локации, не белая */
+#app-root.theme-dark .tab-btn.active {
+  background: linear-gradient(180deg, var(--dk-accent-soft) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 0 0 1.5px var(--dk-accent-line), 0 6px 16px rgba(0, 0, 0, 0.45) !important;
+}
+#app-root.theme-dark .batch-btn {
+  color: var(--dk-text-2) !important;
+}
+#app-root.theme-dark .batch-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--dk-text) !important;
+}
+#app-root.theme-dark .batch-btn.active {
+  background: var(--dk-accent-soft) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 0 0 1.5px var(--dk-accent-line) !important;
+}
+
+/* ---------- 33.2 Карточки: тёмные, в тон локации, без белых заплаток ---------- */
+#app-root.theme-dark .generator-card,
+#app-root.theme-dark .perk-card,
+#app-root.theme-dark .shop-card,
+#app-root.theme-dark .wardrobe-card,
+#app-root.theme-dark .achievement-item,
+#app-root.theme-dark .passport-card {
+  background: linear-gradient(180deg, var(--dk-card) 0%, var(--dk-card-2) 100%) !important;
+  border-color: var(--dk-border) !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+}
+#app-root.theme-dark .generator-card.can-afford {
+  border-color: var(--dk-accent-line) !important;
+  box-shadow: 0 0 0 1px var(--dk-accent-soft), 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+}
+#app-root.theme-dark .wardrobe-card.equipped {
+  border-color: var(--dk-accent-line) !important;
+  background: linear-gradient(180deg, var(--dk-card) 0%, var(--dk-card-2) 100%) !important;
+  box-shadow: 0 0 0 1px var(--dk-accent-line), 0 0 18px var(--dk-accent-soft) !important;
+}
+
+/* Квадраты под иконками — тёмное полупрозрачное стекло */
+#app-root.theme-dark .generator-avatar,
+#app-root.theme-dark .perk-icon-wrap,
+#app-root.theme-dark .shop-card-avatar,
+#app-root.theme-dark .wardrobe-preview,
+#app-root.theme-dark .ach-icon {
+  background: var(--dk-chip) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Бейджи уровней и счётчики «0 / 10» */
+#app-root.theme-dark .gen-level-badge,
+#app-root.theme-dark .perk-level,
+#app-root.theme-dark .ach-status-badge {
+  background: var(--dk-chip) !important;
+  color: #D6E1EE !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+
+/* ---------- 33.3 Типографика: контраст >= 4.5:1 ---------- */
+#app-root.theme-dark .gen-name,
+#app-root.theme-dark .perk-title,
+#app-root.theme-dark .shop-card-title,
+#app-root.theme-dark .wardrobe-title,
+#app-root.theme-dark .ach-title,
+#app-root.theme-dark .passport-card-value,
+#app-root.theme-dark .prestige-banner-title,
+#app-root.theme-dark .settings-label {
+  color: var(--dk-text) !important;
+}
+#app-root.theme-dark .perk-desc,
+#app-root.theme-dark .shop-card-desc,
+#app-root.theme-dark .wardrobe-desc,
+#app-root.theme-dark .ach-desc,
+#app-root.theme-dark .milestone-text,
+#app-root.theme-dark .prestige-progress-label,
+#app-root.theme-dark .passport-card-label,
+#app-root.theme-dark .gen-rate,
+#app-root.theme-dark .rate-counter,
+#app-root.theme-dark .purr-combo-label {
+  color: var(--dk-text-2) !important;
+}
+#app-root.theme-dark .gen-rate {
+  color: var(--dk-accent-text) !important;
+  font-weight: 800 !important;
+}
+
+/* Треки прогресса */
+#app-root.theme-dark .milestone-bar-bg,
+#app-root.theme-dark .ach-progress-bar-bg,
+#app-root.theme-dark .prestige-banner .milestone-bar-bg,
+#app-root.theme-dark .ach-mini-bar-bg {
+  background: var(--dk-track) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ---------- 33.4 Кнопки покупки: доступно / недоступно ---------- */
+#app-root.theme-dark .gen-buy-btn:disabled,
+#app-root.theme-dark .shop-buy-btn:disabled,
+#app-root.theme-dark .perk-buy-btn:disabled,
+#app-root.theme-dark .wardrobe-btn.buy:disabled {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.10) !important;
+  color: rgba(255, 255, 255, 0.38) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  filter: saturate(0.6);
+}
+#app-root.theme-dark .gen-buy-btn:not(:disabled),
+#app-root.theme-dark .shop-buy-btn:not(:disabled),
+#app-root.theme-dark .perk-buy-btn:not(:disabled),
+#app-root.theme-dark .wardrobe-btn.buy:not(:disabled) {
+  background: linear-gradient(180deg, var(--dk-accent) 0%, var(--dk-accent-deep) 100%) !important;
+  border: none !important;
+  color: var(--dk-accent-ink) !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  filter: none;
+}
+
+/* ---------- 33.5 Престиж: тёмный трек и читаемая неактивная кнопка ---------- */
+#app-root.theme-dark .prestige-banner {
+  background: linear-gradient(165deg, var(--dk-card) 0%, var(--dk-card-2) 100%) !important;
+  border-color: var(--dk-border) !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.35) !important;
+}
+#app-root.theme-dark .prestige-progress-box {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+#app-root.theme-dark .prestige-badge-mult {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: var(--dk-border) !important;
+  color: var(--dk-accent-text) !important;
+}
+#app-root.theme-dark .btn-prestige-reset:disabled {
+  background: var(--dk-track) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.10) !important;
+  color: #DCE6F2 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+#app-root.theme-dark .btn-prestige-reset:not(:disabled) {
+  background: linear-gradient(180deg, var(--dk-accent) 0%, var(--dk-accent-deep) 100%) !important;
+  color: var(--dk-accent-ink) !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 10px 22px rgba(0, 0, 0, 0.4) !important;
+  text-shadow: none !important;
+}
+
+/* ---------- 33.6 Гардероб ---------- */
+#app-root.theme-dark .wardrobe-slots-nav {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+#app-root.theme-dark .wardrobe-slot-tab {
+  color: var(--dk-text-2) !important;
+}
+#app-root.theme-dark .wardrobe-slot-tab.active {
+  background: var(--dk-accent-soft) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 0 0 1.5px var(--dk-accent-line) !important;
+}
+#app-root.theme-dark .wardrobe-bonus-badge {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--dk-border) !important;
+  color: var(--dk-accent-text) !important;
+}
+#app-root.theme-dark .wardrobe-btn.equip {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: var(--dk-text) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+#app-root.theme-dark .wardrobe-btn.unequip {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 1.5px solid rgba(248, 113, 113, 0.75) !important;
+  color: #FECACA !important;
+}
+#app-root.theme-dark .wardrobe-btn.base-locked,
+#app-root.theme-dark .wardrobe-btn.loc-locked {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.10) !important;
+  color: rgba(255, 255, 255, 0.48) !important;
+}
+
+/* ---------- 33.7 Верхний HUD: пилюли валют и три круглые кнопки ---------- */
+#app-root.theme-dark .currency-badge,
+#app-root.theme-dark .currency-badge.stars,
+#app-root.theme-dark .currency-badge.fish,
+#app-root.theme-dark .currency-badge.yarn {
+  background: var(--dk-glass) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  color: #F3F5F8 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.40) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#app-root.theme-dark .icon-button {
+  background: var(--dk-glass) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.40) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#app-root.theme-dark .icon-button:active {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* ---------- 33.8 Полоса «Мур-комбо» и бейдж множителя «x1» ---------- */
+#app-root.theme-dark .purr-combo-bar-bg {
+  background: var(--dk-track) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10) !important;
+}
+#app-root.theme-dark .combo-badge {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #EAF1F8 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+#app-root.theme-dark .combo-badge.active {
+  background: linear-gradient(180deg, var(--dk-accent) 0%, var(--dk-accent-deep) 100%) !important;
+  color: var(--dk-accent-ink) !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 6px 14px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Светлая тема: «x1» у полосы Мур-комбо чуть контрастнее */
+#app-root .combo-badge {
+  color: #57402F;
+  background: rgba(160, 110, 70, 0.18);
+}
+
+/* ---------- 33.9 Прокрутка правой панели: воздух снизу + тонкий скроллбар ---------- */
+#app-root .panel-content-scroll {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  scrollbar-width: thin;
+}
+#app-root.theme-dark .panel-content-scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+#app-root.theme-dark .panel-content-scroll::-webkit-scrollbar { width: 8px; }
+#app-root.theme-dark .panel-content-scroll::-webkit-scrollbar-track { background: transparent; }
+#app-root.theme-dark .panel-content-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.20);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ---------- 34. КНОПКА «ЛАПКА»: читаемая пилюля цены (все темы) ---------- */
+#app-root .click-upgrade-btn:not(:disabled) .btn-cost {
+  background: rgba(45, 22, 5, 0.38) !important;
+  border: 1px solid rgba(45, 22, 5, 0.55) !important;
+  color: #FFF3DC !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45) !important;
+  font-weight: 900 !important;
+}
+#app-root .click-upgrade-btn:disabled .btn-cost {
+  background: rgba(120, 90, 60, 0.16) !important;
+  border-color: transparent !important;
+}
+
+/* ---------- 35. ПОЛОСА БАФФОВ: #btn-ad-boost не сдвигается ни на пиксель ----------
+   Кнопка x2 живёт в первой строке сетки и имеет фиксированную ширину,
+   таймеры контрактов и сахарного раша — во второй строке (высота зарезервирована). */
+#app-root .boosts-bar {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  grid-template-rows: auto 22px;
+  justify-items: center;
+  align-items: center;
+  column-gap: 8px !important;
+  row-gap: 0 !important;
+  padding: 4px 12px 2px;
+}
+#app-root #btn-ad-boost {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 200px;
+  width: 200px;
+  max-width: 100%;
+  justify-content: center !important;
+  white-space: nowrap;
+}
+#app-root #order-rush-pill {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: end;
+}
+#app-root #sugar-rush-pill {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+}
+@media (max-width: 400px) {
+  #app-root #btn-ad-boost { min-width: 178px; width: 178px; }
+}
+
+/* ---------- 36. ДЕСКТОП: собираем левую колонку без лишней пустоты ---------- */
+@media (min-width: 1024px) and (min-height: 680px) {
+  #app-root .boosts-bar {
+    padding: 0 20px 0;
+  }
+  #app-root .click-zone {
+    padding: 6px 0 10px;
+    gap: 6px;
+  }
+  #app-root .dough-fever-wrapper {
+    width: min(344px, 44vh);
+    height: min(344px, 44vh);
+  }
+  #app-root .cat-mood-slot {
+    height: 22px;
+    min-height: 22px;
+  }
+  #app-root .location-badge {
+    margin-bottom: 2px;
+  }
+}
+
+
+/* ===========================================================================
+   37. ПАТЧ 2.1 — ВЕРХНИЙ HUD НА УЗКИХ ЭКРАНАХ (<= 480px)
+   Левая колонка валют, центральный счётчик печенек и правые 3 кнопки
+   разнесены жёсткой сеткой: minmax(0,1fr) / minmax(0,auto) / auto с
+   колончатым зазором 8px. Счётчик больше не наезжает на кубок.
+   =========================================================================== */
+@media (max-width: 480px) {
+  #app-root .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    column-gap: 8px;
+    padding: 8px 10px 4px;
+    align-items: start;
+  }
+
+  /* Счётчик живёт строго в своей колонке и умеет сжиматься */
+  #app-root .main-cookies-wrap {
+    justify-self: center;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  #app-root .cookies-counter {
+    max-width: 100%;
+    min-width: 0;
+    padding: 1px 6px;
+    gap: 3px;
+  }
+
+  #app-root .cookies-value {
+    font-size: clamp(0.95rem, 4.4vw, 1.35rem);
+    letter-spacing: -0.04em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #app-root .rate-counter {
+    font-size: 11px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #app-root .top-bar-actions {
+    grid-template-columns: repeat(3, auto);
+    gap: 5px;
+    justify-self: end;
+    min-width: 0;
+  }
+
+  #app-root .icon-button {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 11px !important;
+  }
+
+  #app-root .icon-button svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  /* Красная точка рулетки не должна обрезаться верхним краем экрана */
+  #app-root .top-bar-actions .icon-button .wheel-alert-dot {
+    top: -3px;
+    right: -3px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* 360px: ещё чуть плотнее, чтобы влезали полные «1.20 тыс.» и три кнопки */
+@media (max-width: 380px) {
+  #app-root .top-bar {
+    column-gap: 6px;
+    padding: 8px 8px 4px;
+  }
+
+  #app-root .cookies-value {
+    font-size: 1rem;
+  }
+
+  #app-root .icon-button {
+    width: 32px !important;
+    height: 32px !important;
+  }
 }

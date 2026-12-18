@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#FFF7EE">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9.5' fill='%23e09e53'/><circle cx='8' cy='9' r='1.5' fill='%235c2e0b'/><circle cx='15.5' cy='8.5' r='1.4' fill='%235c2e0b'/><circle cx='11.5' cy='14' r='1.6' fill='%235c2e0b'/></svg>">
   <title>Кото-Пекарня: Мурчащий Батон</title>
-  <!-- Яндекс Игры SDK -->
-  <script src="https://yandex.ru/games/sdk/v2"></script>
+  <!-- Яндекс Игры SDK (относительный путь: работает в черновике и на проде) -->
+  <script src="/sdk.js"></script>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/polish.css">
 </head>
@@ -238,6 +238,7 @@
         <span class="boost-icon">
           <span data-icon="lightning" data-size="16"></span> x2
         </span>
+        <span class="ad-badge-video"><span data-icon="video_cam" data-size="13"></span></span>
         <span id="ad-boost-timer">Активировать</span>
       </button>
 
@@ -254,8 +255,9 @@
 
     <!-- Боковой стек виджетов у правого края экрана -->
     <aside class="side-widgets-stack">
-      <button id="btn-timelapse-boost" class="side-widget-btn blue" title="Мгновенный таймлапс (+2 часа выпечки)">
+      <button id="btn-timelapse-boost" class="side-widget-btn blue" title="Мгновенный таймлапс (+2 часа выпечки за просмотр рекламы)">
         <span data-icon="timelapse" data-size="20"></span>
+        <span class="ad-badge-video side"><span data-icon="video_cam" data-size="12"></span></span>
         <span id="timelapse-btn-label" class="side-widget-label">+2ч</span>
       </button>
 
@@ -373,8 +375,8 @@
       </div>
 
       <div class="purr-combo-row">
-        <div id="combo-badge" class="combo-badge" aria-live="polite">x1</div>
         <div id="purr-combo-wrap" class="purr-combo-wrap">
+          <div id="combo-badge" class="combo-badge" aria-live="polite">x1</div>
           <div class="purr-combo-bar-bg">
             <div id="purr-combo-fill" class="purr-combo-bar-fill" style="width:0%"></div>
           </div>
@@ -584,7 +586,7 @@
       </div>
     </div>
 
-    <!-- Модальное окно настроек и DevTools -->
+    <!-- Модальное окно настроек -->
     <div id="settings-modal" class="modal-backdrop hidden">
       <div class="modal-card">
         <div class="modal-header-row">
@@ -623,70 +625,11 @@
             <button id="btn-toggle-fullscreen" class="toggle-btn" type="button">ВКЛ</button>
           </div>
 
-          <div class="devtools-box">
-            <div class="devtools-title">
-              <span><span data-icon="tools" data-size="14"></span> Пульт разработчика</span>
-              <span style="font-size: 0.75rem; color: #64748b;">Проверка функций</span>
-            </div>
-            
-            <div class="devtools-grid">
-              <button id="dev-add-100k" class="dev-btn"><span data-icon="money_bag" data-size="13"></span> +100 тыс.</button>
-              <button id="dev-add-10m" class="dev-btn"><span data-icon="money_bag" data-size="13"></span> +10 млн.</button>
-            </div>
-            <div class="devtools-grid">
-              <button id="dev-add-10b" class="dev-btn"><span data-icon="money_bag" data-size="13"></span> +10 млрд. <span data-icon="cookie" data-size="13"></span></button>
-              <button id="dev-add-1t" class="dev-btn"><span data-icon="money_bag" data-size="13"></span> +1 трлн. <span data-icon="cookie" data-size="13"></span></button>
-            </div>
-
-            <div class="devtools-grid">
-              <button id="dev-add-50-fish" class="dev-btn accent">
-                +50 <svg class="icon-svg-badge" width="13" height="13" viewBox="0 0 24 24"><use href="#universal-gold-fish" /></svg>
-              </button>
-              <button id="dev-add-5-stars" class="dev-btn accent"><span data-icon="star" data-size="13"></span> +5 Звёзд</button>
-            </div>
-
-            <div class="devtools-grid">
-              <button id="dev-add-20-yarn" class="dev-btn emerald">
-                +20 <svg class="icon-svg-badge" width="13" height="13" viewBox="0 0 24 24"><use href="#universal-yarn-ball" /></svg> Клубков
-              </button>
-              <button id="dev-toggle-fever" class="dev-btn"><span data-icon="lightning" data-size="13"></span> Лихорадка</button>
-            </div>
-
-            <div class="devtools-grid">
-              <button id="dev-unlock-wardrobe" class="dev-btn"><span data-icon="wardrobe" data-size="13"></span> Весь гардероб</button>
-              <button id="dev-spawn-box" class="dev-btn"><span data-icon="box" data-size="13"></span> Призвать коробку</button>
-            </div>
-
-            <div class="devtools-grid">
-              <button id="dev-btn-order" class="dev-btn"><span data-icon="scroll" data-size="14"></span> Призвать квест</button>
-            </div>
-
-            <div class="devtools-grid-3">
-              <button id="dev-mood-purr" class="dev-btn"><span data-icon="heart" data-size="13"></span> Мурчание</button>
-              <button id="dev-mood-pet" class="dev-btn"><span data-icon="paw" data-size="13"></span> Погладить</button>
-              <button id="dev-mood-sleep" class="dev-btn"><span data-icon="cat_sleep" data-size="13"></span> Дрёма</button>
-            </div>
-
-            <div class="devtools-grid">
-              <button id="dev-spawn-fish" class="dev-btn"><span data-icon="fish" data-size="13"></span> Спавн рыбки</button>
-              <button id="dev-test-offline" class="dev-btn"><span data-icon="clock" data-size="13"></span> Сон (+4 часа)</button>
-            </div>
-
-            <div style="font-size: 0.75rem; font-weight: 800; color: #475569; margin-top: 2px;">Сменить филиал:</div>
-            <div class="devtools-grid-3">
-              <button id="dev-loc-0" class="dev-btn">Филиал 1 (Кухня)</button>
-              <button id="dev-loc-1" class="dev-btn">Филиал 2 (Кафе)</button>
-              <button id="dev-loc-2" class="dev-btn">Филиал 3 (Дворец)</button>
-              <button id="dev-loc-3" class="dev-btn">Филиал 4 (Мишлен)</button>
-              <button id="dev-loc-4" class="dev-btn">Филиал 5 (Кибер)</button>
-              <button id="dev-loc-5" class="dev-btn">Филиал 6 (Астрал)</button>
-            </div>
-          </div>
-
           <div class="reset-danger-box">
             <div class="reset-warning-text">Сброс очистит всю выпечку, нанятых пекарей и гардероб!</div>
             <button id="btn-prompt-reset" class="btn-danger-reset">Сбросить весь прогресс (Сброс игры)</button>
             <div id="reset-confirm-actions" style="display: none; flex-direction: column; gap: 5px;">
+              <div class="reset-confirm-title" style="font-size: 0.78rem; font-weight: 900; color: #991b1b;">Точно сбросить?</div>
               <button id="btn-execute-reset" class="btn-danger-confirm">ДА, ОЧИСТИТЬ ВСЁ</button>
               <button id="btn-cancel-reset" style="background: #e5e7eb; border: none; padding: 7px; border-radius: var(--radius-xs); font-weight: 700; cursor: pointer;">Отмена</button>
             </div>

@@ -96,22 +96,6 @@
       const toastIconSlot = document.getElementById('toast-icon-slot');
       const toastRewardSlot = document.getElementById('toast-reward');
 
-      const devAdd100k = document.getElementById('dev-add-100k');
-      const devAdd10m = document.getElementById('dev-add-10m');
-      const devAdd10b = document.getElementById('dev-add-10b');
-      const devAdd1t = document.getElementById('dev-add-1t');
-      const devAdd50Fish = document.getElementById('dev-add-50-fish');
-      const devAdd5Stars = document.getElementById('dev-add-5-stars');
-      const devAdd20Yarn = document.getElementById('dev-add-20-yarn');
-      const devToggleFever = document.getElementById('dev-toggle-fever');
-      const devUnlockWardrobe = document.getElementById('dev-unlock-wardrobe');
-      const devSpawnFish = document.getElementById('dev-spawn-fish');
-      const devSpawnBox = document.getElementById('dev-spawn-box');
-      const devLoc0 = document.getElementById('dev-loc-0');
-      const devLoc1 = document.getElementById('dev-loc-1');
-      const devLoc2 = document.getElementById('dev-loc-2');
-      const devTestOffline = document.getElementById('dev-test-offline');
-
       let currentBatchMode = '1';
       let autoClickAccumulator = 0;
       let purrComboValue = 0;
@@ -1151,7 +1135,14 @@
             const bubble = document.createElement('div');
             bubble.className = 'rainbow-bubble-target';
             bubble.style.left = `${15 + Math.random() * 70}%`;
-            bubble.style.top = `${25 + Math.random() * 55}%`;
+            /* Пузырь живёт в безопасной зоне. Он position: fixed, поэтому
+               переводим координаты зоны (от appRoot) в координаты окна и
+               резервируем 120px под всплытие анимации. */
+            const rootBox = appRoot.getBoundingClientRect();
+            const zone = getSafeGameZone();
+            const minWinTop = rootBox.top + zone.top + 120;
+            const maxWinTop = Math.max(minWinTop, rootBox.top + zone.bottom - 48);
+            bubble.style.top = `${Math.round(minWinTop + Math.random() * (maxWinTop - minWinTop))}px`;
             bubble.innerHTML = getSvgIcon('bubble', 32);
 
             const onPop = (e) => {
@@ -1193,8 +1184,76 @@
         return withBell / (1 + magnetLvl * 0.12);
       }
 
-      let nextFishSpawnTimestamp = Date.now() + 1000 * getNextFishIntervalSec();
+      /* === Безопасная игровая зона ===
+         Летающие объекты (рыбка, радужные пузыри, посылка) живут строго в
+         центральной области вокруг кота: ниже полосы бустов + 16px и выше
+         кнопки «Лапка», минуя вертикальные полосы рекламных виджетов
+         (#btn-timelapse-boost, #btn-summon-spawner). Так их невозможно
+         перепутать с кнопками рекламы. */
+      function getSafeGameZone() {
+        const rootRect = appRoot.getBoundingClientRect();
+        const rootH = rootRect.height || 640;
+        const bar = document.getElementById('active-boosts-bar');
+        const barRect = bar ? bar.getBoundingClientRect() : null;
+        const pawRect = btnUpgradeClick ? btnUpgradeClick.getBoundingClientRect() : null;
 
+        let zoneTop = (barRect && barRect.height > 0)
+          ? (barRect.bottom - rootRect.top) + 16
+          : 110;
+        let zoneBottom = (pawRect && pawRect.height > 0)
+          ? (pawRect.top - rootRect.top) - 10
+          : rootH * 0.72;
+        if (zoneBottom - zoneTop < 90) {
+          zoneTop = Math.min(zoneTop, rootH * 0.3);
+          zoneBottom = Math.max(zoneBottom, zoneTop + 130);
+        }
+
+        const blockers = [];
+        ['btn-timelapse-boost', 'btn-summon-spawner'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          blockers.push([r.top - rootRect.top - 8, r.bottom - rootRect.top + 8]);
+        });
+
+        let segments = [[zoneTop, zoneBottom]];
+        blockers.forEach((band) => {
+          const next = [];
+          segments.forEach((seg) => {
+            if (band[1] <= seg[0] || band[0] >= seg[1]) { next.push(seg); return; }
+            if (band[0] > seg[0]) next.push([seg[0], Math.min(seg[1], band[0])]);
+            if (band[1] < seg[1]) next.push([Math.max(seg[0], band[1]), seg[1]]);
+          });
+          segments = next;
+        });
+
+        const usable = segments.filter((s) => (s[1] - s[0]) >= 56);
+        return {
+          top: zoneTop,
+          bottom: zoneBottom,
+          segments: usable.length ? usable : [[zoneTop, zoneBottom]]
+        };
+      }
+
+      /* Y верхнего края объекта (objH) внутри безопасных сегментов.
+         wobble — запас под вертикальное покачивание траектории. */
+      function pickSafeSpawnY(objH, wobble = 12) {
+        const segs = getSafeGameZone().segments;
+        const weights = segs.map((s) => Math.max(1, (s[1] - s[0]) - objH - wobble * 2));
+        const totalW = weights.reduce((a, b) => a + b, 0);
+        let roll = Math.random() * totalW;
+        let seg = segs[0];
+        for (let i = 0; i < segs.length; i++) {
+          roll -= weights[i];
+          if (roll <= 0) { seg = segs[i]; break; }
+        }
+        const lo = seg[0] + wobble;
+        const hi = Math.max(lo, seg[1] - objH - wobble);
+        return lo + Math.random() * Math.max(0, hi - lo);
+      }
+
+      let nextFishSpawnTimestamp = Date.now() + 1000 * getNextFishIntervalSec();
       function spawnFlyingFish() {
         if (activeFlyingFish && activeFlyingFish.parentNode) {
           activeFlyingFish.remove();
@@ -1210,10 +1269,10 @@
 
         const fromLeft = Math.random() > 0.5;
         const appWidth = Math.max(280, appRoot.clientWidth || 480);
-        const topY = 70 + Math.random() * 90;
+        /* Только центральная зона вокруг кота: кнопки рекламы не перекрываются */
+        const topY = pickSafeSpawnY(46, 12);
         const startX = fromLeft ? -70 : (appWidth + 70);
         const endX = fromLeft ? (appWidth + 70) : -70;
-
         fish.style.top = `${topY}px`;
         fish.style.left = `${startX}px`;
         if (!fromLeft) fish.style.transform = 'scaleX(-1)';
@@ -1444,8 +1503,10 @@
         boxTapsRemaining = 3;
         boxTapsLeftEl.textContent = '3';
 
-        // Спавн строго в безопасной зоне: левее или ниже кнопок и квестов
-        mysteryBoxEl.style.top = `${48 + Math.floor(Math.random() * 8)}%`;
+        /* Посылка спавнится в безопасной зоне (не под кнопками рекламы) */
+        const boxRootH = appRoot.getBoundingClientRect().height || 640;
+        const boxTop = pickSafeSpawnY(52, 8);
+        mysteryBoxEl.style.top = `${Math.round((boxTop / boxRootH) * 100)}%`;
         mysteryBoxEl.style.bottom = 'auto';
         mysteryBoxEl.style.left = '20px';
         mysteryBoxEl.style.right = 'auto';
@@ -1558,142 +1619,7 @@
           openMysteryBoxReward();
         }
       });
-      /* Обработчики Super-DevTools */
-      devAdd100k.addEventListener('click', () => {
-        const bonus = 100000;
-        state.run.cookies += bonus;
-        state.run.lifetimeCookiesRun += bonus;
-        state.stats.totalCookiesAllTime += bonus;
-        saveToLocal(state);
-        renderStaticUI();
-      });
-
-      devAdd10m.addEventListener('click', () => {
-        const bonus = 10000000;
-        state.run.cookies += bonus;
-        state.run.lifetimeCookiesRun += bonus;
-        state.stats.totalCookiesAllTime += bonus;
-        saveToLocal(state);
-        renderStaticUI();
-      });
-
-      devAdd10b?.addEventListener('click', () => {
-        const bonus = 10000000000;
-        state.run.cookies += bonus;
-        state.run.lifetimeCookiesRun += bonus;
-        state.stats.totalCookiesAllTime += bonus;
-        saveToLocal(state);
-        renderStaticUI();
-      });
-
-      devAdd1t?.addEventListener('click', () => {
-        const bonus = 1000000000000;
-        state.run.cookies += bonus;
-        state.run.lifetimeCookiesRun += bonus;
-        state.stats.totalCookiesAllTime += bonus;
-        saveToLocal(state);
-        renderStaticUI();
-      });
-
-      devAdd50Fish.addEventListener('click', () => {
-        state.meta.fish += 50;
-        saveToLocal(state);
-        renderStaticUI();
-      });
-
-      devAdd5Stars.addEventListener('click', () => {
-        state.meta.stars += 5;
-        state.meta.lifetimeStars += 5;
-        saveToLocal(state);
-        renderStaticUI();
-      });
-
-      devAdd20Yarn.addEventListener('click', () => {
-        state.meta.yarn += 20;
-        saveToLocal(state);
-        renderStaticUI();
-      });
-
-      devToggleFever.addEventListener('click', () => {
-        if (state.boosts.feverActive) {
-          state.boosts.feverActive = false;
-          state.boosts.feverProgress = 0;
-          state.boosts.feverBonusMultiplier = 0;
-          feverRemainingTimer = 0;
-          clearAllCroissants();
-        } else {
-          triggerFeverMode(state);
-        }
-        renderStaticUI();
-      });
-
-      devUnlockWardrobe.addEventListener('click', () => {
-        [...WARDROBE_CATALOG.head, ...WARDROBE_CATALOG.neck].forEach(item => {
-          if (!state.meta.wardrobe.unlocked.includes(item.id)) {
-            state.meta.wardrobe.unlocked.push(item.id);
-          }
-        });
-        saveToLocal(state);
-        renderStaticUI();
-      });
-
-      devSpawnFish.addEventListener('click', () => spawnFlyingFish());
-      devSpawnBox.addEventListener('click', () => {
-        if (typeof hideMysteryBox === 'function') hideMysteryBox();
-        spawnSurpriseBox();
-      });
-      document.getElementById('dev-btn-order')?.addEventListener('click', () => {
-        triggerRandomOrder(true);
-        showGenericToast(getSvgIcon('scroll', 22), 'Срочный заказ!', 'Контракт призван через DevTools', 'Проверьте условия в углу');
-      });
-      document.getElementById('dev-mood-purr')?.addEventListener('click', () => {
-        triggerCatMoodEvent('purr');
-      });
-      document.getElementById('dev-mood-pet')?.addEventListener('click', () => {
-        triggerCatMoodEvent('scratch');
-      });
-      document.getElementById('dev-mood-sleep')?.addEventListener('click', () => {
-        triggerCatMoodEvent('sleep');
-      });
-
-      function applyDevLocation(targetStage) {
-        state.meta.prestigeCount = targetStage;
-        const loc = LOCATIONS_CONFIG[targetStage] || LOCATIONS_CONFIG[0];
-        
-        if (targetStage === 0) {
-          state.meta.wardrobe.equippedHead = 'chef_hat_1';
-          state.meta.wardrobe.equippedNeck = 'neck_none';
-        } else if (loc.rewardItem) {
-          if (loc.rewardItem.head) {
-            if (!state.meta.wardrobe.unlocked.includes(loc.rewardItem.head)) {
-              state.meta.wardrobe.unlocked.push(loc.rewardItem.head);
-            }
-            state.meta.wardrobe.equippedHead = loc.rewardItem.head;
-          }
-          if (loc.rewardItem.neck) {
-            if (!state.meta.wardrobe.unlocked.includes(loc.rewardItem.neck)) {
-              state.meta.wardrobe.unlocked.push(loc.rewardItem.neck);
-            }
-            state.meta.wardrobe.equippedNeck = loc.rewardItem.neck;
-          }
-        }
-        
-        updateCatVisuals(state);
-        saveToLocal(state);
-        renderStaticUI();
-      }
-
-      devLoc0?.addEventListener('click', () => applyDevLocation(0));
-      devLoc1?.addEventListener('click', () => applyDevLocation(1));
-      devLoc2?.addEventListener('click', () => applyDevLocation(2));
-      document.getElementById('dev-loc-3')?.addEventListener('click', () => applyDevLocation(3));
-      document.getElementById('dev-loc-4')?.addEventListener('click', () => applyDevLocation(4));
-      document.getElementById('dev-loc-5')?.addEventListener('click', () => applyDevLocation(5));
-
-      devTestOffline.addEventListener('click', () => {
-        settingsModal.classList.add('hidden');
-        checkAndTriggerOffline(4 * 3600);
-      });
+      /* Обработчиков DevTools больше нет: пульт разработчика удалён из сборки */
       /* Навигация по вкладкам */
       tabButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1903,11 +1829,18 @@
         const rewardStars = calculatePrestigeReward(state);
         if (rewardStars <= 0) return;
 
+        /* Interstitial на переезде — ТОЛЬКО ПОСЛЕ начисления звёзд, сброса забега
+           и saveToLocal (см. ниже), иначе реклама перекроет сохранение.
+           Кулдаун 180 сек, общий adBusy-lock. */
         const prevPrestige = state.meta.prestigeCount || 0;
+        const maxTierIdx = LOCATIONS_CONFIG.length - 1;
+        /* На последнем филиале престиж идёт «по кругу»: звёзды капают,
+           локация и награды не сбрасываются. */
+        const isEndgameLoop = prevPrestige >= maxTierIdx;
 
         state.meta.stars += rewardStars;
         state.meta.lifetimeStars += rewardStars;
-        state.meta.prestigeCount += 1;
+        if (!isEndgameLoop) state.meta.prestigeCount += 1;
 
         if (state.meta.prestigeCount === 1) {
           state.meta.yarn += 5;
@@ -1957,6 +1890,12 @@
         checkAchievements(state, showAchievementToast);
         renderStaticUI();
 
+        /* Interstitial показываем ТОЛЬКО после того, как звёзды начислены,
+           забег сброшен и сейв записан в localStorage. */
+        if (typeof canShowFullscreenNow === 'function' && canShowFullscreenNow() && !window.isAdBusy?.()) {
+          showFullscreenAdv();
+        }
+
         if (prevPrestige === 0 && state.meta.prestigeCount === 1) {
           showTutorial(
             getSvgIcon('baker', 48),
@@ -1989,24 +1928,26 @@
         const targetLoc = LOCATIONS_CONFIG[targetLocIdx] || LOCATIONS_CONFIG[0];
 
         const inspectorLvl = state?.meta?.perks?.generous_inspector || 0;
-        const discountMult = 1 - Math.min(0.25, inspectorLvl * 0.05);
-        const targetReq = isMaxBranch ? 1 : Math.max(1, Math.floor(targetLoc.reqCookies * discountMult));
+        const discountMult = 1 - Math.min(0.40, inspectorLvl * 0.04);
+        const targetReq = Math.max(1, Math.floor(targetLoc.reqCookies * discountMult));
 
-        const progressPct = isMaxBranch ? 100 : Math.min(100, Math.max(0, Math.floor((runBaked / targetReq) * 100)));
+        const progressPct = Math.min(100, Math.max(0, Math.floor((runBaked / targetReq) * 100)));
         const neededToNext = Math.max(0, targetReq - runBaked);
 
         const starsByBranch = [0, 5, 15, 35, 75, 150];
         const rewardStars = starsByBranch[currentPrestige + 1] || 10;
-        const canPrestige = !isMaxBranch && runBaked >= targetReq;
+        /* На максимальном филиале престиж доступен повторно: звёзды фармятся,
+           локация не сбрасывается. */
+        const canPrestige = runBaked >= targetReq;
 
         const branchTitle = isMaxBranch ? `${targetLoc.name} (Макс. уровень)` : `Новый филиал: ${targetLoc.name}`;
         const currentStarsMult = Math.round((state.meta.stars || 0) * 10);
 
-        const btnText = isMaxBranch 
-          ? `Все филиалы открыты!` 
-          : (canPrestige 
-              ? `${getSvgIcon('crown', 15)} Открыть «${targetLoc.name}» (+${rewardStars} Звёзд)` 
-              : `До переезда: ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`);
+        const btnText = canPrestige 
+          ? (isMaxBranch 
+              ? `${getSvgIcon('star', 15)} Новый забег (+${rewardStars} Звёзд)` 
+              : `${getSvgIcon('crown', 15)} Открыть «${targetLoc.name}» (+${rewardStars} Звёзд)`) 
+          : `До переезда: ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`;
 
         const banner = document.createElement('div');
         banner.className = 'prestige-banner';
@@ -2467,7 +2408,6 @@
         const timeStr = hrs > 0 ? (hrs + ' ч ' + mins + ' мин') : (mins > 0 ? (mins + ' мин ' + secs + ' с') : (secs + ' с'));
         const clickPower = getClickPower(state);
         const passiveRate = calculateTotalRate(state);
-        const passiveMult = getComboMultiplier ? 1 : 1;
         const critLvl = state.meta?.perks?.crit_crust || 0;
         const stats = [
           { label: 'Время в игре', value: timeStr, icon: 'clock' },
@@ -2609,18 +2549,42 @@
         });
       }
 
+      /* Подтверждение сброса: явный текст, авто-отмена через 4 с и от клика вне блока */
+      let resetConfirmTimer = null;
+      function closeResetConfirm() {
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = null;
+        resetConfirmActions.style.display = 'none';
+        btnPromptReset.style.display = 'block';
+      }
+
       btnPromptReset.addEventListener('click', () => {
         btnPromptReset.style.display = 'none';
         resetConfirmActions.style.display = 'flex';
+        const confirmTitle = resetConfirmActions.querySelector('.reset-confirm-title');
+        if (confirmTitle) confirmTitle.textContent = 'Точно сбросить?';
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(closeResetConfirm, 4000);
       });
 
       btnCancelReset.addEventListener('click', () => {
-        resetConfirmActions.style.display = 'none';
-        btnPromptReset.style.display = 'block';
+        closeResetConfirm();
       });
 
+      /* Клик мимо блока сброса снимает подтверждение */
+      document.addEventListener('pointerdown', (e) => {
+        if (resetConfirmActions.style.display === 'flex') {
+          if (!resetConfirmActions.contains(e.target) && e.target !== btnPromptReset) {
+            closeResetConfirm();
+          }
+        }
+      }, true);
+
       btnExecuteReset.addEventListener('click', () => {
+        closeResetConfirm();
         state = createInitialState();
+        /* КРИТИЧНО: внешние ссылки (консоль, E2E) держат window.state → перепривязываем */
+        window.state = state;
         subCookieAccumulator = 0;
         saveToLocal(state);
         settingsModal.classList.add('hidden');
@@ -2706,31 +2670,89 @@
 
       window.addEventListener('beforeunload', () => saveToLocal(state));
 
-      // Пауза звука при потере фокуса окна (требование модерации Яндекс Игр)
+      /* === Пауза: тик, звук и GameplayAPI идут через единый window.PauseManager === */
+      function isAnyPauseReason() {
+        return !!(window.PauseManager && window.PauseManager.isPaused());
+      }
+
+       /* === Сдвиг абсолютных таймеров баффов на длительность паузы ===
+          Баффы хранят момент окончания как Date.now()-timestamp
+          (adMultiplierExpiresAt, sugarRushExpiresAt).
+          Пока идёт 30-секундная реклама или пауза платформы, реальное время
+          продолжает идти, поэтому при выходе из паузы сдвигаем активные
+          timestamp-баффы вперёд на длительность паузы — иначе оплаченный
+          рекламой x2 сгорает прямо во время просмотра.
+          Патч 2.1: timelapseCooldownUntil сюда НЕ входит — 20-минутный откат
+          «+2ч» обязан тикать в реальном времени, даже если вкладка свёрнута. */
+       let pauseAccountingActive = false;
+       let pauseStartedAt = 0;
+
+       function shiftTimestampBoosts(pausedMs) {
+         if (!(pausedMs > 0)) return pausedMs;
+         const boosts = state && state.boosts ? state.boosts : null;
+         if (!boosts) return pausedMs;
+         const pauseEndedAt = pauseStartedAt + pausedMs;
+
+         let shifted = false;
+         ['adMultiplierExpiresAt', 'sugarRushExpiresAt'].forEach((key) => {
+           const endAt = Number(boosts[key]) || 0;
+           if (endAt > pauseStartedAt) {
+             boosts[key] = endAt + pausedMs;
+             shifted = true;
+           }
+         });
+
+         /* Настроение кота и прочие Date.now()-ориентиры из game.js */
+         try {
+           if (typeof window.shiftPauseTimestamps === 'function') {
+             window.shiftPauseTimestamps(pausedMs, pauseStartedAt);
+           }
+         } catch (e) {}
+
+         if (shifted) {
+           try { if (typeof saveToLocal === 'function') saveToLocal(state); } catch (e) {}
+         }
+         return pauseEndedAt;
+       }
+
+      /* Наблюдаем за class-атрибутом модалок, чтобы не править каждый обработчик открытия. */
+      if (typeof MutationObserver !== 'undefined') {
+        const modalObserver = new MutationObserver(() => {
+          if (window.PauseManager) window.PauseManager.syncModalState();
+        });
+        ['settings-modal', 'achievements-modal', 'modal-fortune-wheel',
+          'offline-modal', 'tutorial-modal', 'modal-box-reward', 'currencies-guide-modal'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) modalObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+          });
+      }
+
       window.addEventListener('blur', () => {
         saveToLocal(state);
-        SoundFX.stopMusic();
-        SoundFX.suspendAudio();
+        if (window.PauseManager) window.PauseManager.setWindowBlurred(true);
       });
+
       window.addEventListener('focus', () => {
-        SoundFX.resumeAudio();
-        if (!state.settings.musicMuted && !state.settings.soundMuted) {
-          SoundFX.startMusic(false);
-        }
+        if (window.PauseManager) window.PauseManager.setWindowBlurred(false);
       });
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') {
-          saveToLocal(state);
-          SoundFX.stopMusic();
-          SoundFX.suspendAudio();
-        } else {
-          SoundFX.resumeAudio();
-          if (!state.settings.musicMuted) {
-            SoundFX.startMusic(false);
+        if (document.hidden) saveToLocal(state);
+        if (window.PauseManager) window.PauseManager.setTabHidden(document.hidden === true);
+      });
+
+      /* Страховка от залипания на паузе в iframe: браузер может не прислать focus обратно.
+         Живой документ + живой фокус + пользователь реально нажал → снимаем «window blurred». */
+      document.addEventListener('pointerdown', () => {
+        if (!document.hidden && document.hasFocus()) {
+          if (window.PauseManager && window.PauseManager.isWindowBlurred) {
+            window.PauseManager.setWindowBlurred(false);
           }
         }
-      });
+      }, true);
+
+      /* Запрет контекстного меню (требование Яндекс Игр: ПКМ не должен ломать игру) */
+      document.addEventListener('contextmenu', (e) => e.preventDefault());
 
       updateCatVisuals(state);
       renderStaticUI();
@@ -2744,7 +2766,27 @@
         if (dt > 1.0) dt = 1.0;
         if (dt < 0 || Number.isNaN(dt)) dt = 0;
 
-        const maxFeverDur = getMaxFeverDuration(state);
+        /* Пока игра на паузе (реклама, пауза платформы, свёрнутая вкладка,
+           открытая модалка) — не крутим таймеры баффов и не копим доход. */
+        if (isAnyPauseReason()) {
+          /* Цикл обязан жить: rAF планируем всегда, иначе после первой паузы игра умрёт навсегда.
+             lastTimestamp сдвигаем ещё раз перед ранним выходом, чтобы после рекламы/паузы
+             не прилетел скачок dt и не сожглись таймеры баффов. */
+         lastTimestamp = currentTimestamp;
+         if (!pauseAccountingActive) pauseStartedAt = Date.now();
+         pauseAccountingActive = true;
+         requestAnimationFrame(tick);
+         return;
+       }
+       /* Вышли из паузы: возвращаем баффам время, которое они провели на паузе,
+          чтобы 30-секундная реклама не сжигала x2 и Сахарный раж. */
+       if (pauseAccountingActive) {
+         pauseAccountingActive = false;
+         const pausedMs = pauseStartedAt ? Math.max(0, Date.now() - pauseStartedAt) : 0;
+         shiftTimestampBoosts(pausedMs);
+         pauseStartedAt = 0;
+       }
+       const maxFeverDur = getMaxFeverDuration(state);
 
         if (state.boosts.feverActive) {
           feverRemainingTimer -= dt;
@@ -2849,10 +2891,12 @@
           if (tlCooldown > nowLoopMs) {
             btnTimelapseEl.style.opacity = '0.6';
             btnTimelapseEl.style.pointerEvents = 'none';
+            btnTimelapseEl.classList.add('is-on-cooldown');
             timelapseLabelEl.textContent = formatTime(Math.ceil((tlCooldown - nowLoopMs) / 1000), 'timer');
           } else {
             btnTimelapseEl.style.opacity = '1';
             btnTimelapseEl.style.pointerEvents = 'auto';
+            btnTimelapseEl.classList.remove('is-on-cooldown');
             timelapseLabelEl.textContent = '+2ч';
           }
         }
@@ -2965,13 +3009,13 @@
           const isMaxBranch = currentPrestige >= LOCATIONS_CONFIG.length - 1;
 
           const inspectorLvl = state?.meta?.perks?.generous_inspector || 0;
-          const discountMult = 1 - Math.min(0.25, inspectorLvl * 0.05);
-          const targetReq = isMaxBranch ? 1 : Math.floor(nextLoc.reqCookies * discountMult);
+          const discountMult = 1 - Math.min(0.40, inspectorLvl * 0.04);
+          const targetReq = Math.max(1, Math.floor(nextLoc.reqCookies * discountMult));
 
-          const progressPct = isMaxBranch ? 100 : Math.min(100, Math.max(0, Math.floor((runBaked / targetReq) * 100)));
+          const progressPct = Math.min(100, Math.max(0, Math.floor((runBaked / targetReq) * 100)));
           const neededToNext = Math.max(0, targetReq - runBaked);
           const rewardStars = calculatePrestigeReward(state);
-          const canPrestige = !isMaxBranch && runBaked >= targetReq;
+          const canPrestige = rewardStars > 0;
 
           const barFill = document.getElementById('prestige-bar-fill');
           const progText = document.getElementById('prestige-progress-text');
@@ -2985,8 +3029,10 @@
 
           if (doPrestigeBtn) doPrestigeBtn.disabled = !canPrestige;
           if (doPrestigeText) {
-            doPrestigeText.innerHTML = isMaxBranch 
-              ? `Все филиалы открыты!` 
+            doPrestigeText.innerHTML = isMaxBranch
+              ? (canPrestige
+                  ? `${getSvgIcon('crown', 15)} Повторный переезд (+${rewardStars} Звёзд)`
+                  : `До переезда: ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`)
               : (canPrestige
                   ? `${getSvgIcon('crown', 15)} Открыть «${nextLoc.name}» (+${rewardStars} Звёзд)`
                   : `До переезда: ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`);
@@ -3057,132 +3103,223 @@
 
     window.ysdk = null;
 
+    /* ===== Централизованный менеджер паузы и состояния геймплея =====
+       Единственный источник правды для: GameplayAPI.start/stop, глушения звука,
+       остановки игрового тика. Источники паузы:
+       isPlatformPaused (game_api_pause), isAdOpen (любая реклама),
+       isTabHidden (document.hidden), isWindowBlurred (blur окна),
+       hasBlockingModal (открытая модалка). */
+    const PauseManager = {
+      isPlatformPaused: false,
+      isAdOpen: false,
+      isTabHidden: (typeof document !== 'undefined' && document.hidden === true),
+      isWindowBlurred: false,
+      hasBlockingModal: false,
+      isGameplayActive: false,
+      isMutedByPause: false,
+
+      pauseReasons() {
+        return !!(this.isPlatformPaused || this.isAdOpen || this.isTabHidden ||
+          this.isWindowBlurred || this.hasBlockingModal);
+      },
+
+      isPaused() { return this.pauseReasons(); },
+
+      updateGameplayAPI() {
+        const shouldPause = this.pauseReasons();
+        try {
+          const gp = window.ysdk && window.ysdk.features && window.ysdk.features.GameplayAPI;
+          if (!gp) return;
+          if (shouldPause && this.isGameplayActive) {
+            this.isGameplayActive = false;
+            if (typeof gp.stop === 'function') gp.stop();
+          } else if (!shouldPause && !this.isGameplayActive) {
+            this.isGameplayActive = true;
+            if (typeof gp.start === 'function') gp.start();
+          }
+        } catch (e) {}
+      },
+
+      applyAudio() {
+        if (!SoundFX) return;
+        if (this.pauseReasons()) {
+          if (!this.isMutedByPause) {
+            this.isMutedByPause = true;
+            SoundFX.stopMusic();
+            SoundFX.suspendAudio();
+          }
+        } else {
+          this.isMutedByPause = false;
+          SoundFX.resumeAudio();
+          if (!state.settings.musicMuted) {
+            SoundFX.startMusic(false);
+          }
+        }
+      },
+
+      refresh() {
+        this.updateGameplayAPI();
+        this.applyAudio();
+      },
+
+      setPlatformPaused(v) { this.isPlatformPaused = !!v; this.refresh(); },
+      setAdOpen(v) { this.isAdOpen = !!v; this.refresh(); },
+      setTabHidden(v) { this.isTabHidden = !!v; this.refresh(); },
+      setWindowBlurred(v) { this.isWindowBlurred = !!v; this.refresh(); },
+      setBlockingModal(v) { this.hasBlockingModal = !!v; this.refresh(); },
+
+      /** Проверка открытых модалок площадки */
+      syncModalState() {
+        const ids = ['settings-modal', 'achievements-modal', 'modal-fortune-wheel',
+          'offline-modal', 'modal-box-reward', 'tutorial-modal', 'currencies-guide-modal'];
+        let any = false;
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) { any = true; break; }
+        }
+        if (this.hasBlockingModal !== any) this.setBlockingModal(any);
+      }
+    };
+    window.PauseManager = PauseManager;
     function initYandexSDK() {
       if (typeof YaGames !== 'undefined') {
         YaGames.init().then(ysdkInstance => {
           window.ysdk = ysdkInstance;
-          // Пауза звука по событиям платформы (требование модерации Яндекс Игр)
+          // Пауза звука и GameplayAPI по событиям платформы (требование модерации Яндекс Игр)
           try {
             ysdkInstance.on('game_api_pause', () => {
-              if (SoundFX) { SoundFX.stopMusic(); SoundFX.suspendAudio(); }
+              PauseManager.setPlatformPaused(true);
               if (typeof state !== 'undefined' && state) saveToLocal(state);
             });
             ysdkInstance.on('game_api_resume', () => {
-              if (SoundFX) {
-                SoundFX.resumeAudio();
-                if (typeof state !== 'undefined' && state && !state.settings.musicMuted) SoundFX.startMusic(false);
-              }
+              PauseManager.setPlatformPaused(false);
             });
           } catch (e) { console.warn('Yandex events init failed:', e); }
           // Сообщаем платформе, что игра готова (для метрик каталога)
           try { ysdkInstance.features?.LoadingAPI?.ready?.(); } catch (e) {}
+          // Старт гейплея: только если нет открытой модалки/паузы/скрытой вкладки
+          PauseManager.syncModalState();
+          PauseManager.updateGameplayAPI();
         }).catch(err => {
           console.warn('Ошибка инициализации SDK:', err);
         });
       }
     }
 
+    /* ===== Реклама: жёсткий in-flight lock ===== */
+    let adBusy = false;
+    window.isAdBusy = () => adBusy; // диагностика для E2E-проверок
+
+    function releaseAdLock() {
+      adBusy = false;
+      PauseManager.setAdOpen(false);
+      PauseManager.syncModalState();
+    }
+
     // Универсальный вызов Rewarded Video (Яндекс SDK + тестовый мок)
     function showRewardedAd(onSuccess, onError) {
-      if (window.ysdk && window.ysdk.adv && typeof window.ysdk.adv.showRewardedVideo === 'function') {
-        let isMutedBefore = false;
-        window.ysdk.adv.showRewardedVideo({
-          callbacks: {
-            onOpen: () => {
-              if (SoundFX && SoundFX.isMusicPlaying) {
-                isMutedBefore = true;
-                SoundFX.stopMusic();
+      if (adBusy) return;
+      adBusy = true;
+      let rewarded = false;
+      try {
+        if (window.ysdk && window.ysdk.adv && typeof window.ysdk.adv.showRewardedVideo === 'function') {
+          window.ysdk.adv.showRewardedVideo({
+            callbacks: {
+              onOpen: () => {
+                PauseManager.setAdOpen(true);
+                PauseManager.updateGameplayAPI();
+              },
+              onRewarded: () => {
+                rewarded = true;
+                if (onSuccess) { try { onSuccess(); } catch (e) {} }
+              },
+              onClose: () => {
+                releaseAdLock();
+              },
+              onError: (err) => {
+                console.warn('Rewarded ad error:', err);
+                releaseAdLock();
+                if (onError) { try { onError(err); } catch (e) {} }
               }
-              if (SoundFX) SoundFX.suspendAudio();
-            },
-            onRewarded: () => {
-              if (onSuccess) onSuccess();
-            },
-            onClose: () => {
-              if (SoundFX) SoundFX.resumeAudio();
-              if (isMutedBefore && window.state && !window.state.settings?.musicMuted) {
-                SoundFX.startMusic(false);
-              }
-            },
-            onError: (err) => {
-              console.warn('Rewarded ad error:', err);
-              if (SoundFX) SoundFX.resumeAudio();
-              if (isMutedBefore && window.state && !window.state.settings?.musicMuted) {
-                SoundFX.startMusic(false);
-              }
-              if (onError) onError(err);
             }
-          }
-        });
-      } else {
-        // Локальный мок для тестирования без SDK (задержка 1с)
-        const toast = document.createElement('div');
-        toast.className = 'cat-mood-bubble';
-        toast.style.position = 'fixed';
-        toast.style.top = '18px';
-        toast.style.left = '50%';
-        toast.style.transform = 'translateX(-50%)';
-        toast.style.zIndex = '9999';
-        toast.innerHTML = `${getSvgIcon('video_cam', 16)} Просмотр рекламы (Тестовый мок 1с)...`;
-        document.body.appendChild(toast);
-
-        setTimeout(() => {
-          toast.remove();
-          if (onSuccess) onSuccess();
-        }, 1000);
+          });
+        } else {
+          // Локальный мок для тестирования без SDK (задержка 1с)
+          const toast = document.createElement('div');
+          toast.className = 'cat-mood-bubble';
+          toast.style.position = 'fixed';
+          toast.style.top = '18px';
+          toast.style.left = '50%';
+          toast.style.transform = 'translateX(-50%)';
+          toast.style.zIndex = '9999';
+          toast.innerHTML = `${getSvgIcon('video_cam', 16)} Просмотр рекламы (Тестовый мок 1с)...`;
+          document.body.appendChild(toast);
+          setTimeout(() => {
+            toast.remove();
+            releaseAdLock();
+            if (onSuccess) { try { onSuccess(); } catch (e) {} }
+          }, 1000);
+        }
+      } catch (e) {
+        // Синхронное исключение при вызове рекламы — не зависаем
+        releaseAdLock();
+        if (onError) { try { onError(e); } catch (e2) {} }
       }
     }
 
-  // Универсальный вызов Interstitial (Яндекс SDK + локальный мок).
-  // Пауза звука — требование модерации Яндекс Игр.
-  function showFullscreenAdv(onClose, onError) {
-    if (window.ysdk && window.ysdk.adv && typeof window.ysdk.adv.showFullscreenAdv === 'function') {
-      let isMutedBefore = false;
-      window.ysdk.adv.showFullscreenAdv({
-        callbacks: {
-          onOpen: () => {
-            if (SoundFX && SoundFX.isMusicPlaying) {
-              isMutedBefore = true;
-              SoundFX.stopMusic();
+    /* ===== Interstitial: только на престиже, кулдаун 180 сек ===== */
+    let lastFullscreenAdAt = 0;
+    function showFullscreenAdv(onClose, onError) {
+      if (adBusy) { if (onClose) onClose(false); return; }
+      adBusy = true;
+      let finished = false;
+      const finish = (cbArg, err) => {
+        if (finished) return;
+        finished = true;
+        lastFullscreenAdAt = Date.now();
+        releaseAdLock();
+        if (err && onError) { try { onError(err); } catch (e) {} }
+        else if (onClose) { try { onClose(cbArg); } catch (e) {} }
+      };
+      try {
+        if (window.ysdk && window.ysdk.adv && typeof window.ysdk.adv.showFullscreenAdv === 'function') {
+          window.ysdk.adv.showFullscreenAdv({
+            callbacks: {
+              onOpen: () => {
+                PauseManager.setAdOpen(true);
+                PauseManager.updateGameplayAPI();
+              },
+              onClose: (wasShown) => finish(wasShown, null),
+              onError: (err) => { console.warn('Fullscreen ad error:', err); finish(null, err); }
             }
-            if (SoundFX) SoundFX.suspendAudio();
-          },
-          onClose: (wasShown) => {
-            if (SoundFX) SoundFX.resumeAudio();
-            if (isMutedBefore && window.state && !window.state.settings?.musicMuted) {
-              SoundFX.startMusic(false);
-            }
-            if (onClose) onClose(wasShown);
-          },
-          onError: (err) => {
-            console.warn('Fullscreen ad error:', err);
-            if (SoundFX) SoundFX.resumeAudio();
-            if (isMutedBefore && window.state && !window.state.settings?.musicMuted) {
-              SoundFX.startMusic(false);
-            }
-            if (onError) onError(err);
-          }
+          });
+        } else {
+          finish(false, null);
         }
-      });
+      } catch (e) {
+        finish(null, e);
+      }
+    }
+
+    function canShowFullscreenNow() {
+      return (Date.now() - lastFullscreenAdAt) >= 180000;
+    }
+
+    // Экспорт рекламных функций для других модулей (Фаза 5)
+    window.showRewardedAd = showRewardedAd;
+    window.showFullscreenAdv = showFullscreenAdv;
+    window.canShowFullscreenNow = canShowFullscreenNow;
+
+    function bootstrap() {
+      if (typeof YaGames !== 'undefined') {
+        initYandexSDK();
+      }
+      initGame();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrap);
     } else {
-      // Локальный мок для тестирования без SDK
-      if (onClose) onClose(false);
+      bootstrap();
     }
-  }
-
-  // Экспорт рекламных функций для других модулей (Фаза 5)
-  window.showRewardedAd = showRewardedAd;
-  window.showFullscreenAdv = showFullscreenAdv;
-  function bootstrap() {
-    if (typeof YaGames !== 'undefined') {
-      initYandexSDK();
-    }
-    initGame();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootstrap);
-  } else {
-    bootstrap();
-  }
-})();
+  })();

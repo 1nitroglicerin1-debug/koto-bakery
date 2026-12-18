@@ -22,6 +22,7 @@
           fish: 0,
           yarn: 0,
           prestigeCount: 0,
+          endgameLoopCount: 0,
           perks: PERK_IDS.reduce((acc, id) => ({ ...acc, [id]: 0 }), {}),
           shop: {
             catnip: 0,
@@ -50,6 +51,8 @@
           sugarRushExpiresAt: 0,
           feverActive: false,
           feverProgress: 0,
+          feverCooldownUntil: 0,
+          feverCroissantsUsed: 0,
           orderRushTimer: 0,
           activeOrder: null,
           nextOrderCooldown: 120,
@@ -175,6 +178,7 @@
           fish: Math.floor(sanitizeNumber(data.meta?.fish, 0)),
           yarn: Math.floor(sanitizeNumber(data.meta?.yarn, 0)),
           prestigeCount: parsedPrestigeCount,
+          endgameLoopCount: Math.floor(sanitizeNumber(data.meta?.endgameLoopCount, 0)),
           perks: mergedPerks,
           shop: {
             catnip: Math.floor(sanitizeNumber(data.meta?.shop?.catnip, 0)),
@@ -203,6 +207,8 @@
           sugarRushExpiresAt: sanitizeNumber(data.boosts?.sugarRushExpiresAt, 0),
           feverActive: !!data.boosts?.feverActive,
           feverProgress: Math.min(100, sanitizeNumber(data.boosts?.feverProgress, 0)),
+          feverCooldownUntil: sanitizeNumber(data.boosts?.feverCooldownUntil, 0),
+          feverCroissantsUsed: Math.floor(sanitizeNumber(data.boosts?.feverCroissantsUsed, 0)),
           orderRushTimer: sanitizeNumber(data.boosts?.orderRushTimer, 0),
           activeOrder: data.boosts?.activeOrder || null,
           nextOrderCooldown: sanitizeNumber(data.boosts?.nextOrderCooldown, 120),

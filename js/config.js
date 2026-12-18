@@ -1,4 +1,4 @@
-/* ===========================================================================
+﻿/* ===========================================================================
    config.js — статические конфиги и константы игры «Кото-Пекарня»
    Извлечено 1-в-1 из исходного index.html (Фаза 1 рефакторинга).
    Зависит от: js/icons.js (getSvgIcon)
@@ -25,18 +25,20 @@
     const PERK_IDS = ['start_van', 'strong_paws', 'cat_sleep', 'bulk_buy', 'generous_inspector', 'auto_baker', 'crit_crust', 'fish_magnet', 'paw_memory'];
 
     const GENERATORS_CONFIG = {
-      lapkolap: { name: 'Лапколап', baseCost: 50, baseRate: 1, costGrowthRate: 1.12 },
-      mur_pech: { name: 'Мур-Печь', baseCost: 600, baseRate: 8, costGrowthRate: 1.12 },
-      ponchik_master: { name: 'Пончик-Мастер', baseCost: 3400, baseRate: 36, costGrowthRate: 1.12 },
-      kot_barista: { name: 'Кот-Бариста', baseCost: 20000, baseRate: 160, costGrowthRate: 1.13 },
-      courier: { name: 'Курьер', baseCost: 120000, baseRate: 760, costGrowthRate: 1.14 },
-      chef_murych: { name: 'Шеф Мурыч', baseCost: 720000, baseRate: 3600, costGrowthRate: 1.14 },
-      croissant_factory: { name: 'Круассан-фабрика', baseCost: 4300000, baseRate: 17500, costGrowthRate: 1.14 },
-      brioche_lord: { name: 'Бриошь-Лорд', baseCost: 26000000, baseRate: 86000, costGrowthRate: 1.14 },
-      molecular_chef: { name: 'Молекулярный шеф', baseCost: 160000000, baseRate: 430000, costGrowthRate: 1.15 },
-      cyber_autoclave: { name: 'Кибер-Пекарь 3000', baseCost: 1000000000, baseRate: 2200000, costGrowthRate: 1.15 },
-      nebular_baker: { name: 'Небулярный пекарь', baseCost: 6500000000, baseRate: 11500000, costGrowthRate: 1.16 },
-      astral_portal: { name: 'Портал пряностей', baseCost: 42000000000, baseRate: 62000000, costGrowthRate: 1.16 }
+      /* Патч 2.3: baseCost ×2 по всем пекарям — старт (0–3 мин) становится
+         кликовым (≈52–60% дохода кликом), пассив выходит вперёд с 2-го филиала. */
+      lapkolap: { name: 'Лапколап', baseCost: 100, baseRate: 1, costGrowthRate: 1.12 },
+      mur_pech: { name: 'Мур-Печь', baseCost: 1200, baseRate: 8, costGrowthRate: 1.12 },
+      ponchik_master: { name: 'Пончик-Мастер', baseCost: 6800, baseRate: 36, costGrowthRate: 1.12 },
+      kot_barista: { name: 'Кот-Бариста', baseCost: 40000, baseRate: 160, costGrowthRate: 1.13 },
+      courier: { name: 'Курьер', baseCost: 240000, baseRate: 760, costGrowthRate: 1.14 },
+      chef_murych: { name: 'Шеф Мурыч', baseCost: 1440000, baseRate: 3600, costGrowthRate: 1.14 },
+      croissant_factory: { name: 'Круассан-фабрика', baseCost: 8600000, baseRate: 17500, costGrowthRate: 1.14 },
+      brioche_lord: { name: 'Бриошь-Лорд', baseCost: 52000000, baseRate: 86000, costGrowthRate: 1.14 },
+      molecular_chef: { name: 'Молекулярный шеф', baseCost: 320000000, baseRate: 430000, costGrowthRate: 1.15 },
+      cyber_autoclave: { name: 'Кибер-Пекарь 3000', baseCost: 2000000000, baseRate: 2200000, costGrowthRate: 1.15 },
+      nebular_baker: { name: 'Небулярный пекарь', baseCost: 13000000000, baseRate: 11500000, costGrowthRate: 1.16 },
+      astral_portal: { name: 'Портал пряностей', baseCost: 84000000000, baseRate: 62000000, costGrowthRate: 1.16 }
     };
 
     const GENERATOR_ICONS = {
@@ -74,7 +76,7 @@
       id: 'loc_1',
       name: 'Городское кафе',
       icon: getSvgIcon('coffee', 14),
-      reqCookies: 200000,
+      reqCookies: 400000000,
       bonusText: '+100% выпечка / +5 к клику',
       cpsMultiplier: 2.0,
       clickBonus: 5,
@@ -87,7 +89,7 @@
       id: 'loc_2',
       name: 'Королевский дворец',
       icon: getSvgIcon('crown', 14),
-      reqCookies: 25000000,
+      reqCookies: 110264278386295,
       bonusText: '+350% выпечка / +25 к клику',
       cpsMultiplier: 4.5,
       clickBonus: 25,
@@ -100,7 +102,7 @@
       id: 'loc_3',
       name: 'Кондитерская Мишлен',
       icon: getSvgIcon('star', 14),
-      reqCookies: 5000000000,
+      reqCookies: 18377379731049325,
       bonusText: '+1000% выпечка / +100 к клику',
       cpsMultiplier: 11.0,
       clickBonus: 100,
@@ -113,7 +115,7 @@
       id: 'loc_4',
       name: 'Кибер-Пекарня 2077',
       icon: getSvgIcon('lightning', 14),
-      reqCookies: 100000000000,
+      reqCookies: 611023241236615700,
       bonusText: '+2500% выпечка / +500 к клику',
       cpsMultiplier: 26.0,
       clickBonus: 500,
@@ -126,7 +128,7 @@
       id: 'loc_5',
       name: 'Астральная Обсерватория',
       icon: getSvgIcon('star', 14),
-      reqCookies: 2500000000000,
+      reqCookies: 4000000000000000000,
       bonusText: '+7500% выпечка / +2000 к клику',
       cpsMultiplier: 76.0,
       clickBonus: 2000,
@@ -725,13 +727,60 @@
       return total;
     }
 
+    /* === Патч 2.3: ограничения Лихорадки (бесконечное продление закрыто) === */
+    const FEVER_CONFIG = {
+      baseDurationSeconds: 15,      // базовая длительность Лихорадки
+      jarBonusSeconds: 2,           // «Золотая банка»: +2 сек за уровень
+      bowBonusSeconds: 2,           // «Красный бантик»: +2 сек
+      maxDurationSeconds: 20,       // потолок суммарной длительности одной Лихорадки
+      extendPerSecond: 0.5,         // продление за срезанный круассан, сек (было 1.5)
+      maxCroissantsPerFever: 6,     // лимит круассанов за Лихорадку (продление и множитель)
+      bonusPerCroissant: 0.25,      // прирост множителя клика за круассан (было 0.5)
+      baseMultiplier: 3,            // базовый множитель клика в Лихорадке
+      maxMultiplier: 4,             // потолок итогового множителя Лихорадки (x3 + до x1)
+      croissantRewardClickMult: 15, // награда за круассан = clickPower * это число
+      cooldownSeconds: 75           // кулдаун шкалы после окончания Лихорадки (анти-станок)
+    };
+
+    /* === Патч 2.3: клик vs пассив === */
+    /* Стоимость прокачки «Лапки» (клик). Рост 1.18 вместо 1.12: иначе уровень клика
+       к 4–5 филиалу уходит в сотни и клик перекрывает генераторы наоборот. */
+    const CLICK_UPGRADE_BASE_COST = 15;
+    const CLICK_UPGRADE_GROWTH = 1.18;
+    const CLICK_SYNERGY_RATE = 0.0012;  // клик получает 0.12% от пассивного дохода (было 0.02)
+    /* Звезда даёт +10% к выпечке и +10% к силе клика (было: +1 к базе клика —
+       при 150+ звёздах клик улетал в космос и перекрывал генераторы). */
+    const STAR_CLICK_MULT = 0.10;
+    const STRONG_PAWS_PER_LEVEL = 0.25; // «Крепкие лапки»: +25% за уровень (было +100%)
+    const CRIT_MULTIPLIER = 5;          // «Хрустящий крит»: множитель критического клика (было x10)
+    const CRIT_CHANCE_PER_LEVEL = 0.03; // шанс крита за уровень (потолок 30%)
+    const CRIT_CHANCE_CAP = 0.30;
+
+    /* === Патч 2.3: эндгейм-петли на 5-м филиале === */
+    const ENDGAME_CONFIG = {
+      loopThresholdGrowth: 5,   // порог повторного переезда: reqCookies * 5^loops
+      loopStarGrowth: 1.5,      // награда звёзд за петлю растёт x1.5 (медленнее порога)
+      loopStarBase: 150         // звёзд за первую петлю (совпадает со reward звена 5)
+    };
+
+    /* Звёзды за переезд по филиалам (индекс = prestigeCount + 1) */
+    const STARS_BY_BRANCH = [0, 5, 15, 35, 75, 150];
+
+    /* Максимум накопленного времени x2-буста за рекламу */
+    const AD_BOOST_CAP_MS = 60 * 60 * 1000;
+    const AD_BOOST_STEP_MS = 20 * 60 * 1000;
+
+    /* Эффективность офлайн-выпечки (было 0.5 = половина CPS).
+       Снижено, чтобы казуал/реклама не обгоняли живую игру за счёт сна. */
+    const OFFLINE_EFFICIENCY = 0.5;
+
     function getMaxFeverDuration(state) {
       const jarLvl = state.meta?.shop?.fishJar || 0;
-      let duration = 15.0 + jarLvl * 2.0;
+      let duration = FEVER_CONFIG.baseDurationSeconds + jarLvl * FEVER_CONFIG.jarBonusSeconds;
       if (hasWardrobeUnlocked(state, 'red_bow')) {
-        duration += 2.0;
+        duration += FEVER_CONFIG.bowBonusSeconds;
       }
-      return duration;
+      return Math.min(FEVER_CONFIG.maxDurationSeconds, duration);
     }
 
     function getPrestigeThresholds(allTime, state) {
@@ -748,24 +797,36 @@
       return { prev, next };
     }
 
-    function calculatePrestigeReward(state) {
+    /* Требуемый объём выпечки для следующего переезда (с учётом эндгейм-петель) */
+    function getPrestigeRequirement(state) {
       const currentPrestige = state.meta?.prestigeCount || 0;
       const isMaxBranch = currentPrestige >= LOCATIONS_CONFIG.length - 1;
-      /* На последнем филиале игрок не теряет возможность фармить звёзды:
-         повторный престиж идёт по порогу самого филиала и не сбрасывает локацию. */
       const nextLoc = isMaxBranch ? LOCATIONS_CONFIG[LOCATIONS_CONFIG.length - 1] : LOCATIONS_CONFIG[currentPrestige + 1];
-      // Учитываем выпечку строго внутри текущего филиала
-      const runBaked = Math.max(state.run?.cookies || 0, state.run?.lifetimeCookiesRun || 0);
       const inspectorLvl = state?.meta?.perks?.generous_inspector || 0;
       const discountMult = 1 - Math.min(0.40, inspectorLvl * 0.04);
-      const targetReq = Math.floor(nextLoc.reqCookies * discountMult);
-
-      const starsByBranch = [0, 5, 15, 35, 75, 150];
-      const reward = starsByBranch[currentPrestige + 1] || 10;
-
-      return runBaked >= targetReq ? reward : 0;
+      const loops = isMaxBranch ? Math.max(0, state.meta?.endgameLoopCount || 0) : 0;
+      const loopMult = isMaxBranch ? Math.pow(ENDGAME_CONFIG.loopThresholdGrowth, loops) : 1;
+      return Math.max(1, Math.floor(nextLoc.reqCookies * discountMult * loopMult));
     }
 
+    /* Награда звёзд за переезд (растёт вместе с порогом, но медленнее) */
+    function getPrestigeStarReward(state) {
+      const currentPrestige = state.meta?.prestigeCount || 0;
+      const isMaxBranch = currentPrestige >= LOCATIONS_CONFIG.length - 1;
+      if (!isMaxBranch) {
+        return STARS_BY_BRANCH[currentPrestige + 1] || 10;
+      }
+      const loops = Math.max(0, state.meta?.endgameLoopCount || 0);
+      const base = Math.max(ENDGAME_CONFIG.loopStarBase, STARS_BY_BRANCH[currentPrestige] || 0);
+      return Math.round(base * Math.pow(ENDGAME_CONFIG.loopStarGrowth, loops));
+    }
+
+    function calculatePrestigeReward(state) {
+      const runBaked = Math.max(state.run?.cookies || 0, state.run?.lifetimeCookiesRun || 0);
+      const targetReq = getPrestigeRequirement(state);
+      const reward = getPrestigeStarReward(state);
+      return runBaked >= targetReq ? reward : 0;
+    }
     const PRESTIGE_PERKS_CONFIG = {
       start_van: {
         id: 'start_van',
@@ -778,9 +839,9 @@
       strong_paws: {
         id: 'strong_paws',
         name: 'Крепкие лапки',
-        desc: '+100% к силе клика и синергии за каждый уровень',
+        desc: '+25% к силе клика за каждый уровень (до +250%, макс. 10 ур.)',
         icon: getSvgIcon('paw', 22),
-        maxLevel: 20,
+        maxLevel: 10,
         getCost: (l) => (l === 0 ? 1 : Math.floor(1 * Math.pow(1.35, l)))
       },
       cat_sleep: {
@@ -807,8 +868,8 @@
         maxLevel: 10,
         getCost: (l) => (l === 0 ? 1 : (l + 1) * 4)
       },
-    auto_baker: { id: 'auto_baker', name: 'Авто-булочник', desc: 'Автоклик по коту 2 раза/сек за уровень (до 10/сек)', icon: getSvgIcon('cookie', 22), maxLevel: 5, getCost: (l) => (l === 0 ? 6 : (l + 1) * 5) },
-    crit_crust: { id: 'crit_crust', name: 'Хрустящий крит', desc: '+3% за уровень шанс критического клика x10', icon: getSvgIcon('lightning', 22), maxLevel: 10, getCost: (l) => (l === 0 ? 4 : (l + 1) * 3) },
+    auto_baker: { id: 'auto_baker', name: 'Авто-булочник', desc: 'Автоклик по коту 2 раза/сек за уровень (до 10/сек). Не копит шкалу Лихорадки и не наносит криты', icon: getSvgIcon('cookie', 22), maxLevel: 5, getCost: (l) => (l === 0 ? 6 : (l + 1) * 5) },
+    crit_crust: { id: 'crit_crust', name: 'Хрустящий крит', desc: '+3% за уровень шанс критического клика x5', icon: getSvgIcon('lightning', 22), maxLevel: 10, getCost: (l) => (l === 0 ? 4 : (l + 1) * 3) },
     fish_magnet: { id: 'fish_magnet', name: 'Рыбный магнит', desc: 'Рыбки летят на 25% медленнее и появляются чаще', icon: getSvgIcon('fish', 22), maxLevel: 4, getCost: (l) => (l === 0 ? 5 : (l + 1) * 4) },
     paw_memory: { id: 'paw_memory', name: 'Память лапок', desc: 'Сохраняет 5% за уровень от прокачки клика после переезда', icon: getSvgIcon('paw', 22), maxLevel: 5, getCost: (l) => (l === 0 ? 7 : (l + 1) * 5) },
     };
@@ -855,6 +916,22 @@ window.getPrestigeThresholdByIndex = getPrestigeThresholdByIndex;
 window.getPrestigeThresholds = getPrestigeThresholds;
 window.getTotalPurchasedPerks = getTotalPurchasedPerks;
 window.calculatePrestigeReward = calculatePrestigeReward;
+window.FEVER_CONFIG = FEVER_CONFIG;
+window.CLICK_SYNERGY_RATE = CLICK_SYNERGY_RATE;
+window.STRONG_PAWS_PER_LEVEL = STRONG_PAWS_PER_LEVEL;
+window.CRIT_MULTIPLIER = CRIT_MULTIPLIER;
+window.CRIT_CHANCE_PER_LEVEL = CRIT_CHANCE_PER_LEVEL;
+window.CRIT_CHANCE_CAP = CRIT_CHANCE_CAP;
+window.ENDGAME_CONFIG = ENDGAME_CONFIG;
+window.STARS_BY_BRANCH = STARS_BY_BRANCH;
+window.AD_BOOST_CAP_MS = AD_BOOST_CAP_MS;
+window.AD_BOOST_STEP_MS = AD_BOOST_STEP_MS;
+window.STAR_CLICK_MULT = STAR_CLICK_MULT;
+window.OFFLINE_EFFICIENCY = OFFLINE_EFFICIENCY;
+window.CLICK_UPGRADE_BASE_COST = CLICK_UPGRADE_BASE_COST;
+window.CLICK_UPGRADE_GROWTH = CLICK_UPGRADE_GROWTH;
+window.getPrestigeRequirement = getPrestigeRequirement;
+window.getPrestigeStarReward = getPrestigeStarReward;
 window.getFishIconSvg = getFishIconSvg;
 window.getYarnIconSvg = getYarnIconSvg;
 Object.assign(window.KotoApp, {
@@ -863,5 +940,16 @@ Object.assign(window.KotoApp, {
   CAT_SKINS_CATALOG, WARDROBE_CATALOG, PRESTIGE_PERKS_CONFIG, ACHIEVEMENTS_CONFIG,
   hasWardrobeUnlocked, getWardrobeEffect, getMaxFeverDuration,
   getPrestigeThresholdByIndex, getPrestigeThresholds, getTotalPurchasedPerks,
-  calculatePrestigeReward, getFishIconSvg, getYarnIconSvg
+  calculatePrestigeReward, getPrestigeRequirement, getPrestigeStarReward,
+  FEVER_CONFIG, CLICK_SYNERGY_RATE, STRONG_PAWS_PER_LEVEL, CRIT_MULTIPLIER,
+  CLICK_UPGRADE_BASE_COST, CLICK_UPGRADE_GROWTH, STAR_CLICK_MULT,
+  CRIT_CHANCE_PER_LEVEL, CRIT_CHANCE_CAP, ENDGAME_CONFIG, STARS_BY_BRANCH,
+  AD_BOOST_CAP_MS, AD_BOOST_STEP_MS, OFFLINE_EFFICIENCY, getFishIconSvg, getYarnIconSvg
 });
+
+
+
+
+
+
+

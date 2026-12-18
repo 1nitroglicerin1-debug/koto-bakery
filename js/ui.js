@@ -501,14 +501,21 @@
       });
 
       btnAdBoost.addEventListener('click', () => {
+        /* Патч 2.3: стакинг +20 мин сохранён, но накопленное время ограничено
+           AD_BOOST_CAP_MS (60 мин вперёд). На потолке — тост вместо ролика. */
+        const nowAd = Date.now();
+        const currentEnd = Math.max(nowAd, state.boosts.adMultiplierExpiresAt || 0);
+        if ((currentEnd - nowAd) + AD_BOOST_STEP_MS > AD_BOOST_CAP_MS) {
+          showGenericToast(getSvgIcon('lightning', 22), 'Лимит множителя', 'x2 уже накоплен на максимум вперёд', `Потолок: ${Math.round(AD_BOOST_CAP_MS / 60000)} мин`);
+          return;
+        }
         showRewardedAd(() => {
-          const twentyMins = 20 * 60 * 1000;
           const currentExpiry = Math.max(Date.now(), state.boosts.adMultiplierExpiresAt || 0);
-          state.boosts.adMultiplierExpiresAt = currentExpiry + twentyMins;
+          state.boosts.adMultiplierExpiresAt = Math.min(currentExpiry + AD_BOOST_STEP_MS, Date.now() + AD_BOOST_CAP_MS);
           SoundFX.playBuy(state.settings.soundMuted);
           saveToLocal(state);
           renderStaticUI();
-          showGenericToast(getSvgIcon('lightning', 22), 'Множитель удвоен!', 'Выпечка x2 активна на 20 минут', 'Все доходы увеличены');
+          showGenericToast(getSvgIcon('lightning', 22), 'Множитель удвоен!', 'Выпечка x2 активна ещё на 20 минут', 'Все доходы увеличены');
         });
       });
 
@@ -1840,6 +1847,11 @@
 
         state.meta.stars += rewardStars;
         state.meta.lifetimeStars += rewardStars;
+        /* Патч 2.3: каждая петля на 5-м филиале экспоненциально поднимает
+           порог следующего переезда (reqCookies * 5^loops) — станок звёзд закрыт. */
+        if (isEndgameLoop) {
+          state.meta.endgameLoopCount = (state.meta.endgameLoopCount || 0) + 1;
+        }
         if (!isEndgameLoop) state.meta.prestigeCount += 1;
 
         if (state.meta.prestigeCount === 1) {
@@ -1927,15 +1939,19 @@
         const targetLocIdx = Math.min(currentPrestige + 1, maxTier);
         const targetLoc = LOCATIONS_CONFIG[targetLocIdx] || LOCATIONS_CONFIG[0];
 
+        /* Патч 2.3: единый расчёт порога и награды (учитывает эндгейм-петли) */
         const inspectorLvl = state?.meta?.perks?.generous_inspector || 0;
         const discountMult = 1 - Math.min(0.40, inspectorLvl * 0.04);
-        const targetReq = Math.max(1, Math.floor(targetLoc.reqCookies * discountMult));
+        const targetReq = (typeof getPrestigeRequirement === 'function')
+          ? getPrestigeRequirement(state)
+          : Math.max(1, Math.floor(targetLoc.reqCookies * discountMult));
 
         const progressPct = Math.min(100, Math.max(0, Math.floor((runBaked / targetReq) * 100)));
         const neededToNext = Math.max(0, targetReq - runBaked);
 
-        const starsByBranch = [0, 5, 15, 35, 75, 150];
-        const rewardStars = starsByBranch[currentPrestige + 1] || 10;
+        const rewardStars = (typeof getPrestigeStarReward === 'function')
+          ? getPrestigeStarReward(state)
+          : (STARS_BY_BRANCH[currentPrestige + 1] || 10);
         /* На максимальном филиале престиж доступен повторно: звёзды фармятся,
            локация не сбрасывается. */
         const canPrestige = runBaked >= targetReq;
@@ -2418,7 +2434,7 @@
           { label: 'Переездов (престиж)', value: String(state.meta?.prestigeCount || 0), icon: 'star' },
           { label: 'Сила клика', value: formatNumber(clickPower) + ' за клик', icon: 'lightning' },
           { label: 'Пассивный доход', value: formatNumber(passiveRate) + '/сек', icon: 'timelapse' },
-          { label: 'Шанс крита', value: Math.round(Math.min(0.3, critLvl * 0.03) * 100) + '% (x10)', icon: 'fire' }
+          { label: 'Шанс крита', value: Math.round(Math.min(0.3, critLvl * 0.03) * 100) + '% (x' + (typeof CRIT_MULTIPLIER === 'number' ? CRIT_MULTIPLIER : 5) + ')', icon: 'fire' }
         ];
         const wrap = document.createElement('div');
         wrap.className = 'passport-grid';
@@ -2795,6 +2811,9 @@
             state.boosts.feverProgress = 0;
             state.boosts.feverBonusMultiplier = 0;
             feverRemainingTimer = 0;
+            /* Патч 2.3: кулдаун шкалы после окончания Лихорадки */
+            state.boosts.feverCooldownUntil = Date.now() + FEVER_CONFIG.cooldownSeconds * 1000;
+            state.boosts.feverCroissantsUsed = 0;
             clearAllCroissants();
             const wrapper = document.getElementById('fever-wrapper');
             if (wrapper) wrapper.classList.remove('fever-active');
@@ -2817,8 +2836,11 @@
               }
             }
           }
-        } else if (state.boosts.feverProgress > 0) {
+        } else if (state.boosts.feverProgress > 0 && !isFeverOnCooldown(state)) {
           state.boosts.feverProgress = Math.max(0, state.boosts.feverProgress - 2.5 * dt);
+        } else if (state.boosts.feverProgress > 0) {
+          /* На кулдауне шкала не копится и не держит остаток */
+          state.boosts.feverProgress = 0;
         }
 
         // Мур-комбо: затухание и таймер ультра-выпечки
@@ -2844,10 +2866,7 @@
             state.run.lifetimeCookiesRun += gain;
             state.stats.totalCookiesAllTime += gain;
             state.stats.totalClicks += autoClicks;
-            state.boosts.feverProgress = Math.min(100, state.boosts.feverProgress + 4.0 * autoClicks);
-            if (state.boosts.feverProgress >= 100 && !state.boosts.feverActive) {
-              triggerFeverMode(state);
-            }
+            /* Патч 2.3: автоклики НЕ наполняют шкалу Лихорадки и не запускают её (AFK-защита) */
           }
         }
 
@@ -2988,8 +3007,18 @@
 
         if (state.boosts.feverActive) {
           feverWrapper.classList.add('fever-active');
+          feverWrapper.removeAttribute('data-fever-cooldown');
         } else {
           feverWrapper.classList.remove('fever-active');
+          /* Патч 2.3: показываем остаток кулдауна шкалы (без новой вёрстки) */
+          const cdLeft = (typeof getFeverCooldownRemaining === 'function') ? getFeverCooldownRemaining(state) : 0;
+          if (cdLeft > 0) {
+            feverWrapper.setAttribute('data-fever-cooldown', String(cdLeft));
+            feverWrapper.setAttribute('aria-label', `Шкала Лихорадки остывает: ${cdLeft} с`);
+          } else {
+            feverWrapper.removeAttribute('data-fever-cooldown');
+            feverWrapper.setAttribute('aria-label', 'Размять котика-пекаря');
+          }
         }
 
         const expiry = state.boosts.adMultiplierExpiresAt || 0;
@@ -3010,7 +3039,9 @@
 
           const inspectorLvl = state?.meta?.perks?.generous_inspector || 0;
           const discountMult = 1 - Math.min(0.40, inspectorLvl * 0.04);
-          const targetReq = Math.max(1, Math.floor(nextLoc.reqCookies * discountMult));
+          const targetReq = (typeof getPrestigeRequirement === 'function')
+            ? getPrestigeRequirement(state)
+            : Math.max(1, Math.floor(nextLoc.reqCookies * discountMult));
 
           const progressPct = Math.min(100, Math.max(0, Math.floor((runBaked / targetReq) * 100)));
           const neededToNext = Math.max(0, targetReq - runBaked);

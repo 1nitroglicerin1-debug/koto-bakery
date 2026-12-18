@@ -210,7 +210,7 @@
       };
     }
     function getClickUpgradeCost(level) {
-      return Math.floor(15 * Math.pow(1.12, Math.max(1, level) - 1));
+      return Math.floor(CLICK_UPGRADE_BASE_COST * Math.pow(CLICK_UPGRADE_GROWTH, Math.max(1, level) - 1));
     }
 
     function getClickPower(state) {
@@ -220,8 +220,8 @@
       // Перк «Память лапок»: сохраняет % прокачки клика после переезда
       const pawMemoryBonus = 1 + (state.meta?.perks?.paw_memory || 0) * 0.05;
 
-      const basePower = ((1 + (state.meta.stars || 0)) * Math.max(1, state.run.clickLevel) + locClickBonus) * pawMemoryBonus;
-      const perkMult = 1 + (state.meta?.perks?.strong_paws || 0);
+      const basePower = ((1 + (state.meta.stars || 0) * STAR_CLICK_MULT) * Math.max(1, state.run.clickLevel) + locClickBonus) * pawMemoryBonus;
+      const perkMult = 1 + (state.meta?.perks?.strong_paws || 0) * STRONG_PAWS_PER_LEVEL;
       const pinMult = 1 + (state.meta?.shop?.goldenRollingPin || 0) * 0.15;
       
       let wardrobeClickMult = 1.0;
@@ -246,7 +246,7 @@
 
       const clickUpgradesMult = perkMult * pinMult * wardrobeClickMult;
       const totalPassiveRate = calculateTotalRate(state);
-      const synergyBonus = totalPassiveRate * 0.02; // 2% от общего пассивного дохода (CPS)
+      const synergyBonus = totalPassiveRate * CLICK_SYNERGY_RATE; // доля пассивного дохода (Патч 2.3, см. config.js)
       let totalClickBeforeFever = (basePower + synergyBonus) * clickUpgradesMult;
       
       if (activeCatMood === 'purr' && Date.now() < moodTimerEnd) {
@@ -254,12 +254,17 @@
       }
 
       const feverComboMult = state.boosts.feverActive ? (state.boosts.feverBonusMultiplier || 0) : 0;
-      const feverMult = state.boosts.feverActive ? (3 + feverComboMult) : 1;
+      const feverMult = state.boosts.feverActive
+        ? Math.min(FEVER_CONFIG.maxMultiplier, FEVER_CONFIG.baseMultiplier + feverComboMult)
+        : 1;
       /* Комбо-множитель из серии быстрых нажатий (до x2) */
       const comboMult = (typeof getComboMultiplier === 'function' ? getComboMultiplier() : 1);
       /* Ультра-выпечка из Мур-комбо: обещанные x2 */
       const ultraMult = (typeof window.__kotoUltraMult === 'number' ? window.__kotoUltraMult : 1);
-      return Math.max(1, Math.floor(totalClickBeforeFever * feverMult * comboMult * ultraMult));
+      /* Патч 2.3: рекламный x2 обещан «на все доходы», но раньше умножал только пассив.
+         Теперь буст x2 честно умножает и силу клика. */
+      const adMult = ((state.boosts?.adMultiplierExpiresAt || 0) > Date.now()) ? 2 : 1;
+      return Math.max(1, Math.floor(totalClickBeforeFever * feverMult * comboMult * ultraMult * adMult));
     }
 
     function buyClickUpgrade(state) {
@@ -456,15 +461,23 @@
       spawnCrumbs(container, posX, posY);
       croissantEl.remove();
 
-      // Награда: 15x клик + продление лихорадки на 1.5с + прирост множителя +0.5x
-      const critReward = getClickPower(state) * 15;
+      // Награда за круассан (Патч 2.3): 15x клик + ограниченное продление +0.5с
+      const critReward = getClickPower(state) * FEVER_CONFIG.croissantRewardClickMult;
       state.run.cookies += critReward;
       state.run.lifetimeCookiesRun += critReward;
       state.stats.totalCookiesAllTime += critReward;
 
-      const maxDur = getMaxFeverDuration(state);
-      feverRemainingTimer = Math.min(maxDur, feverRemainingTimer + 1.5);
-      state.boosts.feverBonusMultiplier = (state.boosts.feverBonusMultiplier || 0) + 0.5;
+      /* Жёсткие лимиты Лихорадки: не больше maxCroissantsPerFever круассанов
+         дают продление и множитель, длительность — не выше maxDurationSeconds. */
+      const used = Number(state.boosts.feverCroissantsUsed) || 0;
+      if (used < FEVER_CONFIG.maxCroissantsPerFever) {
+        state.boosts.feverCroissantsUsed = used + 1;
+        const capDur = Math.min(FEVER_CONFIG.maxDurationSeconds, getMaxFeverDuration(state));
+        feverRemainingTimer = Math.min(capDur, feverRemainingTimer + FEVER_CONFIG.extendPerSecond);
+        const nextBonus = (state.boosts.feverBonusMultiplier || 0) + FEVER_CONFIG.bonusPerCroissant;
+        const maxBonus = Math.max(0, FEVER_CONFIG.maxMultiplier - FEVER_CONFIG.baseMultiplier);
+        state.boosts.feverBonusMultiplier = Math.min(maxBonus, nextBonus);
+      }
 
       SoundFX.playBuy(state.settings?.soundMuted);
       if (navigator.vibrate) navigator.vibrate(20);
@@ -547,6 +560,17 @@
       activeCroissantAnimations.push(animObj);
     }
 
+    /* Патч 2.3: кулдаун шкалы Лихорадки после окончания (анти-бесконечный станок) */
+    function isFeverOnCooldown(state) {
+      return (state?.boosts?.feverCooldownUntil || 0) > Date.now();
+    }
+
+    /* Сколько секунд осталось до снятия кулдауна Лихорадки (для UI) */
+    function getFeverCooldownRemaining(state) {
+      const until = state?.boosts?.feverCooldownUntil || 0;
+      return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    }
+
     function triggerFeverMode(state) {
       try {
         clearCatMoodVisuals();
@@ -557,6 +581,8 @@
       state.stats.feverActivations = (state.stats.feverActivations || 0) + 1;
       state.boosts.feverProgress = 100;
       state.boosts.feverBonusMultiplier = 0;
+      state.boosts.feverCroissantsUsed = 0;
+      state.boosts.feverCooldownUntil = 0;
       feverRemainingTimer = getMaxFeverDuration(state);
       nextCroissantSpawnTimer = 0.8;
 
@@ -589,19 +615,20 @@
       }
 
       let power = getClickPower(state);
-      // Перк «Хрустящий крит»: шанс критического клика x10
+      // Перк «Хрустящий крит»: шанс критического клика (множитель — CRIT_MULTIPLIER)
       const critLevel = state.meta?.perks?.crit_crust || 0;
       let isCrit = false;
-      if (critLevel > 0 && Math.random() < Math.min(0.3, critLevel * 0.03)) {
+      if (critLevel > 0 && Math.random() < Math.min(CRIT_CHANCE_CAP, critLevel * CRIT_CHANCE_PER_LEVEL)) {
         isCrit = true;
       }
-      if (isCrit) power = Math.floor(power * 10);
+      if (isCrit) power = Math.floor(power * CRIT_MULTIPLIER);
       state.run.cookies += power;
       state.run.lifetimeCookiesRun += power;
       state.stats.totalCookiesAllTime += power;
       state.stats.totalClicks += 1;
 
-      if (!state.boosts.feverActive) {
+      /* Пока идёт кулдаун после Лихорадки — шкала не наполняется */
+      if (!state.boosts.feverActive && !isFeverOnCooldown(state)) {
         const catnipLevel = state.meta?.shop?.catnip || 0;
         let feverGainMult = 1 + catnipLevel * 0.25;
         if (hasWardrobeUnlocked(state, 'love_hearts')) {
@@ -644,7 +671,7 @@
       const effectiveSeconds = Math.min(secondsAway, maxCapSeconds);
 
       const rate = calculateTotalRate(state);
-      const baseEarned = Math.floor(effectiveSeconds * rate * 0.5);
+      const baseEarned = Math.floor(effectiveSeconds * rate * OFFLINE_EFFICIENCY);
       return {
         isEligible: baseEarned > 0,
         baseEarned,
@@ -677,6 +704,7 @@ Object.assign(window.KotoApp, {
   getClickUpgradeCost, getClickPower, buyClickUpgrade,
   spawnFloatingNumber, spawnCrumbs, getComboMultiplier, spawnPurrHeart,
   spawnFeverSpark, sliceCroissant, spawnFeverCroissant, triggerFeverMode,
+  isFeverOnCooldown, getFeverCooldownRemaining,
   processTap, calculateOfflineProgress, checkAchievements, getAutoClickRate
 });
 window.getAutoClickRate = getAutoClickRate;

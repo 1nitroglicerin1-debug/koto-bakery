@@ -2732,25 +2732,7 @@
         I18N.setLang(lang);
         window.refreshUIAfterLangChange();
       };
-      /* Патч 3.2: диагностические хуки для E2E-проверок локализации.
-         ТОЛЬКО на localhost/127.0.0.1 — в продовом билде объект не создаётся. */
-      try {
-        var _h = String(location.hostname || '');
-        if (_h === 'localhost' || _h === '127.0.0.1') {
-          window.__kotoDebug = {
-            triggerOffline: function (sec) { try { checkAndTriggerOffline(sec); } catch (e) {} },
-            triggerOrder: function () { try { triggerRandomOrder(true); } catch (e) {} },
-            openOrderModal: function () { try { openOrderModal(); } catch (e) {} },
-            spawnBox: function () { try { spawnSurpriseBox(); } catch (e) {} },
-            openBoxReward: function () { try { openMysteryBoxReward(); } catch (e) {} },
-            spawnFish: function () { try { spawnFlyingFish(); } catch (e) {} },
-            startUltraBake: function () { try { startUltraBake(); } catch (e) {} },
-            triggerMood: function (t) { try { triggerCatMoodEvent(t || null); } catch (e) {} },
-            startBubbleGame: function () { try { startRainbowBubbleGame(); } catch (e) {} },
-            drawFortuneWheel: function () { try { drawFortuneWheel(); } catch (e) {} }
-          };
-        }
-      } catch (e) {}
+      /* Патч 3.2.1: отладочные хуки window.__kotoDebug удалены из прода. */
       try { if (window.I18N && I18N.applyDOM) I18N.applyDOM(); } catch (e) {}
 
       /* === Пауза: тик, звук и GameplayAPI идут через единый window.PauseManager === */
@@ -3287,15 +3269,23 @@
       try {
         sdkLang = ysdkInstance?.environment?.i18n?.lang || null;
       } catch (e) { sdkLang = null; }
-      if (!sdkLang) return;
+      if (!sdkLang) return false;
       const before = (window.I18N && I18N.getLang) ? I18N.getLang() : null;
       const next = window.I18N ? I18N.setLang(sdkLang) : null;
       if (next && next !== before) {
-        /* Полный перерендер: все списки, достижения, магазин, гардероб и подписи */
-        try {
-          if (typeof window.refreshUIAfterLangChange === 'function') window.refreshUIAfterLangChange();
-        } catch (e) {}
+        /* Патч 3.2.1: полный перерендер только если игра уже стартовала.
+           При медленном SDK игра успела запуститься по фолбэк-таймеру на языке
+           navigator.language — тогда перерисовываем списки, достижения, магазин,
+           гардероб, подписи и колесо фортуны на язык платформы.
+           До старта перерисовывать нечего: initGame() сразу отрисует на новом языке. */
+        if (gameBootstrapped) {
+          try {
+            if (typeof window.refreshUIAfterLangChange === 'function') window.refreshUIAfterLangChange();
+          } catch (e) {}
+        }
+        return true;
       }
+      return false;
     }
     window.applySdkLanguage = applySdkLanguage;
 
@@ -3311,19 +3301,17 @@
     }
 
     function initYandexSDK() {
-      let sdkSettled = false;
-      /* Страховка: если SDK молчит (медленная сеть/блокировка) — стартуем игру
-         на языке, определённом по navigator.language, чтобы игра не зависла. */
+      /* Патч 3.2.1: таймер-страховка только запускает игру и больше ничего не запирает.
+         Раньше на 2500 мс выставлялся sdkSettled = true, и поздний ответ YaGames.init()
+         отбрасывался целиком: window.ysdk не устанавливался, язык платформы,
+         game_api_pause/resume и GameplayAPI терялись. */
       const sdkFallbackTimer = setTimeout(() => {
-        if (sdkSettled) return;
-        sdkSettled = true;
         startGameOnce();
       }, 2500);
 
       if (typeof YaGames !== 'undefined') {
         YaGames.init().then(ysdkInstance => {
-          if (sdkSettled) return;
-          sdkSettled = true;
+          /* Ответ мог прийти и позже фолбэк-таймера — обрабатываем его всегда. */
           clearTimeout(sdkFallbackTimer);
           window.ysdk = ysdkInstance;
           // Патч 3: язык платформы (ru/en/tr) применяем сразу после init
@@ -3339,6 +3327,7 @@
             });
           } catch (e) { console.warn('Yandex events init failed:', e); }
           // Патч 3.2: игру запускаем ПОСЛЕ setLang — первый рендер уже на языке платформы
+          // (если фолбэк-таймер уже стартовал игру, повторного initGame() не будет)
           startGameOnce();
           // Сообщаем платформе, что игра готова (для метрик каталога)
           try { ysdkInstance.features?.LoadingAPI?.ready?.(); } catch (e) {}
@@ -3346,11 +3335,11 @@
           PauseManager.syncModalState();
           PauseManager.updateGameplayAPI();
         }).catch(err => {
-          if (!sdkSettled) { sdkSettled = true; clearTimeout(sdkFallbackTimer); startGameOnce(); }
+          clearTimeout(sdkFallbackTimer);
+          startGameOnce();
           console.warn('SDK init failed:', err);
         });
       } else {
-        sdkSettled = true;
         clearTimeout(sdkFallbackTimer);
         startGameOnce();
       }

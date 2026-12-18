@@ -83,7 +83,11 @@
     if (DICT[FALLBACK] && Object.prototype.hasOwnProperty.call(DICT[FALLBACK], raw)) {
       return interpolate(DICT[FALLBACK][raw], params);
     }
-    if (Object.prototype.hasOwnProperty.call(DICT.ru, raw)) {
+    /* Патч 3.2: НИКАКОГО русского фолбэка в en/tr.
+       Раньше при отсутствии ключа отдавался DICT.ru -> русский текст
+       протекал в английский/турецкий интерфейс. Теперь:
+       ru -> ru, иначе текущий язык -> en -> сам ключ. */
+    if (currentLang === 'ru' && Object.prototype.hasOwnProperty.call(DICT.ru, raw)) {
       return interpolate(DICT.ru[raw], params);
     }
     if (!warned[raw]) {
@@ -114,6 +118,23 @@
       for (var k = 0; k < ariaNodes.length; k++) {
         var an = ariaNodes[k];
         an.setAttribute('aria-label', t(an.getAttribute('data-i18n-aria')));
+      }
+
+      /* Патч 3.2: остальные атрибутные каналы */
+      var phNodes = document.querySelectorAll('[data-i18n-placeholder]');
+      for (var p = 0; p < phNodes.length; p++) {
+        phNodes[p].setAttribute('placeholder', t(phNodes[p].getAttribute('data-i18n-placeholder')));
+      }
+
+      var altNodes = document.querySelectorAll('[data-i18n-alt]');
+      for (var a2 = 0; a2 < altNodes.length; a2++) {
+        altNodes[a2].setAttribute('alt', t(altNodes[a2].getAttribute('data-i18n-alt')));
+      }
+
+      /* data-i18n-html — для подписей, где нужен инлайн-SVG */
+      var htmlNodes = document.querySelectorAll('[data-i18n-html]');
+      for (var h = 0; h < htmlNodes.length; h++) {
+        htmlNodes[h].innerHTML = t(htmlNodes[h].getAttribute('data-i18n-html'));
       }
 
       var titleKey = document.body ? document.body.getAttribute('data-i18n-doc-title') : null;
@@ -595,12 +616,15 @@
 
   currentLang = resolveInitial();
 
-  /* Есть ли ключ в активном языке (или в хотя бы одном словаре) */
+  /* Есть ли ключ в активном языке.
+     Патч 3.2: проверяем ТОЛЬКО текущий язык и en-фолбэк. Раньше сюда
+     подмешивался DICT.ru — из-за этого attachI18n в config.js считал
+     ключ существующим, t() возвращал сам ключ, и в UI лезли 'item.x.name'. */
   function has(key) {
     if (!key) return false;
     if (DICT[currentLang] && Object.prototype.hasOwnProperty.call(DICT[currentLang], key)) return true;
-    if (DICT[FALLBACK] && Object.prototype.hasOwnProperty.call(DICT[FALLBACK], key)) return true;
-    return Object.prototype.hasOwnProperty.call(DICT.ru, key);
+    if (currentLang !== 'ru' && DICT[FALLBACK] && Object.prototype.hasOwnProperty.call(DICT[FALLBACK], key)) return true;
+    return false;
   }
 
   window.I18N = {

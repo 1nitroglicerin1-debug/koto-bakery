@@ -591,16 +591,25 @@
       const spinWheelBtnText = document.getElementById('spin-wheel-btn-text');
       const wheelCanvas = document.getElementById('fortune-wheel-canvas');
 
+      /* Патч 3.2: секторы хранят КЛЮЧ (labelKey), а не закешированный текст.
+         Раньше здесь стояло TT(...) — он вычислялся один раз при загрузке скрипта,
+         когда язык ещё ru (SDK отвечает позже), и canvas навсегда рисовал русские
+         подписи в en/tr. Теперь подпись резолвится в момент отрисовки. */
       const WHEEL_SECTORS = [
-        { label: TT('wheel.s1', '+1 Fish'), type: 'fish', val: 1, color: '#fef3c7', textCol: '#b45309' },
-        { label: TT('wheel.s2', '300s baking'), type: 'cookies', val: 300, color: '#fed7aa', textCol: '#9a3412' },
-        { label: TT('wheel.s3', '+2 Yarn'), type: 'yarn', val: 2, color: '#dcfce7', textCol: '#166534' },
-        { label: TT('wheel.s4', 'Sugar x3 (30s)'), type: 'sugar', val: 30, color: '#ffe4e6', textCol: '#be123c' },
-        { label: TT('wheel.s5', '+3 Fish'), type: 'fish', val: 3, color: '#fef9c3', textCol: '#854d0e' },
-        { label: TT('wheel.s6', '600s baking'), type: 'cookies', val: 600, color: '#ffedd5', textCol: '#c2410c' },
-        { label: TT('wheel.s7', '+4 Yarn'), type: 'yarn', val: 4, color: '#bbf7d0', textCol: '#14532d' },
-        { label: TT('wheel.s8', '+1 Star'), type: 'star', val: 1, color: '#fef08a', textCol: '#713f12' }
+        { labelKey: 'wheel.s1', label: '+1 Fish', type: 'fish', val: 1, color: '#fef3c7', textCol: '#b45309' },
+        { labelKey: 'wheel.s2', label: '300s baking', type: 'cookies', val: 300, color: '#fed7aa', textCol: '#9a3412' },
+        { labelKey: 'wheel.s3', label: '+2 Yarn', type: 'yarn', val: 2, color: '#dcfce7', textCol: '#166534' },
+        { labelKey: 'wheel.s4', label: 'Sugar x3 (30s)', type: 'sugar', val: 30, color: '#ffe4e6', textCol: '#be123c' },
+        { labelKey: 'wheel.s5', label: '+3 Fish', type: 'fish', val: 3, color: '#fef9c3', textCol: '#854d0e' },
+        { labelKey: 'wheel.s6', label: '600s baking', type: 'cookies', val: 600, color: '#ffedd5', textCol: '#c2410c' },
+        { labelKey: 'wheel.s7', label: '+4 Yarn', type: 'yarn', val: 4, color: '#bbf7d0', textCol: '#14532d' },
+        { labelKey: 'wheel.s8', label: '+1 Star', type: 'star', val: 1, color: '#fef08a', textCol: '#713f12' }
       ];
+
+      /* Живая подпись сектора: всегда из текущего языка */
+      function wheelSectorLabel(sec) {
+        return (sec && sec.labelKey) ? T(sec.labelKey, null, sec.label) : (sec ? sec.label : '');
+      }
 
       let isWheelSpinning = false;
       let wheelCurrentRotation = 0;
@@ -639,14 +648,15 @@
           ctx.fillStyle = sec.textCol;
           ctx.font = 'bold 24px -apple-system, sans-serif';
 
+          const liveLabel = wheelSectorLabel(sec);
           if (isFlipped) {
             // Переворачиваем текст на 180° в левой половине, чтобы надписи не были вверх ногами
             ctx.rotate(Math.PI);
             ctx.textAlign = 'left';
-            ctx.fillText(sec.label, -r + 26, 8);
+            ctx.fillText(liveLabel, -r + 26, 8);
           } else {
             ctx.textAlign = 'right';
-            ctx.fillText(sec.label, r - 26, 8);
+            ctx.fillText(liveLabel, r - 26, 8);
           }
 
           ctx.restore();
@@ -2722,6 +2732,25 @@
         I18N.setLang(lang);
         window.refreshUIAfterLangChange();
       };
+      /* Патч 3.2: диагностические хуки для E2E-проверок локализации.
+         ТОЛЬКО на localhost/127.0.0.1 — в продовом билде объект не создаётся. */
+      try {
+        var _h = String(location.hostname || '');
+        if (_h === 'localhost' || _h === '127.0.0.1') {
+          window.__kotoDebug = {
+            triggerOffline: function (sec) { try { checkAndTriggerOffline(sec); } catch (e) {} },
+            triggerOrder: function () { try { triggerRandomOrder(true); } catch (e) {} },
+            openOrderModal: function () { try { openOrderModal(); } catch (e) {} },
+            spawnBox: function () { try { spawnSurpriseBox(); } catch (e) {} },
+            openBoxReward: function () { try { openMysteryBoxReward(); } catch (e) {} },
+            spawnFish: function () { try { spawnFlyingFish(); } catch (e) {} },
+            startUltraBake: function () { try { startUltraBake(); } catch (e) {} },
+            triggerMood: function (t) { try { triggerCatMoodEvent(t || null); } catch (e) {} },
+            startBubbleGame: function () { try { startRainbowBubbleGame(); } catch (e) {} },
+            drawFortuneWheel: function () { try { drawFortuneWheel(); } catch (e) {} }
+          };
+        }
+      } catch (e) {}
       try { if (window.I18N && I18N.applyDOM) I18N.applyDOM(); } catch (e) {}
 
       /* === Пауза: тик, звук и GameplayAPI идут через единый window.PauseManager === */
@@ -3270,9 +3299,32 @@
     }
     window.applySdkLanguage = applySdkLanguage;
 
+    /* Патч 3.2: язык платформы должен быть применён ДО первого рендера.
+       Раньше bootstrap() синхронно вызывал initGame() -> весь интерфейс
+       рисовался на ru, а applySdkLanguage() потом перерисовывал всё заново
+       (и часть кешированных строк оставалась русской). */
+    let gameBootstrapped = false;
+    function startGameOnce() {
+      if (gameBootstrapped) return;
+      gameBootstrapped = true;
+      initGame();
+    }
+
     function initYandexSDK() {
+      let sdkSettled = false;
+      /* Страховка: если SDK молчит (медленная сеть/блокировка) — стартуем игру
+         на языке, определённом по navigator.language, чтобы игра не зависла. */
+      const sdkFallbackTimer = setTimeout(() => {
+        if (sdkSettled) return;
+        sdkSettled = true;
+        startGameOnce();
+      }, 2500);
+
       if (typeof YaGames !== 'undefined') {
         YaGames.init().then(ysdkInstance => {
+          if (sdkSettled) return;
+          sdkSettled = true;
+          clearTimeout(sdkFallbackTimer);
           window.ysdk = ysdkInstance;
           // Патч 3: язык платформы (ru/en/tr) применяем сразу после init
           applySdkLanguage(ysdkInstance);
@@ -3286,14 +3338,21 @@
               PauseManager.setPlatformPaused(false);
             });
           } catch (e) { console.warn('Yandex events init failed:', e); }
+          // Патч 3.2: игру запускаем ПОСЛЕ setLang — первый рендер уже на языке платформы
+          startGameOnce();
           // Сообщаем платформе, что игра готова (для метрик каталога)
           try { ysdkInstance.features?.LoadingAPI?.ready?.(); } catch (e) {}
           // Старт гейплея: только если нет открытой модалки/паузы/скрытой вкладки
           PauseManager.syncModalState();
           PauseManager.updateGameplayAPI();
         }).catch(err => {
+          if (!sdkSettled) { sdkSettled = true; clearTimeout(sdkFallbackTimer); startGameOnce(); }
           console.warn('SDK init failed:', err);
         });
+      } else {
+        sdkSettled = true;
+        clearTimeout(sdkFallbackTimer);
+        startGameOnce();
       }
     }
 
@@ -3402,10 +3461,14 @@
     window.canShowFullscreenNow = canShowFullscreenNow;
 
     function bootstrap() {
+      /* Патч 3.2: если SDK есть — initYandexSDK() сам вызовет startGameOnce()
+         после applySdkLanguage(), чтобы первый рендер был уже на нужном языке.
+         Без SDK (локальный черновик) стартуем сразу. */
       if (typeof YaGames !== 'undefined') {
         initYandexSDK();
+      } else {
+        startGameOnce();
       }
-      initGame();
     }
 
     if (document.readyState === 'loading') {

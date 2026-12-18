@@ -2207,21 +2207,24 @@
   border-color: transparent !important;
 }
 
-/* ---------- 35. ПОЛОСА БАФФОВ: все видимые плашки строго по центру ----------
-   Патч 3.2.2: сетка 1fr 1fr удалена. Раньше #sugar-rush-pill был прибит к
-   колонке 2 (justify-self: start), а скрытый #order-rush-pill всё равно держал
-   колонку 1 — из-за этого розовая плашка x3 уезжала вправо от оси.
-   Теперь бар — вертикальный flex-стек: строка 1 = кнопка x2, строка 2 =
-   .boost-pills-row с плашками таймеров. Обе строки центрируются по одной оси,
-   а неактивные плашки (display: none) места в потоке не занимают. */
+/* ---------- 35. ПОЛОСА БАФФОВ: каждая плашка — своя строка по центру ----------
+   Патч 3.2.3. Замер до правки (1280x720, x2 неактивна, x3 + заказ активны):
+   #order-rush-pill и #sugar-rush-pill делили ОДИН flex-row .boost-pills-row
+   (justify-content: center), поэтому розовая плашка уезжала вправо ровно на
+   (89.63 + 8) / 2 = 48.81 px: x3.left = 406 при center .click-zone = 402,
+   то есть левый край плашки начинался ровно от середины игровой колонки.
+   Сетка 1fr 1fr (патч 3.2.2) тут ни при чём: её уже не было.
+   Теперь и .boosts-bar, и .boost-pills-row — вертикальные flex-колонки с
+   align-items: center, поэтому КАЖДАЯ видимая плашка центрируется сама по
+   себе, независимо от того, сколько соседей рядом активно. */
 #app-root .boosts-bar {
   display: flex !important;
   flex-direction: column !important;
   flex-wrap: nowrap !important;
   justify-content: center !important;
   align-items: center !important;
-  gap: 0 !important;
-  padding: 4px 12px 2px;
+  gap: 3px !important;
+  padding: 2px 12px 2px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -2233,19 +2236,31 @@
   margin: 0 !important;
   max-width: 100%;
   min-width: 0;
+  align-self: center !important;
+}
+/* Скрытая плашка не занимает в потоке ни пикселя */
+#app-root .boosts-bar .ad-boost-pill[style*="display: none"] {
+  display: none !important;
 }
 #app-root .boost-pills-row {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
-  gap: 6px 8px;
+  gap: 3px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  min-height: 22px;
-  margin-top: 4px;
+  margin: 0;
+  padding: 0;
+}
+/* Компактные плашки-таймеры: столбик из трёх строк не должен съедать
+   высоту игровой колонки на 1280x720 (иначе .click-zone с overflow:hidden
+   подрезает .location-badge сверху). */
+#app-root .boost-pills-row > .ad-boost-pill {
+  padding: 3px 12px;
+  line-height: 1.15;
 }
 #app-root #btn-ad-boost {
   min-width: 200px;
@@ -2268,8 +2283,13 @@
     gap: 6px;
   }
   #app-root .dough-fever-wrapper {
-    width: min(344px, 44vh);
-    height: min(344px, 44vh);
+    /* Патч 3.2.3: 44vh -> 40vh. На 1280x720 столбик бустов стал выше на ~30px,
+       и содержимое .click-zone (с overflow: hidden и justify-content: center)
+       переполнялось на 21px — .location-badge подрезался сверху на 1.8px.
+       40vh = 288px на 720p освобождает ровно этот запас; на 900p и выше
+       по-прежнему упирается в потолок 344px, вид не меняется. */
+    width: min(344px, 40vh);
+    height: min(344px, 40vh);
   }
   #app-root .cat-mood-slot {
     height: 22px;

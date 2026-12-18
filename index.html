@@ -233,7 +233,7 @@
     </header>
 
     <!-- Полоска множителя рекламы и контрактов (строго по центру) -->
-    <div id="active-boosts-bar" class="boosts-bar" style="display:flex; gap:8px; justify-content:center; align-items:center;">
+    <div id="active-boosts-bar" class="boosts-bar">
       <button id="btn-ad-boost" class="ad-boost-pill inactive">
         <span class="boost-icon">
           <span data-icon="lightning" data-size="16"></span> x2
@@ -242,6 +242,7 @@
         <span id="ad-boost-timer" data-i18n="boost.activate">Activate</span>
       </button>
 
+      <div class="boost-pills-row">
       <div id="order-rush-pill" class="ad-boost-pill" style="display:none; background:linear-gradient(135deg, #f59e0b, #d97706); box-shadow:0 4px 12px rgba(217,119,6,0.35);">
         <span class="boost-icon"><span data-icon="lightning" data-size="15"></span> <span id="order-rush-mult-label">x2</span></span>
         <span id="order-rush-timer-label">25s</span>
@@ -250,6 +251,7 @@
       <div id="sugar-rush-pill" class="ad-boost-pill" style="display:none; background:linear-gradient(135deg, #e11d48, #be123c); box-shadow:0 4px 12px rgba(225,29,72,0.35);">
         <span class="boost-icon"><span data-icon="lightning" data-size="15"></span> <span>x3</span></span>
         <span id="sugar-rush-timer-label">20s</span>
+      </div>
       </div>
     </div>
 

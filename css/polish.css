@@ -2207,37 +2207,52 @@
   border-color: transparent !important;
 }
 
-/* ---------- 35. ПОЛОСА БАФФОВ: #btn-ad-boost не сдвигается ни на пиксель ----------
-   Кнопка x2 живёт в первой строке сетки и имеет фиксированную ширину,
-   таймеры контрактов и сахарного раша — во второй строке (высота зарезервирована). */
+/* ---------- 35. ПОЛОСА БАФФОВ: все видимые плашки строго по центру ----------
+   Патч 3.2.2: сетка 1fr 1fr удалена. Раньше #sugar-rush-pill был прибит к
+   колонке 2 (justify-self: start), а скрытый #order-rush-pill всё равно держал
+   колонку 1 — из-за этого розовая плашка x3 уезжала вправо от оси.
+   Теперь бар — вертикальный flex-стек: строка 1 = кнопка x2, строка 2 =
+   .boost-pills-row с плашками таймеров. Обе строки центрируются по одной оси,
+   а неактивные плашки (display: none) места в потоке не занимают. */
 #app-root .boosts-bar {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  grid-template-rows: auto 22px;
-  justify-items: center;
-  align-items: center;
-  column-gap: 8px !important;
-  row-gap: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
   padding: 4px 12px 2px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#app-root .boosts-bar > .ad-boost-pill,
+#app-root .boost-pills-row > .ad-boost-pill {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  max-width: 100%;
+  min-width: 0;
+}
+#app-root .boost-pills-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 22px;
+  margin-top: 4px;
 }
 #app-root #btn-ad-boost {
-  grid-column: 1 / -1;
-  grid-row: 1;
   min-width: 200px;
   width: 200px;
   max-width: 100%;
   justify-content: center !important;
   white-space: nowrap;
-}
-#app-root #order-rush-pill {
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: end;
-}
-#app-root #sugar-rush-pill {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: start;
 }
 @media (max-width: 400px) {
   #app-root #btn-ad-boost { min-width: 178px; width: 178px; }

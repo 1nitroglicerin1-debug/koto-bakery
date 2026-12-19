@@ -29,18 +29,22 @@
 
 /* Р”РµСЃРєС‚РѕРї: СѓР±РёСЂР°РµРј В«С‡С‘СЂРЅС‹Рµ РїРѕР»СЏВ» Рё РґР°С‘Рј РёРіСЂРµ РІРѕР·РґСѓС… */
 @media (min-width: 760px) and (min-height: 620px) {
-  body {
-    background: radial-gradient(1200px 700px at 50% -10%, #4a2f1e 0%, #24160e 55%, #140c07 100%);
+  /* Патч 3.2.4: full-bleed. Раньше на десктопе вокруг .app-container оставались
+     тёмные поля #19120e и скруглённая рамка 560px — на 1920x1080 это выглядело
+     как «игра в телефоне посреди чёрного экрана». Теперь фон активной локации
+     тянется от края до края, без внешних полей, скруглений и тени. */
+  html, body {
+    background: #19120e;
+    overflow: hidden;
   }
   .app-container {
-    max-width: 560px;
-    height: min(940px, 100dvh);
-    margin: max(12px, env(safe-area-inset-top, 0px)) auto;
-    border-radius: 28px;
-    box-shadow:
-      0 0 0 1px rgba(255, 214, 170, 0.14),
-      0 30px 80px rgba(0, 0, 0, 0.55),
-      0 0 140px rgba(255, 150, 60, 0.12);
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
     overflow: hidden;
   }
 }
@@ -1653,10 +1657,20 @@
 /* ---------- 30. ДЕСКТОП: ДВЕ КОЛОНКИ ВМЕСТО УЗКОЙ ПОЛОСЫ ---------- */
 @media (min-width: 1024px) and (min-height: 680px) {
   #app-root.app-container {
-    max-width: 1180px;
-    height: min(920px, calc(100dvh - 32px));
+    /* Патч 3.2.4: контейнер растянут на весь экран (full-bleed). Раньше было
+       max-width 1180 + height min(920, 100dvh-32) — вокруг оставались тёмные
+       поля и скруглённая рамка. Теперь фон локации идёт от края до края. */
+    max-width: 100vw;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 476px;
+    /* На 1920 раздвигаем обе колонки: игровая тянется, панель магазина
+       удерживается в разумных 476-520px, а не размазывается на 1000px.
+       minmax(0,1fr) слева + фиксированная справа = интерфейс цельный. */
+    grid-template-columns: minmax(0, 1fr) clamp(440px, 30vw, 520px);
     grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas:
       "top    side"
@@ -1677,7 +1691,9 @@
   }
   #app-root .bottom-panel {
     grid-area: side;
-    border-radius: 0 22px 22px 0;
+    /* Патч 3.2.4: панель примыкает к правому краю экрана — внешний скруглённый
+       угол больше не нужен, только мягкий стык с игровой колонкой слева. */
+    border-radius: 0;
     border-left: 1px solid rgba(180, 120, 70, 0.18);
     box-shadow: -10px 0 28px rgba(90, 55, 30, 0.08);
   }
@@ -1702,9 +1718,14 @@
     font-size: 0.95rem;
     padding: 11px 24px;
   }
-  /* Виджеты остаются в игровой колонке и не садятся поверх списка покупок */
+  /* Виджеты остаются в игровой колонке и не садятся поверх списка покупок.
+     Патч 3.2.4: ширина панели теперь clamp(), поэтому отступ считаем от той же
+     переменной, а не от жёстких 476px. */
+  #app-root {
+    --panel-w: clamp(440px, 30vw, 520px);
+  }
   #app-root .side-widgets-stack {
-    right: calc(476px + 16px);
+    right: calc(var(--panel-w) + 16px);
   }
   /* Тост живёт в левой колонке и не заезжает на панель покупок */
   #app-root .toast-card {
@@ -1713,7 +1734,7 @@
     top: 158px;
     bottom: auto;
     width: 420px;
-    max-width: calc(100% - 520px);
+    max-width: calc(100% - var(--panel-w) - 44px);
   }
 }
 
@@ -2394,5 +2415,160 @@
   #app-root .icon-button {
     width: 32px !important;
     height: 32px !important;
+  }
+}
+
+/* ===========================================================================
+   38. ПАТЧ 3.2.4 — ВЫСОТА СКРОЛЛА ГАРДЕРОБА НА МОБИЛКЕ (360x640 / 390x844)
+   Замер до правки: .click-zone (flex: 0 0 auto) забирал 400px из 640, а
+   .panel-header — ещё 100-109px (вкладки + строка множителей), поэтому
+   .panel-content-scroll получал 34px на 360x640 и 155px на 390x844 —
+   карточки гардероба физически не докручивались.
+   Лечим тремя независимыми рычагами: (1) шапка панели сжимается, когда
+   активна не вкладка «Пекари» (строка множителей там не нужна — она и так
+   скрыта через .invisible, но место в потоке продолжала занимать);
+   (2) на низких экранах ужимаем декор кота; (3) верх гардероба в один ряд.
+   =========================================================================== */
+
+/* Строка множителей покупается только на вкладке «Пекари»:
+   класс .invisible делает её невидимой, но высоту в потоке она оставляла. */
+#app-root .panel-header .batch-selector.invisible {
+  display: none !important;
+}
+
+#app-root .panel-header {
+  gap: 4px;
+  padding: 5px 10px 4px;
+  min-height: 0;
+}
+
+#app-root .tabs-nav {
+  padding: 2px !important;
+  gap: 2px !important;
+}
+
+#app-root .tab-btn {
+  padding: 5px 2px !important;
+}
+
+/* Компактнее шапка гардероба: вкладки слотов и палитра скинов в одну строку
+   и без лишних вертикальных отступов, чтобы сетка карточек получила больше
+   высоты, а сами элементы оставались доступными. */
+#app-root .wardrobe-slots-nav {
+  margin-bottom: 5px;
+  padding: 2px;
+}
+
+#app-root .wardrobe-slot-tab {
+  padding: 4px 8px;
+}
+
+#app-root .skin-palette-selector {
+  margin-bottom: 6px;
+  padding: 5px 10px;
+  gap: 4px;
+}
+
+#app-root .skin-circle-btn {
+  width: 30px;
+  height: 30px;
+}
+
+/* Последняя карточка должна полностью докручиваться вместе с кнопкой */
+#app-root .panel-content-scroll {
+  padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+  scroll-padding-bottom: 24px;
+}
+
+/* На низких экранах (360x640 и подобных) кот и комбо не должны съедать
+   панель: раньше .click-zone был 400px из 640. Держим зону кота компактной,
+   но кот, «Мур-комбо» и кнопка «Лапки» остаются полностью видимыми.
+   Карточки гардероба тоже уплотняем: окно скролла на 360x640 — около 145px,
+   поэтому одна карточка должна влезать в него целиком вместе с кнопкой. */
+@media (max-height: 700px) and (max-width: 767px) {
+  /* Нижний отступ 30px на 360x640 съедал четверть окна скролла: карточка
+     (133px) переставала влезать в 159px. Держим запас 12px. */
+  #app-root .panel-content-scroll {
+    padding-top: 6px !important;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    scroll-padding-bottom: 10px;
+  }
+
+  #app-root .click-zone {
+    padding: 2px 0 4px;
+    gap: 2px;
+  }
+
+  #app-root .dough-fever-wrapper {
+    width: 150px;
+    height: 150px;
+  }
+
+  #app-root .cat-mood-slot {
+    height: 18px;
+    min-height: 18px;
+  }
+
+  #app-root .purr-combo-row {
+    margin: 0;
+  }
+
+  #app-root .purr-combo-wrap {
+    width: min(200px, 62vw);
+  }
+
+  #app-root .click-upgrade-btn {
+    margin-top: 0;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+  }
+
+  #app-root .location-badge {
+    padding: 1px 8px;
+    font-size: 0.68rem;
+  }
+
+  /* Компактная карточка гардероба: 44px превью + 24px описание съедали
+     больше половины окна скролла. */
+  #app-root .wardrobe-card {
+    padding: 6px 6px 6px;
+    border-radius: 12px;
+  }
+
+  #app-root .wardrobe-preview {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 2px;
+  }
+
+  #app-root .wardrobe-preview svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  #app-root .wardrobe-title {
+    font-size: 0.72rem;
+  }
+
+  #app-root .wardrobe-desc {
+    height: 18px;
+    font-size: 0.6rem !important;
+    line-height: 1.1 !important;
+    margin-bottom: 4px;
+  }
+
+  #app-root .wardrobe-bonus-badge {
+    font-size: 0.58rem;
+    padding: 1px 5px;
+    margin-bottom: 3px;
+  }
+
+  #app-root .wardrobe-btn {
+    padding: 5px 0;
+    font-size: 0.7rem;
+  }
+
+  #app-root .wardrobe-grid {
+    gap: 6px;
   }
 }

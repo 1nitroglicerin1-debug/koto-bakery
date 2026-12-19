@@ -2322,12 +2322,13 @@
             btnDisabled = true;
           } else if (item.isBase) {
             btnClass = 'base-locked';
-            btnText = TT('wardrobe.btnDefault', 'Default') + ' ✓';
+            btnText = TT('wardrobe.btnDefault', 'Default ✓');
             btnDisabled = true;
           } else if (isEquipped) {
-            /* Кнопка «Снять ✕» доступна ТОЛЬКО на надетых купленных/престижных вещах */
+            /* Кнопка «Снять ✕» доступна ТОЛЬКО на надетых купленных/престижных вещах.
+               Символ ✕ уже входит в строку i18n — второй раз не доклеиваем. */
             btnClass = 'unequip';
-            btnText = TT('wardrobe.btnUnequip', 'Remove') + ' ✕';
+            btnText = TT('wardrobe.btnUnequip', 'Remove ✕');
           } else if (isUnlocked) {
             btnClass = 'equip';
             btnText = TT('wardrobe.btnEquip', 'Equip');
@@ -2434,7 +2435,7 @@
               </div>
             </div>
             <div class="ach-status-badge ${isDone ? 'done' : 'locked'}">
-              ${isDone ? '✓ ' + TT('ach.done', 'Completed') : `+${ach.rewardFish} ${getFishIconSvg(15)}`}
+              ${isDone ? TT('ach.done', '✓ Completed') : `+${ach.rewardFish} ${getFishIconSvg(15)}`}
             </div>
           `;
           achievementsModalList.appendChild(item);

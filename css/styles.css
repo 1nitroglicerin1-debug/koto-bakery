@@ -1830,7 +1830,7 @@ html, body {
 
     .wardrobe-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -1844,6 +1844,7 @@ html, body {
       align-items: center;
       text-align: center;
       position: relative;
+      min-width: 0;
       transition: all 0.2s ease;
       box-shadow: var(--shadow-sm);
     }
@@ -1863,6 +1864,7 @@ html, body {
       justify-content: center;
       font-size: 1.6rem;
       margin-bottom: 4px;
+      flex-shrink: 0;
       /* Всегда стабильный светлый фон для идеальной контрастности любых аксессуаров */
       background: #fdf5ec !important;
       border-radius: 10px;
@@ -1879,6 +1881,7 @@ html, body {
       overflow: hidden;
       text-overflow: ellipsis;
       width: 100%;
+      flex-shrink: 0;
     }
 
     /* Плашка бонуса: нежно-розовый фон с контрастным коралловым текстом */
@@ -1891,15 +1894,28 @@ html, body {
       padding: 2px 6px;
       border-radius: var(--radius-pill);
       margin-bottom: 4px;
-      white-space: nowrap;
+      flex-shrink: 0;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
     }
 
+    /* Описание: без жёсткой высоты и без обрезки. flex: 1 0 auto растягивает
+       блок до кнопки, поэтому 2- и 3-строчные описания не наезжают ни на
+       плашку бонуса сверху, ни на кнопку снизу. */
     .wardrobe-desc {
       font-size: 0.65rem;
       color: var(--color-text-muted);
-      margin-bottom: 6px;
-      line-height: 1.15;
-      height: 24px;
+      width: 100%;
+      height: auto;
+      min-height: 26px;
+      padding: 2px 0;
+      margin-bottom: 8px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      flex: 1 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1907,6 +1923,8 @@ html, body {
 
     .wardrobe-btn {
       width: 100%;
+      margin-top: auto;
+      flex-shrink: 0;
       padding: 6px 0;
       font-size: 0.74rem;
       font-weight: 900;
@@ -1929,10 +1947,15 @@ html, body {
       box-shadow: 0 2px 8px var(--color-coral-shadow);
     }
 
+    /* Недоступная покупка: раньше белый текст на #c8b7ae с opacity 0.6 давал
+       контраст ~1.9:1. Теперь тёмный текст на приглушённом фоне (~5.6:1),
+       и кнопка по-прежнему явно отличается от активной коралловой. */
     .wardrobe-btn.buy:disabled {
-      background: #c8b7ae;
+      background: #cfbfb5;
+      color: #4a3a32;
+      border: 1px solid rgba(120, 90, 70, 0.18);
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: 1;
       box-shadow: none;
     }
 

@@ -2550,10 +2550,13 @@
     font-size: 0.72rem;
   }
 
+  /* Высота описания — по содержимому: жёсткие 18px/+24px в styles.css резали
+     и накладывали 3-строчные тексты EN/TR на плашку и кнопку. */
   #app-root .wardrobe-desc {
-    height: 18px;
+    height: auto;
+    min-height: 0;
     font-size: 0.6rem !important;
-    line-height: 1.1 !important;
+    line-height: 1.2 !important;
     margin-bottom: 4px;
   }
 

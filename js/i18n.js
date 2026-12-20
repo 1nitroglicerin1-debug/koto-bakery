@@ -264,6 +264,7 @@
     'gen.astral_portal': 'Портал пряностей',
     'gen.spike': 'СКОРОСТЬ!',
     'gen.maxProgress': '{lv}/200 (МАКС)',
+    'gen.ratePreview': '0 → +{v}{u}',
 
     /* Локации */
     'loc.loc_0': 'Уютная кухня',
@@ -731,6 +732,7 @@
     'gen.astral_portal': 'Spice Portal',
     'gen.spike': 'SPEED!',
     'gen.maxProgress': '{lv}/200 (MAX)',
+    'gen.ratePreview': '0 → +{v}{u}',
 
     'loc.loc_0': 'Cozy Kitchen',
     'loc.loc_1': 'City Cafe',
@@ -1150,6 +1152,7 @@
     'gen.astral_portal': 'Baharat Portalı',
     'gen.spike': 'HIZ!',
     'gen.maxProgress': '{lv}/200 (MAKS)',
+    'gen.ratePreview': '0 → +{v}{u}',
 
     'loc.loc_0': 'Samimi Mutfak',
     'loc.loc_1': 'Şehir Kafesi',

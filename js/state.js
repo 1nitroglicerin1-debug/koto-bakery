@@ -286,7 +286,26 @@
          return `${scaled.toFixed(decimals)}${suffix}`;
        }
        return num.toExponential(2).replace('e+', 'e');
-     }
+      }
+
+      /* Патч 3.2.6: формат прироста дохода для предпросмотра в карточках
+         пекарей. formatNumber() режет всё < 1000 до целого и превращает
+         0.2 / 0.5 / 1.5 в «0», поэтому для малых чисел держим 1 знак после
+         запятой (без лишнего «.0»). */
+      function formatRateDelta(num) {
+        if (typeof num !== 'number' || !Number.isFinite(num) || Number.isNaN(num) || num <= 0) {
+          return '0';
+        }
+        if (num < 10) {
+          const oneDec = Math.round(num * 10) / 10;
+          if (oneDec >= 0.1) {
+            return oneDec % 1 === 0 ? String(oneDec) : oneDec.toFixed(1);
+          }
+          return String(Math.round(num * 100) / 100);
+        }
+        if (num < 1000) return String(Math.round(num));
+        return formatNumber(num);
+      }
 
      function formatTime(totalSeconds, mode = 'timer') {
        const safeSeconds = Math.max(0, Math.floor(totalSeconds));
@@ -320,9 +339,10 @@ window.validateAndMigrateState = validateAndMigrateState;
 window.saveToLocal = saveToLocal;
 window.loadFromLocal = loadFromLocal;
 window.formatNumber = formatNumber;
+window.formatRateDelta = formatRateDelta;
 window.formatTime = formatTime;
 window.NUMBER_SUFFIXES = NUMBER_SUFFIXES;
 Object.assign(window.KotoApp, {
   createInitialState, sanitizeNumber, validateAndMigrateState,
-  saveToLocal, loadFromLocal, formatNumber, formatTime, NUMBER_SUFFIXES
+  saveToLocal, loadFromLocal, formatNumber, formatRateDelta, formatTime, NUMBER_SUFFIXES
 });

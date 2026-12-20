@@ -2575,3 +2575,28 @@
     gap: 6px;
   }
 }
+
+
+/* ===========================================================================
+   Патч 3.2.6. Предпросмотр дохода на карточках некупленных пекарей (ур. 0)
+   Зелёное «+0/сек» вводило в заблуждение: вместо нуля показываем реальный
+   прирост от покупки в текущем режиме (x1 / x10 / до вехи / Макс) —
+   приглушённым muted-цветом, читаемым и на светлых, и на тёмных локациях.
+   =========================================================================== */
+.gen-rate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.app-container .gen-rate.gen-rate-preview {
+  color: #6b5345 !important;
+  font-weight: 700 !important;
+}
+
+#app-root.theme-dark .gen-rate.gen-rate-preview {
+  color: var(--dk-text-2) !important;
+  font-weight: 700 !important;
+}

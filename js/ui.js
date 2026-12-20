@@ -1807,6 +1807,14 @@
             canBuy = state.run.cookies >= cost && cost > 0;
           }
 
+          const perSecUnit = TT('common.perSec', '/s');
+          const previewQty = countToBuy > 0 ? countToBuy : 1;
+          const previewDelta = getRatePreviewDelta(id, state, previewQty);
+          const previewText = T('gen.ratePreview', { v: formatRateDelta(previewDelta), u: perSecUnit }, '0 → +{v}{u}');
+          const rateLine = (data.currentLevel > 0)
+            ? `<div class="gen-rate" data-gen-rate="current">+${formatNumber(data.currentTotalRate)}${perSecUnit}</div>`
+            : `<div class="gen-rate gen-rate-preview" data-gen-rate="preview">${previewText}</div>`;
+
           const card = document.createElement('div');
           card.className = `generator-card${canBuy ? ' can-afford' : ''}`;
           card.dataset.cardGenId = id;
@@ -1823,7 +1831,7 @@
                   <span class="gen-name">${T('gen.' + id, null, data.name)} ${spikeBadge}</span>
                   <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${data.currentLevel}</span>
                 </div>
-                <div class="gen-rate">+${formatNumber(data.currentTotalRate)}${TT('common.perSec', '/s')}</div>
+                ${rateLine}
                 <div class="milestone-progress-wrap">
                   <div class="milestone-bar-bg">
                     <div class="milestone-bar-fill" style="width: ${Math.round(data.milestoneProgress * 100)}%"></div>

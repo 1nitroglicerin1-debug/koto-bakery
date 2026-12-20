@@ -706,9 +706,60 @@
     }
 
 /* === Экспорт === */
+/* Патч 3.2.6: предпросмотр реального прироста дохода пекаря.
+   Считаем тем же множителем, что и calculateTotalRate (филиал × звёзды ×
+   соус × метеорная мука × гардероб), но БЕЗ временных баффов (реклама x2,
+   сахарный раш x3, сон кота, ордер-раш) — карточка показывает постоянный
+   вклад пекаря, а не разовый всплеск. */
+function getPermanentRateParts(state) {
+  const stars = state.meta?.stars || 0;
+  const locIdx = Math.min(Math.max(0, state.meta?.prestigeCount || 0), LOCATION_THEMES.length - 1);
+  const activeLoc = LOCATION_THEMES[locIdx] || LOCATION_THEMES[0];
+  const branchMultiplier = activeLoc.cpsMultiplier || 1.0;
+  const prestigeMultiplier = branchMultiplier * (1 + stars * 0.10);
+  const sauceLevel = state.meta?.shop?.creamSauce || 0;
+  const shopSauceMultiplier = 1 + sauceLevel * 0.15;
+  const meteorFlourMultiplier = 1 + (state.meta?.shop?.meteorFlour || 0) * 0.30;
+
+  let wardrobeRateMult = 1.0;
+  if (hasWardrobeUnlocked(state, 'chef_hat_2')) wardrobeRateMult *= 1.03;
+  if (hasWardrobeUnlocked(state, 'flower_wreath')) wardrobeRateMult *= 1.03;
+  if (hasWardrobeUnlocked(state, 'beret_royal')) wardrobeRateMult *= 1.04;
+  if (hasWardrobeUnlocked(state, 'magic_tophat')) wardrobeRateMult *= 1.05;
+  if (hasWardrobeUnlocked(state, 'gold_crown')) wardrobeRateMult *= 1.06;
+  if (hasWardrobeUnlocked(state, 'neon_choker')) wardrobeRateMult *= 1.05;
+  if (hasWardrobeUnlocked(state, 'astral_halo')) wardrobeRateMult *= 1.10;
+
+  return prestigeMultiplier * shopSauceMultiplier * meteorFlourMultiplier * wardrobeRateMult;
+}
+
+/* Базовый (без филиала/магазина/гардероба) доход пекаря на заданном количестве
+   с учётом вех — та же формула, что и getGeneratorCurrentRate. */
+function calcBakerCps(generatorId, level) {
+  const config = GENERATORS_CONFIG[generatorId];
+  if (!config) return 0;
+  const count = Math.max(0, Math.floor(Number(level) || 0));
+  if (count <= 0) return 0;
+  return config.baseRate * count * getGeneratorMilestoneMultiplier(count);
+}
+
+/* Прирост дохода в секунду от покупки previewQty пекарей — с учётом вех и
+   постоянных множителей (филиал, звёзды, соус, метеорная мука, гардероб). */
+function getRatePreviewDelta(generatorId, state, previewQty) {
+  const config = GENERATORS_CONFIG[generatorId];
+  if (!config) return 0;
+  const currentLevel = state.run.generators[generatorId] || 0;
+  const qty = Math.max(1, Math.floor(Number(previewQty) || 1));
+  const baseDelta = calcBakerCps(generatorId, currentLevel + qty) - calcBakerCps(generatorId, currentLevel);
+  const parts = getPermanentRateParts(state);
+  return baseDelta * parts;
+}
+
+/* === Экспорт === */
 window.KotoApp = window.KotoApp || {};
 Object.assign(window.KotoApp, {
-  getGeneratorMilestoneMultiplier, getGeneratorCurrentRate, calculateTotalRate,
+  getGeneratorMilestoneMultiplier, getGeneratorCurrentRate, calcBakerCps, getRatePreviewDelta,
+  getPermanentRateParts, calculateTotalRate,
   getCostWithDiscount, getSingleGeneratorCost, getBatchCost, getMaxAffordable,
   getBatchToMilestone, buyGenerator, getGeneratorDisplayData,
   getClickUpgradeCost, getClickPower, buyClickUpgrade,
@@ -717,6 +768,7 @@ Object.assign(window.KotoApp, {
   isFeverOnCooldown, getFeverCooldownRemaining,
   processTap, calculateOfflineProgress, checkAchievements, getAutoClickRate
 });
+window.getRatePreviewDelta = getRatePreviewDelta;
 window.getAutoClickRate = getAutoClickRate;
 
     /* === Сдвиг Date.now()-ориентиров на длительность паузы (реклама, blur, скрытая вкладка) ===

@@ -1811,8 +1811,13 @@
           const previewQty = countToBuy > 0 ? countToBuy : 1;
           const previewDelta = getRatePreviewDelta(id, state, previewQty);
           const previewText = T('gen.ratePreview', { v: formatRateDelta(previewDelta), u: perSecUnit }, '0 → +{v}{u}');
+          /* Патч 3.2.7: активная строка пекаря тоже учитывает постоянные
+             множители (филиал × звёзды × соус × мука × гардероб) и печатается
+             тем же formatRateDelta, что и предпросмотр — цифра до покупки
+             и после неё совпадает. Сама формула начисления не меняется. */
+          const currentRateDisplay = data.currentTotalRate * getPermanentRateParts(state);
           const rateLine = (data.currentLevel > 0)
-            ? `<div class="gen-rate" data-gen-rate="current">+${formatNumber(data.currentTotalRate)}${perSecUnit}</div>`
+            ? `<div class="gen-rate" data-gen-rate="current">+${formatRateDelta(currentRateDisplay)}${perSecUnit}</div>`
             : `<div class="gen-rate gen-rate-preview" data-gen-rate="preview">${previewText}</div>`;
 
           const card = document.createElement('div');
@@ -3235,10 +3240,14 @@
           if (!this.isMutedByPause) {
             this.isMutedByPause = true;
             SoundFX.stopMusic();
+            /* Патч 3.2.7: флаг паузы глушит AudioContext и запрещает его
+               «будить» из playClick/playBuy/init, пока причина паузы жива. */
+            if (typeof SoundFX.setContextPaused === 'function') SoundFX.setContextPaused(true);
             SoundFX.suspendAudio();
           }
         } else {
           this.isMutedByPause = false;
+          if (typeof SoundFX.setContextPaused === 'function') SoundFX.setContextPaused(false);
           SoundFX.resumeAudio();
           if (!state.settings.musicMuted) {
             SoundFX.startMusic(false);

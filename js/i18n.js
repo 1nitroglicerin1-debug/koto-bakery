@@ -431,8 +431,8 @@
 
     /* Достижения */
     'ach.title': 'Книга достижений',
-    'ach.tabAch': '🏆 Достижения',
-    'ach.tabPassport': '🐾 Паспорт пекарни',
+    'ach.tabAch': 'Достижения',
+    'ach.tabPassport': 'Паспорт пекарни',
     'ach.progress': 'Открыто {done} из {total} достижений',
     'ach.done': '✓ Выполнено',
     'ach.toastBadge': 'Новое достижение!',
@@ -891,8 +891,8 @@
     'wardrobe.tutOk': 'Beautiful!',
 
     'ach.title': 'Book of Achievements',
-    'ach.tabAch': '🏆 Achievements',
-    'ach.tabPassport': '🐾 Bakery Passport',
+    'ach.tabAch': 'Achievements',
+    'ach.tabPassport': 'Bakery Passport',
     'ach.progress': 'Unlocked {done} of {total} achievements',
     'ach.done': '✓ Completed',
     'ach.toastBadge': 'New achievement!',
@@ -1311,8 +1311,8 @@
     'wardrobe.tutOk': 'Ne güzel!',
 
     'ach.title': 'Başarımlar Kitabı',
-    'ach.tabAch': '🏆 Başarımlar',
-    'ach.tabPassport': '🐾 Fırın Pasaportu',
+    'ach.tabAch': 'Başarımlar',
+    'ach.tabPassport': 'Fırın Pasaportu',
     'ach.progress': '{total} başarımdan {done} tanesi açıldı',
     'ach.done': '✓ Tamamlandı',
     'ach.toastBadge': 'Yeni başarım!',

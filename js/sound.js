@@ -16,24 +16,47 @@
       isMusicPlaying: false,
       musicStep: 0,
       tempoBpm: 65,
+      /* Патч 3.2.7: явный флаг паузы (свёрнутая вкладка, blur окна, реклама,
+         game_api_pause). Пока он стоит, SoundFX не создаёт AudioContext и не
+         будит уже приостановленный — звук не может «проснуться» на свёрнутой
+         вкладке или во время ролика. Снимается в PauseManager.applyAudio(). */
+      pausedByContext: false,
       init() {
-        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioContextClass();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
+        if (this.pausedByContext) return;
+        try {
+          if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContextClass();
+          }
+          if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+            const p = this.ctx.resume();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } catch (e) {}
+      },
+      /* Единая точка входа для менеджера паузы */
+      setContextPaused(flag) {
+        this.pausedByContext = !!flag;
+        if (this.pausedByContext) this.suspendAudio();
+        else this.resumeAudio();
       },
       suspendAudio() {
-        if (this.ctx && this.ctx.state === 'running') {
-          this.ctx.suspend().catch(() => {});
-        }
+        try {
+          /* iOS Safari умеет отдавать 'interrupted' — глушим и его */
+          if (this.ctx && (this.ctx.state === 'running' || this.ctx.state === 'interrupted')) {
+            const p = this.ctx.suspend();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } catch (e) {}
       },
       resumeAudio() {
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
+        try {
+          if (this.pausedByContext) return;
+          if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+            const p = this.ctx.resume();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } catch (e) {}
       },
       playClick(isMuted) {
         if (isMuted) return;

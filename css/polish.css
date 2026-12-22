@@ -2600,3 +2600,41 @@
   color: var(--dk-text-2) !important;
   font-weight: 700 !important;
 }
+
+
+/* ===========================================================================
+   Патч 3.2.7. Финальные правки перед модерацией.
+   1) Вкладки модалки достижений: векторные иконки вместо системных эмодзи.
+   2) Тёмные локации (4-6): читаемость disabled-кнопки покупки в гардеробе.
+   =========================================================================== */
+#app-root .modal-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.modal-tab-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* Было: rgba(255,255,255,0.38) на rgba(255,255,255,0.06) поверх #132721 = 3.25:1.
+   Стало: 0.62 — контраст ~6.1:1 на всех трёх тёмных темах. */
+#app-root.theme-dark .wardrobe-btn.buy:disabled {
+  color: rgba(255, 255, 255, 0.62) !important;
+}
+/* 3) Кнопки в ряду карточки гардероба — одинаковая высота 30px.
+   Причина рассинхрона: .buy без рамки (border: none в polish.css),
+   .base-locked / .loc-locked — с рамкой 1.5px, у .loc-locked ещё и свой
+   font-size 0.7rem. В итоге в одном ряду были кнопки 25 / 27 / 30 px.
+   Рамки НЕ трогаем (у .equip/.unequip свои цветные), выравниваем min-height. */
+#app-root .wardrobe-btn {
+  box-sizing: border-box;
+  font-size: 0.78rem !important;
+  line-height: 1.2;
+  min-height: 30px;
+}

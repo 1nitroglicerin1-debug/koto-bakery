@@ -2638,3 +2638,42 @@
   line-height: 1.2;
   min-height: 30px;
 }
+
+/* ===========================================================================
+   Патч 3.2.9. Вкладки модалки "Книга достижений": Достижения / Паспорт пекарни.
+   ПРИЧИНА БАГА: .modal-scroll-body имеет display:flex и flex:1, но правило для
+   связки .modal-scroll-body.hidden отсутствовало (в styles.css .hidden описан
+   только для .modal-backdrop/.toast-card/.mystery-box/.cat-mood-bubble/
+   .tutorial-finger-pointer). classList.add('hidden') в JS ничего не скрывал:
+   обе панели оставались flex-элементами и делили высоту модалки пополам,
+   поэтому паспорт зажимался в узкую полосу внизу со вторым скроллбаром.
+   =========================================================================== */
+#achievements-modal .modal-scroll-body.hidden {
+  display: none !important;
+}
+
+#achievements-modal .modal-scroll-body {
+  min-height: 0;
+}
+
+/* Патч 3.2.9 (продолжение). Горизонтальный overflow паспорта на 360px (tr):
+   .passport-grid был 1fr 1fr, а 1fr = minmax(auto, 1fr) — колонка раздувалась
+   min-content'ом карточки (иконка 30 + gap 8 + nowrap-значение "tıklama başına
+   536" = 118px), и правая колонка вылезала за .modal-scroll-body на 10px.
+   Лечим сетку (minmax(0,1fr)) и разрешаем перенос длинных значений на узких. */
+#passport-modal-list .passport-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#passport-modal-list .passport-card {
+  min-width: 0;
+}
+
+@media (max-width: 400px) {
+  #passport-modal-list .passport-card-value {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+}

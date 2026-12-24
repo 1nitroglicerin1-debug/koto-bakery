@@ -2499,8 +2499,14 @@
       btnOpenAchievements.addEventListener('click', () => {
           achTabButtons.forEach((b) => b.classList.remove('active'));
           if (achTabButtons[0]) achTabButtons[0].classList.add('active');
-          if (passportModalList) passportModalList.classList.add('hidden');
-          if (achievementsModalList) achievementsModalList.classList.remove('hidden');
+          if (passportModalList) {
+            passportModalList.classList.add('hidden');
+            passportModalList.scrollTop = 0;
+          }
+          if (achievementsModalList) {
+            achievementsModalList.classList.remove('hidden');
+            achievementsModalList.scrollTop = 0;
+          }
         renderAchievementsModal();
         achievementsModal.classList.remove('hidden');
       });
@@ -2513,12 +2519,18 @@
           const tab = btn.dataset.achTab;
           if (tab === 'passport') {
             renderBakerPassport();
-            achievementsModalList.classList.add('hidden');
-            if (passportModalList) passportModalList.classList.remove('hidden');
+            if (achievementsModalList) achievementsModalList.classList.add('hidden');
+            if (passportModalList) {
+              passportModalList.classList.remove('hidden');
+              passportModalList.scrollTop = 0;
+            }
           } else {
             renderAchievementsModal();
             if (passportModalList) passportModalList.classList.add('hidden');
-            achievementsModalList.classList.remove('hidden');
+            if (achievementsModalList) {
+              achievementsModalList.classList.remove('hidden');
+              achievementsModalList.scrollTop = 0;
+            }
           }
         });
       });

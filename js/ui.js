@@ -229,6 +229,21 @@
         showGenericToast(getSvgIcon('trophy', 20), TT('ach.toastBadge', 'New achievement!'), ach.title, `+${ach.rewardFish} ${getFishIconSvg(16)}`);
       }
 
+      /* Патч 3.2.10: тост о рекламе. Отдельная обёртка нужна по двум причинам:
+         1) showRewardedAd живёт на уровне модуля и сам тосты показывать не умеет
+            (showGenericToast замкнут внутри initGame) — пробрасываем мост;
+         2) тост обязан быть ВИДЕН поверх открытой модалки офлайн-дохода
+            (.modal-backdrop z-index 100 против .toast-card z-index 60), поэтому
+            на время показа вешаем класс ad-alert с z-index 150. */
+      function showAdToast(icon, badge, title, rewardHtml) {
+        showGenericToast(icon, badge, title, rewardHtml);
+        if (!toastCard) return;
+        toastCard.classList.add('ad-alert');
+        if (showAdToast._t) clearTimeout(showAdToast._t);
+        showAdToast._t = setTimeout(() => toastCard.classList.remove('ad-alert'), 3600);
+      }
+      adToastBridge = showAdToast;
+
       function checkAndTriggerOffline(overrideSec = null) {
         const offlineData = calculateOfflineProgress(state, overrideSec);
         if (offlineData.isEligible) {
@@ -238,6 +253,9 @@
           offlineModal.classList.remove('hidden');
 
           btnClaimOfflineBase.onclick = () => {
+            /* Пока идёт ролик, 1x не выдаём: иначе игрок забрал бы базовую
+               выручку и следом получил бы 2x за тот же самый сон. */
+            if (window.isAdBusy && window.isAdBusy()) return;
             state.run.cookies += offlineData.baseEarned;
             state.run.lifetimeCookiesRun += offlineData.baseEarned;
             state.stats.totalCookiesAllTime += offlineData.baseEarned;
@@ -247,12 +265,22 @@
           };
 
           btnClaimOfflineDouble.onclick = () => {
-            state.run.cookies += offlineData.doubleEarned;
-            state.run.lifetimeCookiesRun += offlineData.doubleEarned;
-            state.stats.totalCookiesAllTime += offlineData.doubleEarned;
-            saveToLocal(state);
-            offlineModal.classList.add('hidden');
-            renderStaticUI();
+            /* Патч 3.2.10: раньше здесь doubleEarned начислялся СРАЗУ, без
+               рекламы — это и был бесплатный x2. Теперь награда выдаётся
+               строго из onRewarded через общую обёртку showRewardedAd. */
+            showRewardedAd(() => {
+              state.run.cookies += offlineData.doubleEarned;
+              state.run.lifetimeCookiesRun += offlineData.doubleEarned;
+              state.stats.totalCookiesAllTime += offlineData.doubleEarned;
+              saveToLocal(state);
+              offlineModal.classList.add('hidden');
+              renderStaticUI();
+            }, () => {
+              /* Ролик не показан или закрыт досрочно: модалка остаётся открытой,
+                 офлайн-выручка НЕ сгорает — можно повторить x2 или забрать 1x
+                 кнопкой «Забрать просто так». Тост об ошибке уже показал
+                 showRewardedAd. */
+            });
           };
         }
       }
@@ -2476,7 +2504,7 @@
           { label: TT('pass.boxesOpened', 'Parcels opened'), value: formatNumber(state.stats?.boxesCaught || 0), icon: 'box' },
           { label: TT('pass.relocations', 'Relocations (prestige)'), value: String(state.meta?.prestigeCount || 0), icon: 'star' },
           { label: TT('pass.clickPower', 'Click power'), value: T('pass.clickPowerValue', { n: formatNumber(clickPower) }, formatNumber(clickPower) + ' per click'), icon: 'lightning' },
-          { label: TT('pass.passive', 'Passive income'), value: formatNumber(passiveRate) + TT('common.perSec', '/s'), icon: 'timelapse' },
+          { label: TT('pass.passive', 'Passive income'), value: formatNumber(passiveRate) + TT('common.perSec', '/s'), icon: 'clock_dark' },
           { label: TT('pass.critChance', 'Crit chance'), value: Math.round(Math.min(0.3, critLvl * 0.03) * 100) + '% (x' + (typeof CRIT_MULTIPLIER === 'number' ? CRIT_MULTIPLIER : 5) + ')', icon: 'fire' }
         ];
         const wrap = document.createElement('div');
@@ -3211,6 +3239,10 @@
 
     window.ysdk = null;
 
+    /* Патч 3.2.10: мост для тостов из рекламной обёртки (showRewardedAd живёт
+       вне initGame, а showGenericToast — внутри). Регистрируется в initGame. */
+    let adToastBridge = null;
+
     /* ===== Централизованный менеджер паузы и состояния геймплея =====
        Единственный источник правды для: GameplayAPI.start/stop, глушения звука,
        остановки игрового тика. Источники паузы:
@@ -3387,11 +3419,40 @@
       PauseManager.syncModalState();
     }
 
-    // Универсальный вызов Rewarded Video (Яндекс SDK + тестовый мок)
+    /* Патч 3.2.10. ЕДИНАЯ И СТРОГАЯ обёртка Rewarded-рекламы.
+       ЧТО БЫЛО НЕ ТАК:
+       1) офлайн-x2 вообще не звал рекламу — начислял doubleEarned сразу
+          (см. btnClaimOfflineDouble.onclick);
+       2) ветка "else" при отсутствии ysdk/adv крутила локальный мок на 1 c и
+          ВЫЗЫВАЛА onSuccess — то есть бесплатная награда во ВСЕХ точках
+          (буст x2, +2ч, клад, колесо), когда SDK не поднялся (офлайн/адблокер);
+       3) onClose никак не проверял rewarded, а флаг rewarded объявлялся и не
+          использовался: досрочное закрытие ролика молча отдавало награду.
+       ЧТО СТАЛО:
+       - награда выдаётся СТРОГО из onRewarded и ровно один раз;
+       - onClose без onRewarded, onError, отсутствие ysdk/adv — награды НЕТ,
+         показывается локализованный тост, вызывается onError (если передан);
+       - пауза/мьют на onOpen (PauseManager.setAdOpen(true) → applyAudio),
+         снятие флагов и возврат звука строго в finish() на onClose/onError. */
     function showRewardedAd(onSuccess, onError) {
       if (adBusy) return;
       adBusy = true;
       let rewarded = false;
+      let finished = false;
+
+      const toastBanner = (icon, badge, title, reward) => {
+        try {
+          if (typeof adToastBridge === 'function') adToastBridge(icon, badge, title, reward);
+        } catch (e) {}
+      };
+
+      const finish = (err) => {
+        if (finished) return;
+        finished = true;
+        releaseAdLock();
+        if (err && onError) { try { onError(err); } catch (e) {} }
+      };
+
       try {
         if (window.ysdk && window.ysdk.adv && typeof window.ysdk.adv.showRewardedVideo === 'function') {
           window.ysdk.adv.showRewardedVideo({
@@ -3401,40 +3462,48 @@
                 PauseManager.updateGameplayAPI();
               },
               onRewarded: () => {
+                if (rewarded) return;
                 rewarded = true;
                 if (onSuccess) { try { onSuccess(); } catch (e) {} }
               },
               onClose: () => {
-                releaseAdLock();
+                if (!rewarded) {
+                  /* Ролик закрыт досрочно — награда не положена. */
+                  toastBanner(getSvgIcon('video_cam', 22),
+                    TT('ad.notCompletedBadge', 'Video not finished'),
+                    TT('ad.notCompletedTitle', 'No reward given'),
+                    TT('ad.notCompletedReward', 'Watch the ad to the end'));
+                  finish(new Error('ad_not_completed'));
+                  return;
+                }
+                finish(null);
               },
               onError: (err) => {
                 console.warn('Rewarded ad error:', err);
-                releaseAdLock();
-                if (onError) { try { onError(err); } catch (e) {} }
+                toastBanner(getSvgIcon('video_cam', 22),
+                  TT('ad.unavailableBadge', 'Ad unavailable'),
+                  TT('ad.unavailableTitle', 'Could not play the video'),
+                  TT('ad.unavailableReward', 'Check your connection or disable your ad blocker'));
+                finish(err || new Error('ad_error'));
               }
             }
           });
         } else {
-          // Локальный мок для тестирования без SDK (задержка 1с)
-          const toast = document.createElement('div');
-          toast.className = 'cat-mood-bubble';
-          toast.style.position = 'fixed';
-          toast.style.top = '18px';
-          toast.style.left = '50%';
-          toast.style.transform = 'translateX(-50%)';
-          toast.style.zIndex = '9999';
-          toast.innerHTML = `${getSvgIcon('video_cam', 16)} ${TT('boost.adMock', 'Watching ad (local mock 1s)...')}`;
-          document.body.appendChild(toast);
-          setTimeout(() => {
-            toast.remove();
-            releaseAdLock();
-            if (onSuccess) { try { onSuccess(); } catch (e) {} }
-          }, 1000);
+          /* SDK/adv недоступен (офлайн, адблокер, черновик): бесплатной награды
+             НЕТ — раньше здесь был мок, который отдавал onSuccess через 1 c. */
+          toastBanner(getSvgIcon('video_cam', 22),
+            TT('ad.unavailableBadge', 'Ad unavailable'),
+            TT('ad.unavailableTitle', 'Could not play the video'),
+            TT('ad.unavailableReward', 'Check your connection or disable your ad blocker'));
+          finish(new Error('ad_unavailable'));
         }
       } catch (e) {
         // Синхронное исключение при вызове рекламы — не зависаем
-        releaseAdLock();
-        if (onError) { try { onError(e); } catch (e2) {} }
+        toastBanner(getSvgIcon('video_cam', 22),
+          TT('ad.unavailableBadge', 'Ad unavailable'),
+          TT('ad.unavailableTitle', 'Could not play the video'),
+          TT('ad.unavailableReward', 'Check your connection or disable your ad blocker'));
+        finish(e);
       }
     }
 

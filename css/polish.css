@@ -1868,11 +1868,97 @@
   }
 }
 
-/* Плашка «БОНУС» на кнопке удвоенной выпечки */
+/* ===========================================================================
+   Патч 3.2.10. Кнопка «Забрать удвоенную выпечку» (офлайн-x2) — обозначение
+   рекламы по требованию модерации Яндекс Игр.
+   БЫЛО: жёлтая плашка «БОНУС» + текст, никакого намёка на ролик → модерация
+         читала это как «удвоение за просто так».
+   СТАЛО: слева чип с иконкой видео (как у остальных Rewarded-кнопок, тёмная
+         полупрозрачная подложка + белый глиф), справа компактная плашка
+         «РЕКЛАМА» / «AD» / «REKLAM». Текст переносится внутри своей колонки,
+         кнопка не вылезает за 360px.
+   =========================================================================== */
+#app-root #btn-claim-offline-double {
+  gap: 6px;
+  padding: 10px 8px !important;
+  overflow: hidden;
+}
+
 #app-root #btn-claim-offline-double > span {
   font-size: 12px !important;
-  padding: 2px 6px !important;
+  padding: 0 !important;
   line-height: 1.1;
+}
+
+#app-root #btn-claim-offline-double .ad-badge-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+}
+
+#app-root #btn-claim-offline-double .ad-badge-inline svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+  max-width: 12px;
+  max-height: 12px;
+}
+
+#app-root #btn-claim-offline-double .ad-badge-inline svg rect,
+#app-root #btn-claim-offline-double .ad-badge-inline svg polygon {
+  fill: #ffffff !important;
+  stroke: none !important;
+}
+
+#app-root #btn-claim-offline-double .ad-badge-inline svg polygon:last-of-type {
+  fill: rgba(0, 0, 0, 0.55) !important;
+}
+
+#app-root #btn-claim-offline-double .offline-double-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 12.5px !important;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+#app-root #btn-claim-offline-double .offline-ad-badge {
+  flex: 0 0 auto;
+  font-size: 9.5px !important;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  padding: 3px 6px !important;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  line-height: 1;
+  white-space: nowrap;
+  align-self: center;
+}
+
+/* Тост о рекламе поверх открытой модалки офлайн-дохода
+   (.modal-backdrop 100, .toast-card 60 — без подъёма тост был бы под шторкой). */
+#app-root .toast-card.ad-alert {
+  z-index: 150;
+}
+
+/* Иконки достижений/паспорта: снимаем серую заглушку только у новых цветных
+   глифов, чтобы в закрытом состоянии силуэт всё равно читался. */
+#app-root .achievement-item .ach-icon svg {
+  display: block;
+}
+
+#app-root .passport-card-icon svg {
+  display: block;
 }
 
 

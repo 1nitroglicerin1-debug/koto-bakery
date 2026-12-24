@@ -513,9 +513,10 @@
           <span id="offline-cookies-amount" style="font-size: 1.35rem; font-weight: 900; color: var(--color-primary);">0</span>
         </div>
         <div style="display: flex; flex-direction: column; gap: 7px;">
-          <button id="btn-claim-offline-double" style="position: relative; background: linear-gradient(135deg, var(--color-accent-mint), #258f64); color: #fff; border: none; padding: 10px; border-radius: var(--radius-md); font-weight: 900; font-size: 0.86rem; cursor: pointer;">
-            <span style="position: absolute; top: -5px; right: 10px; background: var(--color-accent-gold); color: #fff; font-size: 0.58rem; font-weight: 900; padding: 2px 4px; border-radius: 4px;" data-i18n="offline.bonus">BONUS</span>
-            <span data-i18n="offline.claimDouble">Claim double baking</span> (<span id="offline-double-amount">0</span>)
+          <button id="btn-claim-offline-double" style="position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: nowrap; background: linear-gradient(135deg, var(--color-accent-mint), #258f64); color: #fff; border: none; padding: 10px; border-radius: var(--radius-md); font-weight: 900; font-size: 0.86rem; cursor: pointer;">
+            <span class="ad-badge-inline"><span data-icon="video_cam" data-size="13"></span></span>
+            <span class="offline-double-text"><span data-i18n="offline.claimDouble">Claim double baking</span> (<span id="offline-double-amount">0</span>)</span>
+            <span class="offline-ad-badge" data-i18n="offline.adBadge">AD</span>
           </button>
           <button id="btn-claim-offline-base" style="background: transparent; border: 1.5px solid var(--color-border); color: var(--color-text-muted); padding: 8px; border-radius: var(--radius-md); font-weight: 800; font-size: 0.82rem; cursor: pointer;" data-i18n="offline.claimBase">Claim as is</button>
         </div>

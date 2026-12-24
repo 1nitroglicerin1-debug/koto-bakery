@@ -99,6 +99,22 @@ function getSvgIcon(name, size = 16) {
       return `<svg ${s}><circle cx="12" cy="12" r="9.5" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/><path d="M12 2.5L12 21.5M2.5 12L21.5 12M5.3 5.3L18.7 18.7M5.3 18.7L18.7 5.3" stroke="#fff7ed" stroke-width="1.3"/><circle cx="12" cy="12" r="3" fill="#ea580c" stroke="#fff7ed" stroke-width="1.2"/></svg>`;
     case 'timelapse':
       return `<svg ${s}><circle cx="12" cy="12" r="9" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M12 7V12L15 14.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#ffffff"/></svg>`;
+    /* Патч 3.2.10: контрастные часы для СВЕТЛЫХ подложек (карточка «Пассивный
+       доход» в Паспорте, достижение «Скоростной заквас»). Белый timelapse на
+       кремовом #fbeede и на светлом чипе достижений давал контраст ~1.1:1 —
+       циферблат просто исчезал. Здесь тёмно-коричневый контур #3f2a12 и янтарные
+       метки. На тёмной теме (#app-root.theme-dark) светлый циферблат #fff7e6
+       читается как ярлык на тёмном стекле. Исходный белый 'timelapse' оставлен
+       без изменений — им пользуются цветные кнопки (#btn-timelapse-boost). */
+    case 'clock_dark':
+      return `<svg ${s}><circle cx="12" cy="12" r="9" fill="#fff7e6" stroke="#3f2a12" stroke-width="2"/><path d="M12 3.2V5.4M12 18.6V20.8M3.2 12H5.4M18.6 12H20.8" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/><path d="M12 6.6V12L15.6 14.3" stroke="#3f2a12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="12" cy="12" r="1.7" fill="#d97706"/></svg>`;
+    /* Патч 3.2.10: тематические иконки достижений вместо звёзд-заглушек */
+    case 'cookie_stack':
+      return `<svg ${s}><ellipse cx="12" cy="19.2" rx="9" ry="3.1" fill="#c2822f" stroke="#7c4a12" stroke-width="1.1"/><ellipse cx="12" cy="15.6" rx="9" ry="3.1" fill="#dda244" stroke="#7c4a12" stroke-width="1.1"/><ellipse cx="12" cy="12" rx="9" ry="3.1" fill="#f0c04d" stroke="#7c4a12" stroke-width="1.1"/><circle cx="9.2" cy="11.4" r="1.1" fill="#5c2e0b"/><circle cx="13.6" cy="12.5" r="1" fill="#5c2e0b"/><circle cx="11.2" cy="16.2" r="1" fill="#5c2e0b"/><circle cx="15.4" cy="16.8" r="0.9" fill="#5c2e0b"/><path d="M19.4 3.4L20.3 5.5L22.4 6.4L20.3 7.3L19.4 9.4L18.5 7.3L16.4 6.4L18.5 5.5Z" fill="#fbbf24" stroke="#a16207" stroke-width="0.9" stroke-linejoin="round"/></svg>`;
+    case 'baker_team':
+      return `<svg ${s}><path d="M2.4 9.8C1.3 9.8 0.7 8.7 1.1 7.4C0.7 6 2.3 5 3.5 5.7C4.3 4.4 6.3 4.4 7.1 5.7C8.3 5 9.9 6 9.5 7.4C9.9 8.7 9.3 9.8 8.2 9.8Z" fill="#fef3c7" stroke="#7c3f0d" stroke-width="1.1" stroke-linejoin="round"/><rect x="2.7" y="9.8" width="4.7" height="3.4" rx="1" fill="#fbbf24" stroke="#7c3f0d" stroke-width="1.1"/><path d="M12.7 15.2C11.4 15.2 10.7 14 11.2 12.6C10.7 11.1 12.4 10 13.7 10.7C14.5 9.3 16.7 9.3 17.5 10.7C18.8 10 20.5 11.1 20 12.6C20.5 14 19.8 15.2 18.5 15.2Z" fill="#fef3c7" stroke="#7c3f0d" stroke-width="1.1" stroke-linejoin="round"/><rect x="12.7" y="15.2" width="5.4" height="3.4" rx="1" fill="#fbbf24" stroke="#7c3f0d" stroke-width="1.1"/><path d="M4.2 16.6H9.4" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><path d="M13.6 21H20" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    case 'bakery_shop':
+      return `<svg ${s}><rect x="4" y="10.6" width="16" height="9.4" rx="1.6" fill="#fde68a" stroke="#8a3f0c" stroke-width="1.1"/><path d="M2.6 10.6L4.3 5.2H19.7L21.4 10.6Z" fill="#f97316" stroke="#8a3f0c" stroke-width="1.1" stroke-linejoin="round"/><path d="M7.6 5.6L6.6 10.2M12 5.6V10.2M16.4 5.6L17.4 10.2" stroke="#fed7aa" stroke-width="1.4" stroke-linecap="round"/><rect x="6.4" y="13" width="5.2" height="4.4" rx="1" fill="#bfdbfe" stroke="#8a3f0c" stroke-width="1"/><rect x="13.8" y="13.4" width="4.2" height="6.6" rx="1" fill="#a16207" stroke="#8a3f0c" stroke-width="1"/><circle cx="15.2" cy="16.9" r="0.7" fill="#fde68a"/></svg>`;
     case 'video_cam':
       return `<svg ${s}><rect x="3" y="6" width="12" height="12" rx="2.5" fill="#10b981" stroke="#047857" stroke-width="1.2"/><polygon points="16,10 21,7 21,17 16,14" fill="#10b981" stroke="#047857" stroke-width="1.2"/><polygon points="8,9.5 12,12 8,14.5" fill="#ffffff"/></svg>`;
     default:

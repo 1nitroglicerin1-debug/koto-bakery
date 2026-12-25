@@ -2963,10 +2963,12 @@ html, body {
 }
 .purr-combo-bar-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
   border-radius: 6px;
   background: linear-gradient(90deg, #ff9a62, #ff5e62, #ff2f92);
-  transition: width 0.15s ease;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
 }
 .purr-combo-label {
   font-size: 0.62rem;

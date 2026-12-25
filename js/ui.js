@@ -115,8 +115,11 @@
       let currentBatchMode = '1';
       let autoClickAccumulator = 0;
       let purrComboValue = 0;
-      let purrComboLastDecay = 0;
       let purrComboTapTimes = [];
+      let purrComboGraceLeft = 0;
+      let purrComboVisual = 0;
+      let purrSpeedMult = 1;
+      let purrComboLastLabelText = '';
       let ultraBakeActive = false;
       let ultraBakeRemaining = 0;
       const purrComboFillEl = document.getElementById('purr-combo-fill');
@@ -1750,35 +1753,90 @@
       });
 
 
-      function registerPurrTap() {
-        if (purrComboTapTimes === null) return;
-        const now = performance.now();
-        purrComboTapTimes.push(now);
-        // держим только последнюю секунду
-        while (purrComboTapTimes.length && now - purrComboTapTimes[0] > 1000) purrComboTapTimes.shift();
-        // если больше 4 кликов/сек — комбо растёт
-        if (purrComboTapTimes.length > 4 && !ultraBakeActive) {
-          purrComboValue = Math.min(100, purrComboValue + 12);
-          updatePurrComboUI();
-          if (purrComboValue >= 100) startUltraBake();
-        }
+      /* === Мур-комбо / Ультра-Выпечка (Патч 3.2.11) ===
+         Каждый клик даёт прогресс (порог спама убран), скорость серии плавно
+         поднимает множитель набора до x2.8, после клика 1.0 с полоска не убывает,
+         а рендер идёт только через transform: scaleX в requestAnimationFrame. */
+      const PURR_BASE_GAIN = 6.5;        // % за один клик при спокойном темпе (~1 клик/сек)
+      const PURR_TAP_WINDOW = 1200;      // мс: скользящее окно подсчёта темпа кликов
+      const PURR_MAX_SPEED_MULT = 2.8;   // потолок ускорения набора
+      const PURR_GRACE_SEC = 1.0;        // сек после клика, когда полоска не убывает
+      const PURR_DECAY_PER_SEC = 8;      // %/сек: плавный спад после grace-периода
+      const PURR_ULTRA_DURATION = 10;    // сек: длительность Ультра-Выпечки
+
+      /* Целевая скорость набора по числу кликов за последние 1.2 сек: 1.0 → 2.8 */
+      function getPurrSpeedTarget(now) {
+        while (purrComboTapTimes.length && now - purrComboTapTimes[0] > PURR_TAP_WINDOW) purrComboTapTimes.shift();
+        const cnt = purrComboTapTimes.length;
+        if (cnt <= 1) return 1;
+        const k = Math.min(1, (cnt - 1) / 9);
+        return 1 + k * (PURR_MAX_SPEED_MULT - 1);
       }
 
+      function registerPurrTap() {
+        if (ultraBakeActive) return;
+        const now = performance.now();
+        purrComboTapTimes.push(now);
+        const targetMult = getPurrSpeedTarget(now);
+        purrSpeedMult += (targetMult - purrSpeedMult) * 0.6;
+        if (purrSpeedMult < 1) purrSpeedMult = 1;
+        const gain = PURR_BASE_GAIN * purrSpeedMult;
+        purrComboGraceLeft = PURR_GRACE_SEC;
+        purrComboValue = Math.min(100, purrComboValue + gain);
+        updatePurrComboUI();
+        if (purrComboValue >= 100) startUltraBake();
+      }
+
+      /* Подпись и класс: пишем в DOM только при реальном изменении текста */
       function updatePurrComboUI() {
-        if (purrComboFillEl) purrComboFillEl.style.width = purrComboValue + '%';
         if (purrComboLabelEl) {
-          purrComboLabelEl.textContent = ultraBakeActive
+          const text = ultraBakeActive
             ? TT('purr.ultraLabel', 'Ultra Bake') + ' ' + Math.ceil(ultraBakeRemaining) + TT('common.sec', 's')
             : (purrComboValue > 0 ? (TT('purr.label', 'Purr Combo') + ' ' + Math.round(purrComboValue) + '%') : TT('purr.label', 'Purr Combo'));
+          if (text !== purrComboLastLabelText) {
+            purrComboLastLabelText = text;
+            purrComboLabelEl.textContent = text;
+          }
         }
         if (purrComboWrapEl) purrComboWrapEl.classList.toggle('ultra', ultraBakeActive);
+        if (purrComboFillEl) purrComboFillEl.style.transform = 'scaleX(' + (purrComboVisual / 100).toFixed(4) + ')';
+      }
+
+      /* Покадровое обновление: grace → спад → плавный визуал (нулевое дёрганье) */
+      function updatePurrCombo(dt) {
+        if (ultraBakeActive) {
+          ultraBakeRemaining -= dt;
+          if (ultraBakeRemaining <= 0) endUltraBake();
+        } else {
+          if (purrComboGraceLeft > 0) {
+            purrComboGraceLeft = Math.max(0, purrComboGraceLeft - dt);
+          } else if (purrComboValue > 0) {
+            purrComboValue = Math.max(0, purrComboValue - PURR_DECAY_PER_SEC * dt);
+          }
+          if (purrSpeedMult > 1) {
+            const targetMult = getPurrSpeedTarget(performance.now());
+            purrSpeedMult += (targetMult - purrSpeedMult) * Math.min(1, dt * 4);
+            if (purrSpeedMult < 1.001) purrSpeedMult = 1;
+          }
+        }
+
+        const target = ultraBakeActive
+          ? Math.max(0, Math.min(1, ultraBakeRemaining / PURR_ULTRA_DURATION)) * 100
+          : purrComboValue;
+        purrComboVisual += (target - purrComboVisual) * Math.min(1, dt * 14);
+        if (Math.abs(target - purrComboVisual) < 0.05) purrComboVisual = target;
+        if (purrComboFillEl) purrComboFillEl.style.transform = 'scaleX(' + (purrComboVisual / 100).toFixed(4) + ')';
+        updatePurrComboUI();
       }
 
       function startUltraBake() {
         ultraBakeActive = true;
-        ultraBakeRemaining = 10;
+        ultraBakeRemaining = PURR_ULTRA_DURATION;
         window.__kotoUltraMult = 2;
         purrComboValue = 100;
+        purrComboGraceLeft = 0;
+        purrComboTapTimes = [];
+        purrSpeedMult = 1;
         document.body.classList.add('ultra-bake');
         if (SoundFX && SoundFX.setTempo) SoundFX.setTempo(85);
         if (SoundFX && SoundFX.playClick) SoundFX.playClick(state.settings?.soundMuted);
@@ -1792,6 +1850,8 @@
         window.__kotoUltraMult = 1;
         purrComboValue = 0;
         purrComboTapTimes = [];
+        purrSpeedMult = 1;
+        purrComboGraceLeft = 0;
         document.body.classList.remove('ultra-bake');
         if (SoundFX && SoundFX.resetTempo) SoundFX.resetTempo();
         updatePurrComboUI();
@@ -2948,15 +3008,8 @@
           state.boosts.feverProgress = 0;
         }
 
-        // Мур-комбо: затухание и таймер ультра-выпечки
-        if (ultraBakeActive) {
-          ultraBakeRemaining -= dt;
-          if (ultraBakeRemaining <= 0) endUltraBake();
-          else updatePurrComboUI();
-        } else if (purrComboValue > 0) {
-          purrComboValue = Math.max(0, purrComboValue - dt * 8);
-          updatePurrComboUI();
-        }
+        // Мур-комбо: набор, grace-период, плавное затухание, таймер Ультра-Выпечки
+        updatePurrCombo(dt);
 
         // Перк «Авто-булочник»: автоматический клик по коту
         const autoClickRate = (typeof getAutoClickRate === 'function') ? getAutoClickRate(state) : 0;

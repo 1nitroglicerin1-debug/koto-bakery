@@ -144,7 +144,7 @@
 
       // Center x/y and square size in the normalized 384px cat frame.
       const anchors = {
-        chef_hat_1: [192, 62, 155], chef_hat_2: [192, 58, 124],
+        chef_hat_1: [192, 79, 148], chef_hat_2: [192, 58, 124],
         beret_royal: [184, 67, 176], gold_crown: [192, 64, 140],
         cyber_visor: [192, 151, 172], glasses_cool: [192, 152, 177],
         astral_halo: [192, 33, 166], red_bow: [253, 95, 98],
@@ -659,6 +659,8 @@
       const btnSpinWheel = document.getElementById('btn-spin-wheel');
       const spinWheelBtnText = document.getElementById('spin-wheel-btn-text');
       const wheelCanvas = document.getElementById('fortune-wheel-canvas');
+      const wheelCap = new Image();
+      wheelCap.onload = drawFortuneWheel;
 
       /* Патч 3.2: секторы хранят КЛЮЧ (labelKey), а не закешированный текст.
          Раньше здесь стояло TT(...) — он вычислялся один раз при загрузке скрипта,
@@ -689,6 +691,8 @@
         const numSectors = WHEEL_SECTORS.length;
         const arc = (2 * Math.PI) / numSectors;
         const r = wheelCanvas.width / 2;
+        const capRadius = r * 0.17;
+        const labelWidth = r - 26 - capRadius - 6;
 
         ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
 
@@ -722,23 +726,23 @@
             // Переворачиваем текст на 180° в левой половине, чтобы надписи не были вверх ногами
             ctx.rotate(Math.PI);
             ctx.textAlign = 'left';
-            ctx.fillText(liveLabel, -r + 26, 8);
+            ctx.fillText(liveLabel, -r + 26, 8, labelWidth);
           } else {
             ctx.textAlign = 'right';
-            ctx.fillText(liveLabel, r - 26, 8);
+            ctx.fillText(liveLabel, r - 26, 8, labelWidth);
           }
 
           ctx.restore();
         }
 
-        // Центр барабана
-        ctx.beginPath();
-        ctx.fillStyle = '#ea580c';
-        ctx.arc(r, r, 28, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 4;
-        ctx.stroke();
+        if (wheelCap.complete && wheelCap.naturalWidth) {
+          ctx.drawImage(wheelCap, r - capRadius, r - capRadius, capRadius * 2, capRadius * 2);
+        } else {
+          ctx.beginPath();
+          ctx.fillStyle = '#b77530';
+          ctx.arc(r, r, capRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       function updateWheelBtnState() {
@@ -919,6 +923,7 @@
 
       if (btnOpenWheel) {
         btnOpenWheel.addEventListener('click', () => {
+          setSource(wheelCap, artUrl('ui', 'wheel_center_cap'));
           drawFortuneWheel();
           updateWheelBtnState();
           setSource(modalWheel.querySelector('.wheel-arrow-pointer'), artUrl('objects', 'wheel_pointer'));

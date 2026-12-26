@@ -388,5 +388,25 @@
     "width": 72,
     "height": 116,
     "bytes": 4358
+  },
+  "assets/ui/wheel_center_cap.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 10606
+  },
+  "assets/ui/btn_treasure.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5740
+  },
+  "assets/ui/tutorial_hand.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 6484
+  },
+  "assets/ui/btn_timelapse.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5776
   }
 }

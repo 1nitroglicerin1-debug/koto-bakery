@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path(os.environ["TEMP"]) / "astra_bakery_art"
+OUT = Path(os.environ["TEMP"]) / "astra_bakery_fix2"
 SDK = b"""
 window.sdkEvents = {};
 window.YaGames = {init: async () => ({
@@ -68,6 +68,17 @@ def run(browser, server, w, h, lang):
     page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
     page.add_init_script("""
       window.sectors = [];
+      const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
+        const result = drawImage.call(this, image, ...args);
+        if (this.canvas.id === 'fortune-wheel-canvas' &&
+            image.src.includes('/wheel_center_cap.webp')) {
+          const [x, y, w, h] = args;
+          window.capCentered = Math.abs(x + w/2 - this.canvas.width/2) < 0.1 &&
+                               Math.abs(y + h/2 - this.canvas.height/2) < 0.1;
+        }
+        return result;
+      };
       const draw = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function(text, ...rest) {
         if (this.canvas.id === 'fortune-wheel-canvas') sectors.push(text);
@@ -81,6 +92,17 @@ def run(browser, server, w, h, lang):
           cards: document.querySelectorAll('.generator-card').length};
       });
     """)
+
+    def zone(label, selector):
+        bounds = page.eval_on_selector_all(selector, """nodes => {
+          const rects = nodes.map(n => n.getBoundingClientRect());
+          const x = Math.max(0, Math.floor(Math.min(...rects.map(r => r.left))) - 7);
+          const y = Math.max(0, Math.floor(Math.min(...rects.map(r => r.top))) - 7);
+          return {x, y,
+            width: Math.min(innerWidth, Math.ceil(Math.max(...rects.map(r => r.right))) + 7) - x,
+            height: Math.min(innerHeight, Math.ceil(Math.max(...rects.map(r => r.bottom))) + 7) - y};
+        }""")
+        page.screenshot(path=OUT / f"{name}-zone-{label}.png", clip=bounds, animations="disabled")
 
     def check(view):
         page.wait_for_function("""Array.from(document.images).filter(i => i.getAttribute('src'))
@@ -106,12 +128,28 @@ def run(browser, server, w, h, lang):
         page.wait_for_function("""performance.getEntriesByType('resource').some(
               r => r.name.includes('/bg/bg_loc_0.webp'))""")
         check("start")
+        assert page.locator("#currency-tutorial-hand").is_visible()
+        assert page.evaluate("""() => {
+          const cap = document.querySelector('#cat-head-layer');
+          const body = document.querySelector('#cat-eyes-awake');
+          const badges = [...document.querySelectorAll('.widget-caption')];
+          return cap.offsetParent === body.offsetParent && badges.length === 2 &&
+            badges.every(el => el.getBoundingClientRect().right <= innerWidth &&
+              el.scrollWidth <= el.clientWidth + 1);
+        }""")
+        zone("currencies", ".top-bar-currencies, #currency-tutorial-hand")
+        zone("actions", ".top-bar-actions")
+        zone("cat", "#fever-wrapper")
+        zone("widgets", ".side-widgets-stack, .widget-caption")
         assert server.pending.is_set() and not page.evaluate("!!window.YaGames")
         initial = set(requests) - {"sdk.js"}
         art = {p for p in initial if p.endswith(".webp")}
         assert {p for p in art if "/bg/" in p} == {"assets/bg/bg_loc_0.webp"}
         assert not any("/shop/" in p or "/perks/" in p or "/objects/" in p for p in art)
         assert {p for p in art if "/wardrobe/" in p} == {"assets/wardrobe/chef_hat_1.webp"}
+        assert {"assets/ui/" + s + ".webp" for s in
+                ("btn_treasure", "btn_timelapse", "tutorial_hand")} <= art
+        assert "assets/ui/wheel_center_cap.webp" not in art
         assert page.evaluate("STORAGE_KEY") == "koto_bakery_standalone_v52"
         page.evaluate("""() => {
           state.settings.soundMuted = state.settings.musicMuted = true;
@@ -124,6 +162,10 @@ def run(browser, server, w, h, lang):
         assert not requests[start_count:], requests[start_count:]
         server.release.set()
         page.wait_for_function("window.sdkReady === 1")
+        page.click(".currency-badge.yarn")
+        page.wait_for_selector("#currency-tutorial-hand", state="hidden")
+        page.click("#btn-close-currencies-guide")
+        assert page.evaluate("state.tutorials.currenciesSeen")
         page.evaluate("sdkEvents.game_api_pause()")
         assert page.evaluate("PauseManager.isPaused()")
         page.evaluate("sdkEvents.game_api_resume()")
@@ -162,7 +204,9 @@ def run(browser, server, w, h, lang):
         page.click("#btn-open-wheel")
         page.wait_for_function("PauseManager.hasBlockingModal")
         assert page.evaluate("sectors.slice(-8).every((v,i)=>v===I18N.t('wheel.s'+(i+1))) && sectors.length>=8")
+        page.wait_for_function("window.capCentered")
         check("wheel")
+        zone("wheel", ".wheel-modal-card")
         assert page.evaluate("""['.wheel-frame','.wheel-arrow-pointer'].every(s =>
           document.querySelector(s).naturalWidth > 0)""")
         page.click("#btn-spin-wheel")
@@ -177,6 +221,7 @@ def run(browser, server, w, h, lang):
         assert page.evaluate("""state.meta.wardrobe.selectedSkin === 'ginger' &&
           state.meta.wardrobe.equippedNeck === 'bell_collar' && state.boosts.lastFreeWheelSpinTime > 0""")
         check("restored")
+        assert page.locator("#currency-tutorial-hand").is_hidden()
         if w == 1280 and lang == "ru":
             for i in range(1, 6):
                 page.evaluate("""i => {

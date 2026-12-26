@@ -11,9 +11,9 @@
   <!-- Патч 3.2.12: единый query-версионный суффикс у ВСЕЙ локальной статики.
        После обновления ZIP превью Яндекса/CDN не смешивает старые css/js с новыми.
        При следующей правке статики поднять число сразу у всех ссылок. -->
-  <link rel="stylesheet" href="css/styles.css?v=20261226a">
-  <link rel="stylesheet" href="css/polish.css?v=20261226a">
-  <link rel="stylesheet" href="css/art.css?v=20261226a">
+  <link rel="stylesheet" href="css/styles.css?v=20261226b">
+  <link rel="stylesheet" href="css/polish.css?v=20261226b">
+  <link rel="stylesheet" href="css/art.css?v=20261226b">
 </head>
 <body data-i18n-doc-title="meta.title">
   <div id="app-root" class="app-container theme-bakery-0">
@@ -181,25 +181,18 @@
     <header class="top-bar">
       <div class="top-bar-currencies">
         <div class="currency-badge stars" title="Michelin Stars" data-i18n-title="cur.stars">
-          <img class="art-icon" src="assets/ui/star.webp?v=20261226a" width="20" height="20" alt="">
+          <img class="art-icon" src="assets/ui/star.webp?v=20261226b" width="20" height="20" alt="">
           <span id="stars-display">0</span>
         </div>
         <div class="currency-badge fish" title="Golden Fish" data-i18n-title="cur.fish">
-          <img class="art-icon" src="assets/ui/fish.webp?v=20261226a" width="20" height="20" alt="">
+          <img class="art-icon" src="assets/ui/fish.webp?v=20261226b" width="20" height="20" alt="">
           <span id="fish-display">0</span>
         </div>
         <div class="currency-badge yarn" title="Yarn Balls" data-i18n-title="cur.yarn">
-          <img class="art-icon" src="assets/ui/yarn.webp?v=20261226a" width="20" height="20" alt="">
+          <img class="art-icon" src="assets/ui/yarn.webp?v=20261226b" width="20" height="20" alt="">
           <span id="yarn-display">0</span>
         </div>
-        <svg id="currency-tutorial-hand" class="tutorial-finger-pointer hidden" width="34" height="34" viewBox="0 0 24 24" fill="none">
-          <!-- Замкнутый внешний силуэт оригинальной руки без паразитной линии отсечения -->
-          <path d="M9 11V4.5C9 3.67 9.67 3 10.5 3C11.33 3 12 3.67 12 4.5V7.5C12 6.67 12.67 6 13.5 6C14.33 6 15 6.67 15 7.5V8.5C15 7.67 15.67 7 16.5 7C17.33 7 18 7.67 18 8.5V10C18 9.17 18.67 8.5 19.5 8.5C20.33 8.5 21 9.17 21 10V15C21 18.31 18.31 21 15 21H12C9.5 21 7.2 19.5 6.2 17.2L4.3 12.8C3.9 11.9 4.3 10.9 5.2 10.5C6.1 10.1 7.1 10.5 7.5 11.4L9 14.5V11Z" 
-                fill="#FFFFFF" stroke="#3D1E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Исходные внутренние линии разделения пальцев без заливки -->
-          <path d="M12 10.5V7.5M15 11V8.5M18 12V10" 
-                stroke="#3D1E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <img id="currency-tutorial-hand" class="tutorial-finger-pointer hidden" src="assets/ui/tutorial_hand.webp?v=20261226b" width="38" height="38" alt="">
       </div>
 
       <div class="main-cookies-wrap">
@@ -214,13 +207,13 @@
 
             <div class="top-bar-actions">
         <button id="btn-open-achievements" class="icon-button" title="Achievements" data-i18n-title="btn.achievements">
-          <img class="art-icon" src="assets/ui/trophy.webp?v=20261226a" width="25" height="25" alt="">
+          <img class="art-icon" src="assets/ui/trophy.webp?v=20261226b" width="25" height="25" alt="">
         </button>
         <button id="btn-open-settings" class="icon-button" title="Settings" data-i18n-title="btn.settings">
-          <img class="art-icon" src="assets/ui/settings.webp?v=20261226a" width="25" height="25" alt="">
+          <img class="art-icon" src="assets/ui/settings.webp?v=20261226b" width="25" height="25" alt="">
         </button>
         <button id="btn-open-wheel" class="icon-button" title="Cat Wheel" data-i18n-title="btn.wheel">
-          <img class="art-icon" src="assets/ui/wheel.webp?v=20261226a" width="27" height="27" alt="">
+          <img class="art-icon" src="assets/ui/wheel.webp?v=20261226b" width="27" height="27" alt="">
           <div id="wheel-badge-dot" class="wheel-alert-dot"></div>
         </button>
       </div>
@@ -252,14 +245,19 @@
     <!-- Боковой стек виджетов у правого края экрана -->
     <aside class="side-widgets-stack">
       <button id="btn-timelapse-boost" class="side-widget-btn blue" title="Instant timelapse (+2 hours of baking for watching an ad)" data-i18n-title="boost.timelapseTitle">
-        <img class="art-icon" src="assets/ui/timelapse.webp?v=20261226a" width="24" height="24" alt="">
-        <span class="ad-badge-video side"><span data-icon="video_cam" data-size="12"></span></span>
-        <span id="timelapse-btn-label" class="side-widget-label" data-i18n="boost.timelapseLabel">+2h</span>
+        <img class="art-icon" src="assets/ui/btn_timelapse.webp?v=20261226b" width="48" height="48" alt="">
+        <span class="widget-caption">
+          <span class="ad-badge-video" data-icon="video_cam" data-size="12"></span>
+          <span id="timelapse-btn-label" class="side-widget-label" data-i18n="boost.timelapseLabel">+2h</span>
+        </span>
       </button>
 
       <button id="btn-summon-spawner" class="side-widget-btn orange" title="Summon treasure (Parcel / Golden Fish)" data-i18n-title="boost.summonTitle">
-        <span data-icon="video_cam" data-size="18"></span>
-        <span class="side-widget-label" data-i18n="boost.summonLabel">Loot</span>
+        <img class="art-icon" src="assets/ui/btn_treasure.webp?v=20261226b" width="48" height="48" alt="">
+        <span class="widget-caption">
+          <span class="ad-badge-video" data-icon="video_cam" data-size="12"></span>
+          <span class="side-widget-label" data-i18n="boost.summonLabel">Loot</span>
+        </span>
       </button>
     </aside>
     <!-- Основная зона выпечки -->
@@ -322,7 +320,7 @@
 
       <button id="btn-upgrade-click" class="click-upgrade-btn">
         <span class="btn-title"><span data-icon="paw" data-size="15"></span> <span data-i18n="click.pawLabel">Paw Lv.</span> <span id="click-level-val">1</span> <span id="click-power"></span></span>
-        <span class="btn-cost"><img class="art-icon" src="assets/ui/cookie.webp?v=20261226a" width="15" height="15" alt=""> <span id="click-cost-display">15</span></span>
+        <span class="btn-cost"><img class="art-icon" src="assets/ui/cookie.webp?v=20261226b" width="15" height="15" alt=""> <span id="click-cost-display">15</span></span>
       </button>
     </main>
     <!-- Нижняя панель управления -->
@@ -330,19 +328,19 @@
       <div class="panel-header">
         <nav class="tabs-nav">
           <button class="tab-btn active" data-tab="generators">
-            <img class="art-icon" src="assets/ui/croissant.webp?v=20261226a" width="21" height="21" alt="">
+            <img class="art-icon" src="assets/ui/croissant.webp?v=20261226b" width="21" height="21" alt="">
             <span data-i18n="menu.generators">Bakers</span>
           </button>
           <button class="tab-btn" data-tab="prestige">
-            <img class="art-icon" src="assets/ui/star.webp?v=20261226a" width="18" height="18" alt="">
+            <img class="art-icon" src="assets/ui/star.webp?v=20261226b" width="18" height="18" alt="">
             <span data-i18n="menu.prestige">Branch</span>
           </button>
           <button class="tab-btn" data-tab="shop">
-            <img class="art-icon" src="assets/ui/fish.webp?v=20261226a" width="18" height="18" alt="">
+            <img class="art-icon" src="assets/ui/fish.webp?v=20261226b" width="18" height="18" alt="">
             <span data-i18n="menu.shop">Shop</span>
           </button>
           <button class="tab-btn" data-tab="wardrobe">
-            <img class="art-icon" src="assets/ui/yarn.webp?v=20261226a" width="18" height="18" alt="">
+            <img class="art-icon" src="assets/ui/yarn.webp?v=20261226b" width="18" height="18" alt="">
             <span data-i18n="menu.wardrobe">Wardrobe</span>
           </button>
         </nav>
@@ -375,7 +373,7 @@
       <div class="wheel-modal-card">
         <div class="modal-header-row" style="width: 100%; margin-bottom: 2px;">
           <div class="modal-title-wrap">
-            <img class="art-icon" src="assets/ui/wheel.webp?v=20261226a" width="24" height="24" alt="">
+            <img class="art-icon" src="assets/ui/wheel.webp?v=20261226b" width="32" height="32" alt="">
             <span style="font-size: 1.05rem;" data-i18n="wheel.title">Cat Wheel</span>
           </div>
           <button id="btn-close-wheel" class="btn-close-modal">✕</button>
@@ -573,12 +571,12 @@
   </div>
 
   <!-- Игровые скрипты: строгий порядок зависимостей -->
-  <script defer src="js/i18n.js?v=20261226a"></script>
-  <script defer src="js/icons.js?v=20261226a"></script>
-  <script defer src="js/config.js?v=20261226a"></script>
-  <script defer src="js/sound.js?v=20261226a"></script>
-  <script defer src="js/state.js?v=20261226a"></script>
-  <script defer src="js/game.js?v=20261226a"></script>
-  <script defer src="js/ui.js?v=20261226a"></script>
+  <script defer src="js/i18n.js?v=20261226b"></script>
+  <script defer src="js/icons.js?v=20261226b"></script>
+  <script defer src="js/config.js?v=20261226b"></script>
+  <script defer src="js/sound.js?v=20261226b"></script>
+  <script defer src="js/state.js?v=20261226b"></script>
+  <script defer src="js/game.js?v=20261226b"></script>
+  <script defer src="js/ui.js?v=20261226b"></script>
 </body>
 </html>

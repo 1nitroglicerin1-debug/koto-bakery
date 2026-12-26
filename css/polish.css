@@ -1823,25 +1823,11 @@
   color: #ffffff;
 }
 
-/* Боковой виджет: чип вынесен в угол кнопки и НЕ налезает на иконку часов */
-.side-widget-btn {
-  position: relative;
-}
-
-.side-widget-btn .ad-badge-video.side {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 15px;
-  height: 15px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-.side-widget-btn .ad-badge-video.side svg {
-  width: 10px;
-  height: 10px;
+/* Keep the video mark next to the reward, clear of the painted button. */
+.side-widget-btn .ad-badge-video {
+  width: 12px;
+  height: 12px;
+  background: transparent;
 }
 
 /* Бейдж скрыт только на кулдауне +2ч: там клик по кнопке вообще не обрабатывается

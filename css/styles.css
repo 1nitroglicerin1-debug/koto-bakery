@@ -595,24 +595,22 @@ html, body {
     }
 
     .tutorial-finger-pointer {
-  position: absolute;
-  left: 30px;
-  top: 80px;
-  z-index: 150;
-  pointer-events: none;
-  transform-origin: top left;
-  animation: fingerTapDiagonal 1s infinite alternate ease-in-out;
-}
-
-
+      position: absolute;
+      left: min(42px, 100% - 10px);
+      top: calc(100% - 4px);
+      z-index: 150;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 2px #4e291989);
+      animation: fingerTapDiagonal 0.8s infinite alternate ease-in-out;
+    }
 
     .tutorial-finger-pointer.hidden {
       display: none !important;
     }
 
     @keyframes fingerTapDiagonal {
-      0% { transform: translate(6px, 6px) rotate(-15deg); }
-      100% { transform: translate(0px, 0px) rotate(-22deg); }
+      from { transform: translate(4px, 5px); }
+      to { transform: translate(-2px, -2px); }
     }
 
     .currency-badge {

@@ -380,7 +380,7 @@
             <img class="art-icon" src="assets/ui/wheel.webp?v=20261226d" width="32" height="32" alt="">
             <span data-i18n="wheel.title">Cat Wheel</span>
           </h2>
-          <button id="btn-close-wheel" aria-label="Close" data-i18n-aria="wheel.close"></button>
+          <button id="btn-close-wheel" aria-label="Close" data-i18n-aria="wheel.close"><span class="sr-only" data-i18n="wheel.close">Close</span></button>
         </header>
 
         <p class="wheel-subtitle" data-i18n="wheel.subtitle">Spin the wheel and grab super bonuses for the kitchen!</p>
@@ -527,9 +527,9 @@
               <span id="sound-icon-indicator">
                 <span data-icon="sound_on" data-size="18"></span>
               </span>
-              <span data-i18n="settings.sfx">Sound effects</span>
+              <span id="label-toggle-sound" data-i18n="settings.sfx">Sound effects</span>
             </span>
-            <button id="btn-toggle-sound" class="toggle-btn" data-i18n="common.on">ON</button>
+            <button id="btn-toggle-sound" class="toggle-btn" type="button" aria-labelledby="label-toggle-sound" data-i18n="common.on">ON</button>
           </div>
 
           <div class="settings-row">
@@ -537,17 +537,17 @@
               <span id="music-icon-indicator">
                 <span data-icon="music_on" data-size="18"></span>
               </span>
-              <span data-i18n="settings.music">Background music</span>
+              <span id="label-toggle-music" data-i18n="settings.music">Background music</span>
             </span>
-            <button id="btn-toggle-music" class="toggle-btn" data-i18n="common.on">ON</button>
+            <button id="btn-toggle-music" class="toggle-btn" type="button" aria-labelledby="label-toggle-music" data-i18n="common.on">ON</button>
           </div>
 
           <div class="settings-row">
             <span class="settings-label">
               <span><span data-icon="gear" data-size="18"></span></span>
-              <span data-i18n="settings.fullscreen">Fullscreen</span>
+              <span id="label-toggle-fullscreen" data-i18n="settings.fullscreen">Fullscreen</span>
             </span>
-            <button id="btn-toggle-fullscreen" class="toggle-btn" type="button" data-i18n="common.on">ON</button>
+            <button id="btn-toggle-fullscreen" class="toggle-btn" type="button" aria-labelledby="label-toggle-fullscreen" data-i18n="common.on">ON</button>
           </div>
 
           <div class="reset-danger-box">

@@ -129,6 +129,8 @@
       let activeTabId = 'generators';
       let activeWardrobeSlot = 'head';
       let toastTimeoutId = null;
+      /* Патч 5: единый заменяемый обработчик кнопки обучения (без утечки listener). */
+      let tutorialCloseHandler = null;
 
       function getCurrentLocationIndex(gameState) {
         const allTime = gameState.stats?.totalCookiesAllTime || 0;
@@ -235,6 +237,12 @@
       }
 
       function showTutorial(icon, title, text, btnText, onConfirm) {
+        /* Патч 5 (P2-6): снимаем прежний обработчик до навешивания нового —
+           повторный вызов больше не накапливает listener'ы на кнопке. */
+        if (tutorialCloseHandler) {
+          btnCloseTutorial.removeEventListener('click', tutorialCloseHandler);
+          tutorialCloseHandler = null;
+        }
         tutorialIcon.innerHTML = icon;
         tutorialTitle.innerHTML = title;
         tutorialText.innerHTML = text;
@@ -242,11 +250,25 @@
         tutorialModal.classList.remove('hidden');
 
         const handler = () => {
-          tutorialModal.classList.add('hidden');
+          if (tutorialCloseHandler === handler) tutorialCloseHandler = null;
           btnCloseTutorial.removeEventListener('click', handler);
+          tutorialModal.classList.add('hidden');
           if (onConfirm) onConfirm();
         };
+        tutorialCloseHandler = handler;
         btnCloseTutorial.addEventListener('click', handler);
+      }
+
+      /* Программное закрытие обучения (Escape / клик по подложке): тот же путь,
+         что и кнопка «Понятно!», чтобы onConfirm выполнился ровно один раз. */
+      function closeTutorialFromOutside() {
+        if (tutorialModal.classList.contains('hidden')) return true;
+        if (typeof tutorialCloseHandler === 'function') {
+          tutorialCloseHandler();
+        } else {
+          tutorialModal.classList.add('hidden');
+        }
+        return true;
       }
 
       function showGenericToast(icon, badge, title, rewardHtml) {
@@ -507,6 +529,7 @@
       }
 
       function handleCatStroke(clientX, clientY) {
+        if (window.PauseManager && window.PauseManager.isPaused()) return;
         if (activeCatMood !== 'pet' && activeCatMood !== 'scratch') return;
         if (!isPointerDownOnCat) return;
 
@@ -533,6 +556,9 @@
       }
 
       feverWrapper.addEventListener('pointerdown', (e) => {
+        /* Патч 5 (P1-1): на паузе (реклама, модалка, скрытая вкладка, blur)
+           клик по коту не должен начислять выпечку, Мур-комбо и Лихорадку. */
+        if (window.PauseManager && window.PauseManager.isPaused()) return;
         registerPurrTap();
         isPointerDownOnCat = true;
         lastPetMoveX = e.clientX;
@@ -2362,8 +2388,11 @@
           `;
 
           CAT_SKINS_CATALOG.forEach(skin => {
+            /* Патч 5 (P2-8): доступное имя кружку окраса сразу в разметке. */
+            const skinName = TT('skin.' + skin.id, skin.id);
             skinPillsHtml += `
-              <button class="skin-circle-btn" data-skin-id="${skin.id}"
+              <button class="skin-circle-btn" data-skin-id="${skin.id}" type="button"
+                      aria-label="${skinName}" title="${skinName}"
                       style="background: ${skin.color};"></button>
             `;
           });
@@ -2765,6 +2794,16 @@
 
       btnExecuteReset.addEventListener('click', () => {
         closeResetConfirm();
+        /* Патч 5 (P2-2): сброс во время Ультра-Выпечки не должен оставлять
+           x2 к клику, класс ultra-bake на body и ускоренный темп музыки. */
+        endUltraBake();
+        purrComboValue = 0;
+        purrComboVisual = 0;
+        purrSpeedMult = 1;
+        purrComboGraceLeft = 0;
+        purrComboTapTimes = [];
+        purrComboLastLabelText = '';
+        if (SoundFX && SoundFX.resetTempo) SoundFX.resetTempo();
         state = createInitialState();
         /* КРИТИЧНО: внешние ссылки (консоль, E2E) держат window.state → перепривязываем */
         window.state = state;
@@ -2940,9 +2979,12 @@
             if (el) modalObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
           });
       }
+      /* Патч 5 (P1-3): стартовая синхронизация — 7 шторок в разметке уже имеют
+         .hidden, поэтому сразу получаем aria-hidden + inert и 0 фокусируемых
+         элементов внутри скрытых модалок (наблюдатель срабатывает только на изменения). */
+      if (window.PauseManager) window.PauseManager.syncModalState();
 
-      window.addEventListener('blur', () => {
-        saveToLocal(state);
+      window.addEventListener('blur', () => {        saveToLocal(state);
         if (window.PauseManager) window.PauseManager.setWindowBlurred(true);
       });
 
@@ -2964,6 +3006,70 @@
           }
         }
       }, true);
+
+      /* Патч 5 (P1-2): Escape и клик по подложке закрывают верхнюю открытую шторку.
+         Офлайн-доход закрываем ТОЛЬКО через штатную кнопку «Забрать как есть»:
+         начисление выручки привязано к ней (btnClaimOfflineBase.onclick), и простое
+         снятие класса .hidden молча потеряло бы офлайн-выпечку. */
+      const MODAL_CLOSE_BY_BACKDROP = {
+        'settings-modal': () => document.getElementById('settings-modal')?.classList.add('hidden'),
+        'achievements-modal': () => document.getElementById('achievements-modal')?.classList.add('hidden'),
+        'modal-fortune-wheel': () => {
+          if (!isWheelSpinning) document.getElementById('modal-fortune-wheel')?.classList.add('hidden');
+        },
+        'currencies-guide-modal': () => document.getElementById('currencies-guide-modal')?.classList.add('hidden'),
+        'tutorial-modal': () => closeTutorialFromOutside(),
+        'offline-modal': () => {
+          if (window.isAdBusy && window.isAdBusy()) return;
+          if (typeof btnClaimOfflineBase.onclick === 'function') btnClaimOfflineBase.onclick();
+          else document.getElementById('offline-modal')?.classList.add('hidden');
+        },
+        /* Награда за посылку необратима — закрываем только по явной кнопке. */
+        'modal-box-reward': null
+      };
+
+      function closeTopModal() {
+        const ids = ['settings-modal', 'achievements-modal', 'modal-fortune-wheel',
+          'offline-modal', 'modal-box-reward', 'tutorial-modal', 'currencies-guide-modal'];
+        let top = null;
+        let topZ = -1;
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (!el || el.classList.contains('hidden')) continue;
+          const z = parseInt(window.getComputedStyle(el).zIndex, 10) || 0;
+          if (z >= topZ) { topZ = z; top = el; }
+        }
+        if (!top) return false;
+        const closer = MODAL_CLOSE_BY_BACKDROP[top.id];
+        if (!closer) return false;
+        closer();
+        return true;
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' && e.key !== 'Esc') return;
+        if (closeTopModal()) {
+          e.preventDefault();
+          try { if (window.PauseManager) window.PauseManager.syncModalState(); } catch (err) {}
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const backdrop = e.target && e.target.closest ? e.target.closest('.modal-backdrop') : null;
+        if (!backdrop || e.target !== backdrop) return;
+        if (backdrop.id === 'order-modal-overlay') return; /* у контракта свой обработчик */
+        const closer = MODAL_CLOSE_BY_BACKDROP[backdrop.id];
+        if (!closer) return;
+        closer();
+        try { if (window.PauseManager) window.PauseManager.syncModalState(); } catch (err) {}
+      });
+
+      /* Патч 5 (P2-5): страховка от перетаскивания картинок (остались 2 IMG вне
+         .art-icon). CSS user-drag поддерживается не везде — гасим dragstart. */
+      document.addEventListener('dragstart', (e) => {
+        const t = e.target;
+        if (t && t.tagName === 'IMG') e.preventDefault();
+      });
 
       /* Запрет контекстного меню (требование Яндекс Игр: ПКМ не должен ломать игру) */
       document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -3407,7 +3513,22 @@
         let any = false;
         for (const id of ids) {
           const el = document.getElementById(id);
-          if (el && !el.classList.contains('hidden')) { any = true; break; }
+          if (!el) continue;
+          const isHidden = el.classList.contains('hidden');
+          /* Патч 5 (P1-3): скрытые шторки выпадают из порядка табуляции и из
+             дерева доступности; открытая — наоборот, снимает aria-hidden/inert.
+             inert ставим на саму шторку, а не на #app-root: модалки лежат ВНУТРИ
+             #app-root, и inert на корне отрезал бы от фокуса саму открытую шторку. */
+          if (isHidden) {
+            if (el.getAttribute('aria-hidden') !== 'true') el.setAttribute('aria-hidden', 'true');
+            if (!el.inert) el.inert = true;
+            if (!el.hasAttribute('inert')) el.setAttribute('inert', '');
+          } else {
+            any = true;
+            if (el.getAttribute('aria-hidden') !== null) el.removeAttribute('aria-hidden');
+            if (el.inert) el.inert = false;
+            if (el.hasAttribute('inert')) el.removeAttribute('inert');
+          }
         }
         if (this.hasBlockingModal !== any) this.setBlockingModal(any);
       }
@@ -3553,6 +3674,7 @@
       adBusy = true;
       let rewarded = false;
       let finished = false;
+      let adWatchdog = null;
 
       const toastBanner = (icon, badge, title, reward) => {
         try {
@@ -3560,9 +3682,17 @@
         } catch (e) {}
       };
 
+      /* Патч 5 (P0-1): идемпотентный settle + страховочный таймер на случай,
+         когда платформа прислала onOpen, а onClose/onError не пришёл вовсе
+         (убитый плеер, обрыв сети). Иначе adBusy и isAdOpen залипают навсегда. */
+      const clearWatchdog = () => {
+        if (adWatchdog) { clearTimeout(adWatchdog); adWatchdog = null; }
+      };
+
       const finish = (err) => {
         if (finished) return;
         finished = true;
+        clearWatchdog();
         releaseAdLock();
         if (err && onError) { try { onError(err); } catch (e) {} }
       };
@@ -3572,8 +3702,16 @@
           window.ysdk.adv.showRewardedVideo({
             callbacks: {
               onOpen: () => {
+                if (finished) return;
                 PauseManager.setAdOpen(true);
                 PauseManager.updateGameplayAPI();
+                if (!adWatchdog) {
+                  adWatchdog = setTimeout(() => {
+                    adWatchdog = null;
+                    console.warn('Rewarded ad watchdog fired: onClose missing');
+                    finish(new Error('ad_timeout'));
+                  }, 90000);
+                }
               },
               onRewarded: () => {
                 if (rewarded) return;
@@ -3581,6 +3719,7 @@
                 if (onSuccess) { try { onSuccess(); } catch (e) {} }
               },
               onClose: () => {
+                clearWatchdog();
                 if (!rewarded) {
                   /* Ролик закрыт досрочно — награда не положена. */
                   toastBanner(getSvgIcon('video_cam', 22),
@@ -3593,6 +3732,7 @@
                 finish(null);
               },
               onError: (err) => {
+                clearWatchdog();
                 console.warn('Rewarded ad error:', err);
                 toastBanner(getSvgIcon('video_cam', 22),
                   TT('ad.unavailableBadge', 'Ad unavailable'),
@@ -3627,9 +3767,14 @@
       if (adBusy) { if (onClose) onClose(false); return; }
       adBusy = true;
       let finished = false;
+      let fsWatchdog = null;
+      const clearWatchdog = () => {
+        if (fsWatchdog) { clearTimeout(fsWatchdog); fsWatchdog = null; }
+      };
       const finish = (cbArg, err) => {
         if (finished) return;
         finished = true;
+        clearWatchdog();
         lastFullscreenAdAt = Date.now();
         releaseAdLock();
         if (err && onError) { try { onError(err); } catch (e) {} }
@@ -3640,11 +3785,19 @@
           window.ysdk.adv.showFullscreenAdv({
             callbacks: {
               onOpen: () => {
+                if (finished) return;
                 PauseManager.setAdOpen(true);
                 PauseManager.updateGameplayAPI();
+                if (!fsWatchdog) {
+                  fsWatchdog = setTimeout(() => {
+                    fsWatchdog = null;
+                    console.warn('Fullscreen ad watchdog fired: onClose missing');
+                    finish(null, new Error('ad_timeout'));
+                  }, 45000);
+                }
               },
-              onClose: (wasShown) => finish(wasShown, null),
-              onError: (err) => { console.warn('Fullscreen ad error:', err); finish(null, err); }
+              onClose: (wasShown) => { clearWatchdog(); finish(wasShown, null); },
+              onError: (err) => { clearWatchdog(); console.warn('Fullscreen ad error:', err); finish(null, err); }
             }
           });
         } else {

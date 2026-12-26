@@ -22,6 +22,12 @@
   user-select: none;
   -webkit-user-drag: none;
 }
+/* Патч 5 (P2-5): все картинки без исключения не перетаскиваются.
+   Дублируется отменой dragstart в js/ui.js — часть браузеров свойство не чтит. */
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
 .art-icon { object-fit: contain; flex: none; vertical-align: middle; }
 #app-root .top-bar-actions .icon-button {
   background: transparent !important;

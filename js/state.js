@@ -307,8 +307,11 @@
         return formatNumber(num);
       }
 
-     function formatTime(totalSeconds, mode = 'timer') {
-       const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+      function formatTime(totalSeconds, mode = 'timer') {
+        /* Патч 5 (P2-1): NaN/undefined/Infinity/'x' дают 00:00, а не NaN:NaN.
+           Раньше: Math.max(0, Math.floor(NaN)) === NaN. */
+        const n = Number(totalSeconds);
+        const safeSeconds = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
        const hours = Math.floor(safeSeconds / 3600);
        const minutes = Math.floor((safeSeconds % 3600) / 60);
        const seconds = safeSeconds % 60;

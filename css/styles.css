@@ -1987,6 +1987,19 @@ html, body {
       cursor: not-allowed;
       font-size: 0.7rem;
     }
+    /* Доступность: служебный текст только для скринридеров */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     /* Модальные окна */
     .modal-backdrop {
       position: absolute;
@@ -1998,12 +2011,17 @@ html, body {
       justify-content: center;
       padding: 14px;
       z-index: 100;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.22s ease, visibility 0s linear 0s;
     }
 
+    /* Патч 5 (P1-3): visibility:hidden убирает скрытые шторки из порядка табуляции
+       и из дерева доступности. Плавность сохранена: при скрытии visibility
+       переключается в конце opacity-перехода (0.22s), при показе — сразу. */
     .modal-backdrop.hidden {
       opacity: 0;
       pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s;
     }
 
     .modal-card {

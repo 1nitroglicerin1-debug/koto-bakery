@@ -129,6 +129,7 @@
       let activeTabId = 'generators';
       let activeWardrobeSlot = 'head';
       let toastTimeoutId = null;
+      let toastDeadline = 0;
       /* Патч 5: единый заменяемый обработчик кнопки обучения (без утечки listener). */
       let tutorialCloseHandler = null;
 
@@ -272,12 +273,21 @@
       }
 
       function showGenericToast(icon, badge, title, rewardHtml) {
-        if (toastTimeoutId) clearTimeout(toastTimeoutId);
+        const stack = toastCard.parentElement;
+        if (toastTimeoutId) {
+          clearTimeout(toastTimeoutId);
+          const previous = toastCard.cloneNode(true);
+          previous.removeAttribute('id');
+          previous.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+          stack.append(previous);
+          setTimeout(() => previous.remove(), Math.max(0, toastDeadline - performance.now()));
+          if (stack.children.length > 3) stack.children[1].remove();
+        }
+        toastDeadline = performance.now() + 3500;
         toastIconSlot.innerHTML = icon;
         toastBadgeSlot.textContent = badge;
         toastTitle.textContent = title;
         toastRewardSlot.innerHTML = rewardHtml;
-        /* Тост выезжает снизу: он не касается кнопок в шапке и полосы бустов */
         toastCard.classList.remove('hidden');
         SoundFX.playBuy(state.settings.soundMuted);
         toastTimeoutId = setTimeout(() => {
@@ -1325,15 +1335,7 @@
           setTimeout(() => {
             const bubble = document.createElement('div');
             bubble.className = 'rainbow-bubble-target';
-            bubble.style.left = `${15 + Math.random() * 70}%`;
-            /* Пузырь живёт в безопасной зоне. Он position: fixed, поэтому
-               переводим координаты зоны (от appRoot) в координаты окна и
-               резервируем 120px под всплытие анимации. */
-            const rootBox = appRoot.getBoundingClientRect();
-            const zone = getSafeGameZone();
-            const minWinTop = rootBox.top + zone.top + 120;
-            const maxWinTop = Math.max(minWinTop, rootBox.top + zone.bottom - 48);
-            bubble.style.top = `${Math.round(minWinTop + Math.random() * (maxWinTop - minWinTop))}px`;
+            bubble.style.left = 'calc((100% - 48px) * ' + Math.random() + ')';
             bubble.innerHTML = getSvgIcon('bubble', 32);
 
             const onPop = (e) => {
@@ -1358,7 +1360,7 @@
             };
 
             bubble.addEventListener('pointerdown', onPop);
-            document.body.appendChild(bubble);
+            bonusLayer.appendChild(bubble);
             setTimeout(() => bubble.remove(), 6000);
           }, i * 350);
         }
@@ -1375,74 +1377,7 @@
         return withBell / (1 + magnetLvl * 0.12);
       }
 
-      /* === Безопасная игровая зона ===
-         Летающие объекты (рыбка, радужные пузыри, посылка) живут строго в
-         центральной области вокруг кота: ниже полосы бустов + 16px и выше
-         кнопки «Лапка», минуя вертикальные полосы рекламных виджетов
-         (#btn-timelapse-boost, #btn-summon-spawner). Так их невозможно
-         перепутать с кнопками рекламы. */
-      function getSafeGameZone() {
-        const rootRect = appRoot.getBoundingClientRect();
-        const rootH = rootRect.height || 640;
-        const bar = document.getElementById('active-boosts-bar');
-        const barRect = bar ? bar.getBoundingClientRect() : null;
-        const pawRect = btnUpgradeClick ? btnUpgradeClick.getBoundingClientRect() : null;
-
-        let zoneTop = (barRect && barRect.height > 0)
-          ? (barRect.bottom - rootRect.top) + 16
-          : 110;
-        let zoneBottom = (pawRect && pawRect.height > 0)
-          ? (pawRect.top - rootRect.top) - 10
-          : rootH * 0.72;
-        if (zoneBottom - zoneTop < 90) {
-          zoneTop = Math.min(zoneTop, rootH * 0.3);
-          zoneBottom = Math.max(zoneBottom, zoneTop + 130);
-        }
-
-        const blockers = [];
-        ['btn-timelapse-boost', 'btn-summon-spawner', 'urgent-order-badge'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          const r = el.getBoundingClientRect();
-          if (r.width <= 0 || r.height <= 0) return;
-          blockers.push([r.top - rootRect.top - 8, r.bottom - rootRect.top + 8]);
-        });
-
-        let segments = [[zoneTop, zoneBottom]];
-        blockers.forEach((band) => {
-          const next = [];
-          segments.forEach((seg) => {
-            if (band[1] <= seg[0] || band[0] >= seg[1]) { next.push(seg); return; }
-            if (band[0] > seg[0]) next.push([seg[0], Math.min(seg[1], band[0])]);
-            if (band[1] < seg[1]) next.push([Math.max(seg[0], band[1]), seg[1]]);
-          });
-          segments = next;
-        });
-
-        const usable = segments.filter((s) => (s[1] - s[0]) >= 56);
-        return {
-          top: zoneTop,
-          bottom: zoneBottom,
-          segments: usable.length ? usable : [[zoneTop, zoneBottom]]
-        };
-      }
-
-      /* Y верхнего края объекта (objH) внутри безопасных сегментов.
-         wobble — запас под вертикальное покачивание траектории. */
-      function pickSafeSpawnY(objH, wobble = 12) {
-        const segs = getSafeGameZone().segments;
-        const weights = segs.map((s) => Math.max(1, (s[1] - s[0]) - objH - wobble * 2));
-        const totalW = weights.reduce((a, b) => a + b, 0);
-        let roll = Math.random() * totalW;
-        let seg = segs[0];
-        for (let i = 0; i < segs.length; i++) {
-          roll -= weights[i];
-          if (roll <= 0) { seg = segs[i]; break; }
-        }
-        const lo = seg[0] + wobble;
-        const hi = Math.max(lo, seg[1] - objH - wobble);
-        return lo + Math.random() * Math.max(0, hi - lo);
-      }
+      const bonusLayer = appRoot.querySelector('.bonus-layer');
 
       let nextFishSpawnTimestamp = Date.now() + 1000 * getNextFishIntervalSec();
       function spawnFlyingFish() {
@@ -1459,16 +1394,10 @@
         }
 
         const fromLeft = Math.random() > 0.5;
-        const appWidth = Math.max(280, appRoot.clientWidth || 480);
-        /* Только центральная зона вокруг кота: кнопки рекламы не перекрываются */
-        const topY = pickSafeSpawnY(46, 12);
-        const startX = fromLeft ? -70 : (appWidth + 70);
-        const endX = fromLeft ? (appWidth + 70) : -70;
-        fish.style.top = `${topY}px`;
-        fish.style.left = `${startX}px`;
+        const altitude = Math.random();
         if (!fromLeft) fish.style.transform = 'scaleX(-1)';
 
-        appRoot.appendChild(fish);
+        bonusLayer.appendChild(fish);
         activeFlyingFish = fish;
 
         const startTime = performance.now();
@@ -1481,9 +1410,12 @@
         function moveFish(currTime) {
           const elapsed = currTime - startTime;
           const p = Math.min(1, elapsed / duration);
-          const curX = startX + (endX - startX) * p;
-          const wobbleY = Math.sin(p * Math.PI * 4) * 12;
-          const actualY = topY + wobbleY;
+          const span = bonusLayer.clientWidth - fish.offsetWidth;
+          const curX = span * (fromLeft ? p : 1 - p);
+          const height = bonusLayer.clientHeight - fish.offsetHeight;
+          const wave = Math.min(12, height / 2);
+          const actualY = wave + altitude * (height - 2 * wave)
+            + Math.sin(p * Math.PI * 4) * wave;
 
           fish.style.left = `${curX}px`;
           fish.style.top = `${actualY}px`;
@@ -1497,7 +1429,7 @@
             sparkle.style.height = `${sparkleSize}px`;
             sparkle.style.left = `${curX + (fromLeft ? 4 : 40)}px`;
             sparkle.style.top = `${actualY + 16 + (Math.random() * 10 - 5)}px`;
-            appRoot.appendChild(sparkle);
+            bonusLayer.appendChild(sparkle);
             setTimeout(() => {
               if (sparkle.parentNode) sparkle.remove();
             }, 450);
@@ -1687,21 +1619,9 @@
         if (!mysteryBoxEl) return;
         if (!mysteryBoxEl.classList.contains('hidden')) return;
 
-        if (mysteryBoxEl.parentElement !== appRoot) {
-          appRoot.appendChild(mysteryBoxEl);
-        }
-
         setSource(mysteryBoxEl.querySelector('.parcel-art'), artUrl('objects', 'mystery_box'));
         boxTapsRemaining = 3;
         boxTapsLeftEl.textContent = '3';
-
-        /* Посылка спавнится в безопасной зоне (не под кнопками рекламы) */
-        const boxRootH = appRoot.getBoundingClientRect().height || 640;
-        const boxTop = pickSafeSpawnY(52, 8);
-        mysteryBoxEl.style.top = `${Math.round((boxTop / boxRootH) * 100)}%`;
-        mysteryBoxEl.style.bottom = 'auto';
-        mysteryBoxEl.style.left = '20px';
-        mysteryBoxEl.style.right = 'auto';
 
         mysteryBoxEl.classList.remove('hidden');
 
@@ -2912,6 +2832,7 @@
           updateWheelBtnState();
           drawFortuneWheel();
           updateSoundUI();
+          purrComboLastLabelText = '';
           updatePurrComboUI();
         } catch (e) {}
       };

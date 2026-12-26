@@ -509,30 +509,27 @@
     }
 
     function spawnFeverCroissant(state) {
-      const clickZone = document.querySelector('.click-zone');
+      const clickZone = document.querySelector('.bonus-layer');
       if (!clickZone) return;
-      const zoneRect = clickZone.getBoundingClientRect();
 
       const el = document.createElement('div');
       el.className = 'fever-croissant-entity';
       el.innerHTML = getSvgIcon('croissant', 40);
 
-      const startX = 25 + Math.random() * (zoneRect.width - 70);
-      const startY = zoneRect.height - 10;
-      const apexY = 20 + Math.random() * (zoneRect.height * 0.35);
-      const endX = Math.max(10, Math.min(zoneRect.width - 55, startX + (Math.random() - 0.5) * 120));
+      const startX = Math.random();
+      const apexY = Math.random() * 0.35;
+      const endX = Math.random();
       const flightDuration = 1400 + Math.random() * 400; // 1.4 - 1.8 сек
       const rotationTotal = (Math.random() > 0.5 ? 1 : -1) * (260 + Math.random() * 200);
 
-      el.style.left = `${startX}px`;
-      el.style.top = `${startY}px`;
+      el.style.visibility = 'hidden';
       clickZone.appendChild(el);
 
       let sliced = false;
       const onSlice = (e) => {
         if (sliced) return;
         sliced = true;
-        sliceCroissant(el, state, e.clientX || startX, e.clientY || startY);
+        sliceCroissant(el, state, e.clientX, e.clientY);
       };
 
       el.addEventListener('pointerdown', onSlice);
@@ -555,8 +552,13 @@
         }
 
         // Баллистическая траектория: парабола t*(1-t)*4
-        const curX = startX + (endX - startX) * p;
-        const curY = startY - (startY - apexY) * (4 * p * (1 - p));
+        // Reserve the diagonal of the rotating sprite on both axes.
+        const inset = (Math.SQRT2 - 1) * el.offsetWidth / 2;
+        const spanX = clickZone.clientWidth - el.offsetWidth - 2 * inset;
+        const spanY = clickZone.clientHeight - el.offsetHeight - 2 * inset;
+        const curX = inset + spanX * (startX + (endX - startX) * p);
+        const curY = inset + spanY * (1 - (1 - apexY) * 4 * p * (1 - p));
+        el.style.visibility = 'visible';
         const rot = rotationTotal * p;
 
         el.style.left = `${curX}px`;

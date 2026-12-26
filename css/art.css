@@ -253,9 +253,9 @@ img {
 #app-root .currency-badge .art-icon { width: calc(24 * var(--u)); height: auto; }
 #app-root .currency-badge span { text-align: center; flex: 1; line-height: 1; overflow-wrap: anywhere; }
 #app-root #currency-tutorial-hand {
-  left: 18%;
-  top: calc(100% + 3px);
-  width: calc(38 * var(--u));
+  left: 35%;
+  top: calc(100% + 4px);
+  width: min(35%, 48px);
   height: auto;
 }
 #app-root .top-bar-actions {
@@ -415,22 +415,15 @@ img {
   #app-root .cat-mood-slot { margin-left: calc(42 * var(--u)); }
   #app-root .cat-mood-bubble { font-size: calc(7.5 * var(--u)); white-space: normal; text-align: center; line-height: 1.05; }
   #app-root .side-widgets-stack { gap: 4px; margin-top: 5px; }
-  #app-root #currency-tutorial-hand { left: -5px; }
   #app-root .currency-badge:has(.compact) { gap: 1px; }
   #app-root .currency-badge:has(.compact) .art-icon { width: calc(17 * var(--u)); }
   #app-root .currency-badge .compact { font-size: 12px; min-width: 0; text-wrap: balance; }
   #app-root .cookies-value.compact { font-size: calc(12 * var(--u)); }
   #app-root .rate-counter { font-size: calc(10 * var(--u)) !important; }
-  #app-root #btn-ad-boost {
-    display: grid;
-    grid-template-columns: auto auto;
-    font-size: calc(11.5 * var(--u));
-    line-height: 1.05;
-    row-gap: 2px;
-  }
+
   #app-root #btn-ad-boost .boost-icon { justify-self: end; padding: 2px 6px; font-size: .9em; }
   #app-root #btn-ad-boost .ad-badge-video { justify-self: start; font-size: .9em; }
-  #ad-boost-timer { grid-column: span 2; }
+
   #app-root .boost-pills-row > .ad-boost-pill { font-size: 11px; gap: 2px; padding: 3px 4px; }
   #app-root .boost-pills-row svg { width: 12px; }
   #app-root #btn-upgrade-click, #app-root .purr-combo-row {
@@ -453,7 +446,7 @@ img {
   #app-root .location-badge { display: flex; height: 27px; align-items: center; line-height: 1.05; }
   #app-root .cat-mood-slot { height: 27px; }
   /* Keep the entire finger animation clear of the widening tap target. */
-  #app-root .dough-fever-wrapper { margin-top: clamp(10px, 100dvh - 630px, 20px); }
+  #app-root .cat-stage { margin-top: clamp(10px, 100dvh - 630px, 20px); }
   #app-root .cat-mood-bubble { font-size: 12px; }
   #app-root .click-zone:has(.cat-mood-bubble:not(.hidden)) .location-badge,
   #app-root .cat-mood-slot:has(.hidden) { display: none; }
@@ -543,4 +536,137 @@ img {
   #app-root .gen-name { font-size: calc(10 * var(--u)); }
   #app-root .generator-avatar { width: 55px; height: 55px; }
   #app-root .gen-rate, #app-root .milestone-text, #app-root .gen-level-badge { font-size: 14px !important; }
+}
+
+/* The stage reserves the left lane only while the parcel is clickable. */
+.cat-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  min-height: var(--cat-size);
+}
+@media (max-width: 767px) {
+  .cat-stage:has(.mystery-box:not(.hidden)) { padding-left: 68px; }
+  #app-root .cat-stage:has(.mystery-box:not(.hidden)) .dough-fever-wrapper {
+    width: min(100%, var(--cat-size));
+    height: auto;
+    aspect-ratio: 1;
+  }
+  #app-root #btn-ad-boost {
+    display: flex;
+    gap: .32em;
+    font-size: clamp(12px, 3.55vw, 15px);
+  }
+  #app-root #btn-ad-boost .ad-badge-video { font-size: 1.12em; }
+  #app-root #btn-ad-boost .boost-icon { font-size: 1em; }
+}
+#app-root .ad-badge-video, #app-root #btn-claim-offline-double .ad-badge-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  padding: 0;
+}
+#urgent-order-badge .order-mini-timer { bottom: 0; }
+#urgent-order-badge .order-alert-dot { top: 0; right: 0; }
+@media (max-height: 700px) and (max-width: 767px) {
+  #app-root.app-container .side-widgets-stack { margin-top: 6px; gap: 6px; }
+  #app-root.app-container .side-widget-btn { height: calc(38 * var(--u)); }
+  #app-root.app-container .side-widget-btn .art-icon { width: calc(26 * var(--u)); }
+  #app-root.app-container .click-zone { gap: 4px; padding-block: 4px 6px; }
+  #app-root.app-container .purr-combo-row .purr-combo-wrap { min-height: 34px; }
+  #app-root.app-container .cat-stage { margin-top: 5px; }
+  #app-root.app-container .side-widgets-stack { margin-bottom: 5px; }
+}
+.toast-stack {
+  grid-area: notices;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 60;
+  min-width: 0;
+  margin: 4px var(--edge) 0;
+}
+.toast-stack:has(.ad-alert) { z-index: 150; }
+.toast-stack:not(:has(.toast-card:not(.hidden))) { display: none; }
+.toast-stack .toast-card {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 3px 8px;
+  line-height: 1.1;
+  gap: 6px;
+}
+.toast-stack .toast-icon { display: flex; }
+.toast-stack .toast-body { justify-content: center; flex: 1; }
+.toast-stack .toast-reward { min-width: 0; }
+@media (max-width: 1023px), (max-height: 679px) {
+  #app-root.app-container {
+    grid-template-areas: "notices" "top" "play" "side";
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  #app-root:has(.toast-card:not(.hidden)) .top-bar {
+    --action: 34px;
+    --counter: 60px;
+    padding-top: 8px;
+    row-gap: 4px;
+  }
+  #app-root:has(.toast-card:not(.hidden)) .currency-badge { height: 33px; }
+  #app-root:has(.toast-card:not(.hidden)) .currency-badge .art-icon { width: 26px; }
+  #app-root:has(.toast-card:not(.hidden)) #btn-ad-boost { min-height: 36px; }
+  #app-root .toast-stack .toast-badge { font-size: 10px !important; }
+  .toast-stack .toast-title, .toast-stack .toast-reward { font-size: 11px; }
+  .toast-stack .toast-icon svg { width: 16px; height: 16px; }
+  .toast-stack .toast-body { column-gap: 4px; }
+  .toast-stack .toast-card { padding: 1px 5px; }
+  #app-root:has(.toast-card:nth-child(3)) .top-bar {
+    --action: 26px;
+    --counter: 48px;
+    row-gap: 2px;
+  }
+  #app-root:has(.toast-card:nth-child(3)) .currency-badge { height: 26px; }
+  #app-root:has(.toast-card:nth-child(3)) #btn-ad-boost { min-height: 30px; }
+  #app-root:has(.toast-card:not(.hidden)) #main-cookie-icon img { width: 22px; }
+  #app-root:has(.toast-card:not(.hidden)) .cookies-value { font-size: 17px; }
+  #app-root:has(.toast-card:not(.hidden)) .main-cookies-wrap { padding: 1px; }
+  #app-root:has(.toast-card:not(.hidden)) .rate-counter { font-size: 12px !important; }
+  #app-root:has(.toast-card:nth-child(3)) .top-bar-currencies { gap: 3px; }
+  #app-root:has(.toast-card:nth-child(3)) .currency-badge .art-icon { width: 21px; }
+  #app-root:has(.toast-card:nth-child(3)) .currency-badge .compact { font-size: 11px; }
+  #app-root:has(.toast-card:nth-child(3)) #btn-ad-boost { padding: 1px; }
+  #app-root .toast-stack .toast-icon > * { width: 16px; height: 16px; }
+  #app-root .toast-stack .toast-reward > * { width: 14px; height: 14px; }
+  #app-root .toast-stack .toast-card { min-height: 20px; }
+  #app-root .toast-stack .toast-icon { line-height: 0; }
+  #app-root .toast-stack .toast-body { line-height: 1; }
+
+}
+@media (min-width: 1024px) and (min-height: 680px) {
+  .toast-stack {
+    grid-area: play;
+    align-self: start;
+    justify-self: start;
+    width: calc((100% - var(--cat-size)) / 2 - 3 * var(--edge));
+    margin-top: calc(48px + 2 * var(--edge));
+  }
+  .cat-stage .mystery-box { top: auto; bottom: 12px; }
+}
+
+.bonus-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container-type: size;
+  z-index: 36;
+}
+.bonus-layer > :is(.flying-fish-entity, .rainbow-bubble-target) { pointer-events: auto; }
+.cat-stage:has(.mystery-box:not(.hidden)) .bonus-layer { left: 68px; }
+@media (min-width: 768px) {
+  .cat-stage .bonus-layer { inset-inline: max(0px, (100% - var(--cat-size)) / 2); }
+  .cat-stage:has(.mystery-box:not(.hidden)) .bonus-layer { left: max(68px, (100% - var(--cat-size)) / 2); }
 }

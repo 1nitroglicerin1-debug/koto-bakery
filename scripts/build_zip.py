@@ -4,7 +4,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "cat-game_yandex.zip"
+OUTPUT = ROOT / "koto-bakery_yandex.zip"
 
 
 def build():

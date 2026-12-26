@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path(os.environ["TEMP"]) / "astra_375_fix"
+OUT = Path(os.environ.get("SMOKE_OUT", Path(os.environ["TEMP"]) / "astra_375_fix"))
 SDK = b"""
 window.sdkEvents = {};
 window.YaGames = {init: async () => ({
@@ -146,6 +146,9 @@ def run(browser, server, w, h, lang):
                 problems.push([name(el), 'out of viewport']);
               for (const other of items.slice(i + 1)) {
                 const b = other.getBoundingClientRect();
+                if ([el, other].some(node => node.matches('.toast-card')) &&
+                    Math.max(a.left-b.right, b.left-a.right, a.top-b.bottom, b.top-a.bottom) < 8)
+                  problems.push([name(el), name(other), 'toast gap < 8']);
                 if (Math.min(a.right,b.right) - Math.max(a.left,b.left) > .5 &&
                     Math.min(a.bottom,b.bottom) - Math.max(a.top,b.top) > .5)
                   problems.push([name(el), name(other)]);
@@ -154,7 +157,13 @@ def run(browser, server, w, h, lang):
           }
           bounds('.currency-badge, #currency-tutorial-hand, .main-cookies-wrap, .top-bar-actions button, ' +
             '.ad-boost-pill, .side-widgets-stack button, #location-badge, #cat-mood-bubble, ' +
-            '#fever-wrapper, #purr-combo-wrap, #btn-upgrade-click, .bottom-panel');
+            '#fever-wrapper, #purr-combo-wrap, #btn-upgrade-click, .bottom-panel, .toast-card:not(.hidden), #mystery-box');
+          for (const badge of visible('.ad-badge-video')) {
+            const a = badge.getBoundingClientRect();
+            const b = badge.querySelector('svg').getBoundingClientRect();
+            if (Math.abs(a.x-b.x+(a.width-b.width)/2)>1 || Math.abs(a.y-b.y+(a.height-b.height)/2)>1)
+              problems.push(['camera', 'off center']);
+          }
           bounds('#cat-head-layer, #cat-mood-bubble, #location-badge');
           bounds('.upgrade-paw, .btn-title > span, .btn-cost');
           bounds('#combo-badge, .purr-combo-bar-bg, #purr-combo-label');
@@ -228,6 +237,11 @@ def run(browser, server, w, h, lang):
         assert page.evaluate("state.stats.totalClicks === 3 && images.every(i => i.isConnected)")
         assert not requests[start_count:], requests[start_count:]
         check_hud("combo")
+        page.evaluate("state.stats.totalClicks = 999")
+        page.click("#fever-wrapper")
+        page.wait_for_selector("#achievement-toast:not(.hidden)")
+        check_hud("achievement")
+        page.wait_for_selector("#achievement-toast", state="hidden")
         server.release.set()
         page.wait_for_function("window.sdkReady === 1")
         page.click(".currency-badge.yarn")

@@ -11,9 +11,9 @@
   <!-- Патч 3.2.12: единый query-версионный суффикс у ВСЕЙ локальной статики.
        После обновления ZIP превью Яндекса/CDN не смешивает старые css/js с новыми.
        При следующей правке статики поднять число сразу у всех ссылок. -->
-  <link rel="stylesheet" href="css/styles.css?v=20261226d">
-  <link rel="stylesheet" href="css/polish.css?v=20261226d">
-  <link rel="stylesheet" href="css/art.css?v=20261226e">
+  <link rel="stylesheet" href="css/styles.css?v=20261226f">
+  <link rel="stylesheet" href="css/polish.css?v=20261226f">
+  <link rel="stylesheet" href="css/art.css?v=20261226f">
 </head>
 <body data-i18n-doc-title="meta.title">
   <div id="app-root" class="app-container theme-bakery-0">
@@ -181,18 +181,18 @@
     <header class="top-bar">
       <div class="top-bar-currencies">
         <div class="currency-badge stars" title="Michelin Stars" data-i18n-title="cur.stars">
-          <img class="art-icon" src="assets/ui/star.webp?v=20261226d" width="20" height="20" alt="">
+          <img class="art-icon" src="assets/ui/star.webp?v=20261226f" width="20" height="20" alt="">
           <span id="stars-display">0</span>
         </div>
         <div class="currency-badge fish" title="Golden Fish" data-i18n-title="cur.fish">
-          <img class="art-icon" src="assets/ui/fish.webp?v=20261226d" width="20" height="20" alt="">
+          <img class="art-icon" src="assets/ui/fish.webp?v=20261226f" width="20" height="20" alt="">
           <span id="fish-display">0</span>
         </div>
         <div class="currency-badge yarn" title="Yarn Balls" data-i18n-title="cur.yarn">
-          <img class="art-icon" src="assets/ui/yarn.webp?v=20261226d" width="20" height="20" alt="">
+          <img class="art-icon" src="assets/ui/yarn.webp?v=20261226f" width="20" height="20" alt="">
           <span id="yarn-display">0</span>
         </div>
-        <img id="currency-tutorial-hand" class="tutorial-finger-pointer hidden" src="assets/ui/tutorial_hand.webp?v=20261226d" width="38" height="38" alt="">
+        <img id="currency-tutorial-hand" class="tutorial-finger-pointer hidden" src="assets/ui/tutorial_hand.webp?v=20261226f" width="38" height="38" alt="">
       </div>
 
       <div class="main-cookies-wrap">
@@ -207,13 +207,13 @@
 
       <div class="top-bar-actions">
         <button id="btn-open-achievements" class="icon-button" title="Achievements" data-i18n-title="btn.achievements">
-          <img class="art-icon" src="assets/ui/trophy.webp?v=20261226d" width="25" height="25" alt="">
+          <img class="art-icon" src="assets/ui/trophy.webp?v=20261226f" width="25" height="25" alt="">
         </button>
         <button id="btn-open-settings" class="icon-button" title="Settings" data-i18n-title="btn.settings">
-          <img class="art-icon" src="assets/ui/settings.webp?v=20261226d" width="25" height="25" alt="">
+          <img class="art-icon" src="assets/ui/settings.webp?v=20261226f" width="25" height="25" alt="">
         </button>
         <button id="btn-open-wheel" class="icon-button" title="Cat Wheel" data-i18n-title="btn.wheel">
-          <img class="art-icon" src="assets/ui/wheel.webp?v=20261226d" width="27" height="27" alt="">
+          <img class="art-icon" src="assets/ui/wheel.webp?v=20261226f" width="27" height="27" alt="">
           <div id="wheel-badge-dot" class="wheel-alert-dot"></div>
         </button>
       </div>
@@ -224,7 +224,7 @@
           <span class="boost-icon">
             <span data-icon="lightning" data-size="16"></span> x2
           </span>
-          <span class="ad-badge-video"><span data-icon="video_cam" data-size="13"></span></span>
+          <span class="ad-badge-video" data-icon="video_cam" data-size="13"></span>
           <span id="ad-boost-timer" data-i18n="boost.activate">Activate</span>
         </button>
 
@@ -245,7 +245,7 @@
     <!-- Боковой стек виджетов у правого края экрана -->
     <aside class="side-widgets-stack">
       <button id="btn-timelapse-boost" class="side-widget-btn blue" title="Instant timelapse (+2 hours of baking for watching an ad)" data-i18n-title="boost.timelapseTitle">
-        <img class="art-icon" src="assets/ui/btn_timelapse.webp?v=20261226d" width="48" height="48" alt="">
+        <img class="art-icon" src="assets/ui/btn_timelapse.webp?v=20261226f" width="48" height="48" alt="">
         <span class="widget-caption">
           <span class="ad-badge-video" data-icon="video_cam" data-size="12"></span>
           <span id="timelapse-btn-label" class="side-widget-label" data-i18n="boost.timelapseLabel">+2h</span>
@@ -253,7 +253,7 @@
       </button>
 
       <button id="btn-summon-spawner" class="side-widget-btn orange" title="Summon treasure (Parcel / Golden Fish)" data-i18n-title="boost.summonTitle">
-        <img class="art-icon" src="assets/ui/btn_treasure.webp?v=20261226d" width="48" height="48" alt="">
+        <img class="art-icon" src="assets/ui/btn_treasure.webp?v=20261226f" width="48" height="48" alt="">
         <span class="widget-caption">
           <span class="ad-badge-video" data-icon="video_cam" data-size="12"></span>
           <span class="side-widget-label" data-i18n="boost.summonLabel">Loot</span>
@@ -276,34 +276,44 @@
 
       <div id="floating-container" class="floating-container"></div>
 
-      <div id="fever-wrapper" class="dough-fever-wrapper" role="button" tabindex="0" aria-label="Pet the baker cat" data-i18n-aria="fever.ariaIdle">
-        <svg class="fever-ring" viewBox="0 0 240 240">
-          <circle class="ring-bg" cx="120" cy="120" r="108" />
-          <circle id="fever-ring-progress" class="ring-fill" cx="120" cy="120" r="108" />
-        </svg>
+      <div class="cat-stage">
+        <div class="bonus-layer"></div>
+        <div id="fever-wrapper" class="dough-fever-wrapper" role="button" tabindex="0" aria-label="Pet the baker cat" data-i18n-aria="fever.ariaIdle">
+          <svg class="fever-ring" viewBox="0 0 240 240">
+            <circle class="ring-bg" cx="120" cy="120" r="108" />
+            <circle id="fever-ring-progress" class="ring-fill" cx="120" cy="120" r="108" />
+          </svg>
 
-        <div id="dough-target" class="cat-bun-entity">
-          <div id="cat-svg" class="cat-bun-svg" aria-hidden="true">
-            <svg width="0" height="0"><defs>
-              <radialGradient id="catBodyGrad" cx="46%" cy="38%" r="65%">
-                <stop offset="0%" stop-color="var(--cat-body-c1, #FFFDF9)" />
-                <stop offset="35%" stop-color="var(--cat-body-c2, #FEDAC2)" />
-                <stop offset="78%" stop-color="var(--cat-body-c3, #F7B794)" />
-                <stop offset="100%" stop-color="var(--cat-body-c4, #DE9168)" />
-              </radialGradient>
-              <linearGradient id="goldAccMedalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FDE047" />
-                <stop offset="50%" stop-color="#EAB308" />
-                <stop offset="100%" stop-color="#CA8A04" />
-              </linearGradient>
-            </defs></svg>
-            <div id="cat-ears">
-              <img id="cat-eyes-awake" alt="" fetchpriority="high">
-              <img id="cat-eyes-asleep" alt="" hidden>
+          <div id="dough-target" class="cat-bun-entity">
+            <div id="cat-svg" class="cat-bun-svg" aria-hidden="true">
+              <svg width="0" height="0"><defs>
+                <radialGradient id="catBodyGrad" cx="46%" cy="38%" r="65%">
+                  <stop offset="0%" stop-color="var(--cat-body-c1, #FFFDF9)" />
+                  <stop offset="35%" stop-color="var(--cat-body-c2, #FEDAC2)" />
+                  <stop offset="78%" stop-color="var(--cat-body-c3, #F7B794)" />
+                  <stop offset="100%" stop-color="var(--cat-body-c4, #DE9168)" />
+                </radialGradient>
+                <linearGradient id="goldAccMedalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FDE047" />
+                  <stop offset="50%" stop-color="#EAB308" />
+                  <stop offset="100%" stop-color="#CA8A04" />
+                </linearGradient>
+              </defs></svg>
+              <div id="cat-ears">
+                <img id="cat-eyes-awake" alt="" fetchpriority="high">
+                <img id="cat-eyes-asleep" alt="" hidden>
+              </div>
+              <img id="cat-neck-layer" alt="" hidden>
+              <img id="cat-front-paws" alt="" hidden>
+              <img id="cat-head-layer" alt="" hidden>
             </div>
-            <img id="cat-neck-layer" alt="" hidden>
-            <img id="cat-front-paws" alt="" hidden>
-            <img id="cat-head-layer" alt="" hidden>
+          </div>
+        </div>
+        <!-- Плавающая посылка-сюрприз -->
+        <div id="mystery-box" class="mystery-box hidden">
+          <div class="box-inner">
+            <img class="parcel-art" alt="" width="56" height="56">
+            <div class="box-badge-taps" id="box-taps-left">3</div>
           </div>
         </div>
       </div>
@@ -324,7 +334,7 @@
           <span><span data-i18n="click.pawLabel">Paw Lv.</span> <span id="click-level-val">1</span></span>
           <span id="click-power"></span>
         </span>
-        <span class="btn-cost"><img class="art-icon" src="assets/ui/cookie.webp?v=20261226d" width="15" height="15" alt=""> <span id="click-cost-display">15</span></span>
+        <span class="btn-cost"><img class="art-icon" src="assets/ui/cookie.webp?v=20261226f" width="15" height="15" alt=""> <span id="click-cost-display">15</span></span>
       </button>
     </main>
     <!-- Нижняя панель управления -->
@@ -332,19 +342,19 @@
       <div class="panel-header">
         <nav class="tabs-nav">
           <button class="tab-btn active" data-tab="generators">
-            <img class="art-icon" src="assets/ui/croissant.webp?v=20261226d" width="21" height="21" alt="">
+            <img class="art-icon" src="assets/ui/croissant.webp?v=20261226f" width="21" height="21" alt="">
             <span data-i18n="menu.generators">Bakers</span>
           </button>
           <button class="tab-btn" data-tab="prestige">
-            <img class="art-icon" src="assets/ui/star.webp?v=20261226d" width="18" height="18" alt="">
+            <img class="art-icon" src="assets/ui/star.webp?v=20261226f" width="18" height="18" alt="">
             <span data-i18n="menu.prestige">Branch</span>
           </button>
           <button class="tab-btn" data-tab="shop">
-            <img class="art-icon" src="assets/ui/fish.webp?v=20261226d" width="18" height="18" alt="">
+            <img class="art-icon" src="assets/ui/fish.webp?v=20261226f" width="18" height="18" alt="">
             <span data-i18n="menu.shop">Shop</span>
           </button>
           <button class="tab-btn" data-tab="wardrobe">
-            <img class="art-icon" src="assets/ui/yarn.webp?v=20261226d" width="18" height="18" alt="">
+            <img class="art-icon" src="assets/ui/yarn.webp?v=20261226f" width="18" height="18" alt="">
             <span data-i18n="menu.wardrobe">Wardrobe</span>
           </button>
         </nav>
@@ -364,20 +374,12 @@
         <div id="tab-content-wardrobe" class="tab-pane"></div>
       </div>
     </section>
-    <!-- Плавающая посылка-сюрприз -->
-    <div id="mystery-box" class="mystery-box hidden">
-      <div class="box-inner">
-        <img class="parcel-art" alt="" width="56" height="56">
-        <div class="box-badge-taps" id="box-taps-left">3</div>
-      </div>
-    </div>
-
     <!-- Модальное окно Колеса фортуны («Рулетка котика») -->
     <div id="modal-fortune-wheel" class="modal-backdrop hidden">
       <div class="wheel-modal-card" role="dialog" aria-modal="true" aria-labelledby="wheel-title">
         <header class="wheel-header">
           <h2 id="wheel-title">
-            <img class="art-icon" src="assets/ui/wheel.webp?v=20261226d" width="32" height="32" alt="">
+            <img class="art-icon" src="assets/ui/wheel.webp?v=20261226f" width="32" height="32" alt="">
             <span data-i18n="wheel.title">Cat Wheel</span>
           </h2>
           <button id="btn-close-wheel" aria-label="Close" data-i18n-aria="wheel.close"><span class="sr-only" data-i18n="wheel.close">Close</span></button>
@@ -441,7 +443,7 @@
         </div>
         <div style="display: flex; flex-direction: column; gap: 7px;">
           <button id="btn-claim-offline-double" style="position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: nowrap; background: linear-gradient(135deg, var(--color-accent-mint), #258f64); color: #fff; border: none; padding: 10px; border-radius: var(--radius-md); font-weight: 900; font-size: 0.86rem; cursor: pointer;">
-            <span class="ad-badge-inline"><span data-icon="video_cam" data-size="13"></span></span>
+            <span class="ad-badge-inline" data-icon="video_cam" data-size="13"></span>
             <span class="offline-double-text"><span data-i18n="offline.claimDouble">Claim double baking</span> (<span id="offline-double-amount">0</span>)</span>
             <span class="offline-ad-badge" data-i18n="offline.adBadge">AD</span>
           </button>
@@ -564,25 +566,27 @@
     </div>
 
     <!-- Всплывающее уведомление -->
-    <div id="achievement-toast" class="toast-card hidden">
-      <div id="toast-icon-slot" class="toast-icon">
-        <span data-icon="trophy" data-size="22"></span>
-      </div>
-      <div class="toast-body">
-        <div id="toast-badge-slot" class="toast-badge" data-i18n="ach.toastBadge">New achievement!</div>
-        <div id="toast-title" class="toast-title" data-i18n="ach.click_master.title">Master Kneader</div>
-        <div id="toast-reward" class="toast-reward"></div>
+    <div class="toast-stack" role="status">
+      <div id="achievement-toast" class="toast-card hidden">
+        <div id="toast-icon-slot" class="toast-icon">
+          <span data-icon="trophy" data-size="22"></span>
+        </div>
+        <div class="toast-body">
+          <div id="toast-badge-slot" class="toast-badge" data-i18n="ach.toastBadge">New achievement!</div>
+          <div id="toast-title" class="toast-title" data-i18n="ach.click_master.title">Master Kneader</div>
+          <div id="toast-reward" class="toast-reward"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Игровые скрипты: строгий порядок зависимостей -->
-  <script defer src="js/i18n.js?v=20261226d"></script>
-  <script defer src="js/icons.js?v=20261226d"></script>
-  <script defer src="js/config.js?v=20261226d"></script>
-  <script defer src="js/sound.js?v=20261226d"></script>
-  <script defer src="js/state.js?v=20261226d"></script>
-  <script defer src="js/game.js?v=20261226d"></script>
-  <script defer src="js/ui.js?v=20261226d"></script>
+  <script defer src="js/i18n.js?v=20261226f"></script>
+  <script defer src="js/icons.js?v=20261226f"></script>
+  <script defer src="js/config.js?v=20261226f"></script>
+  <script defer src="js/sound.js?v=20261226f"></script>
+  <script defer src="js/state.js?v=20261226f"></script>
+  <script defer src="js/game.js?v=20261226f"></script>
+  <script defer src="js/ui.js?v=20261226f"></script>
 </body>
 </html>

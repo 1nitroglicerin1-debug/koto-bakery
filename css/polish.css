@@ -1137,10 +1137,6 @@
    Клики проходят сквозь неё (pointer-events: none), поэтому она не может
    перехватить нажатие у «Активировать» или у кнопок покупки. */
 .toast-card {
-  top: 148px;
-  bottom: auto;
-  left: 12px;
-  right: 12px;
   padding: 8px 12px;
   gap: 10px;
   border-radius: 16px;
@@ -1151,9 +1147,7 @@
   pointer-events: none;
 }
 .toast-card.hidden {
-  transform: translateY(-20px);
-  opacity: 0;
-  pointer-events: none;
+  display: none;
 }
 /* Три строки текста собираем в одну компактную строку */
 .toast-body {
@@ -1631,14 +1625,7 @@
     mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%);
   }
   /* Тост живёт в левой колонке и не заезжает на панель покупок */
-  #app-root .toast-card {
-    left: 20px;
-    right: auto;
-    top: 158px;
-    bottom: auto;
-    width: 420px;
-    max-width: calc(100% - var(--panel-w) - 44px);
-  }
+
 }
 
 /* Планшеты: чуть шире карточка, чтобы не оставалось пустых полей */

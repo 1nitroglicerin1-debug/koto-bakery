@@ -1021,6 +1021,11 @@ html, body {
       stroke-width: 9;
     }
 
+    /* Патч 3.2.12: .ring-fill больше НЕ имеет transition.
+       Значение stroke-dashoffset переписывается в tick() каждый кадр (rAF),
+       и 0.12-секундный transition отставал от реального прогресса шкалы на
+       ~7 кадров: кольцо «доезжало» уже после клика и выглядело вялым.
+       Плавность обеспечивает сам кадр-цикл, а не CSS-переход. */
     .ring-fill {
       fill: none;
       stroke: url(#feverGlowGrad);
@@ -1028,7 +1033,6 @@ html, body {
       stroke-linecap: round;
       stroke-dasharray: 678.58;
       stroke-dashoffset: 678.58;
-      transition: stroke-dashoffset 0.12s ease-out;
     }
 
     .cat-bun-entity {

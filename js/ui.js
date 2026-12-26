@@ -3417,49 +3417,75 @@
       initGame();
     }
 
-    function initYandexSDK() {
-      /* Патч 3.2.1: таймер-страховка только запускает игру и больше ничего не запирает.
-         Раньше на 2500 мс выставлялся sdkSettled = true, и поздний ответ YaGames.init()
-         отбрасывался целиком: window.ysdk не устанавливался, язык платформы,
-         game_api_pause/resume и GameplayAPI терялись. */
-      const sdkFallbackTimer = setTimeout(() => {
-        startGameOnce();
-      }, 2500);
+    /* Патч 3.2.12. ХОЛОДНЫЙ СТАРТ БОЛЬШЕ НЕ ЖДЁТ SDK.
+       ЧТО БЫЛО: bootstrap() при наличии /sdk.js звал только initYandexSDK(), а тот
+       запускал startGameOnce() внутри YaGames.init().then(...). На медленной сети
+       (SDK грузится 1.8-2 с) весь интерфейс, кот и кольцо Лихорадки были чёрным
+       экраном до резолва промиса — при том что приложению от SDK нужны только
+       язык, пауза и реклама.
+       ЧТО СТАЛО: initGame() идёт первым кадром, SDK поднимается ПАРАЛЛЕЛЬНО и
+       догоняет игру по факту: язык -> refreshUIAfterLangChange(), затем
+       LoadingAPI.ready(). Все внешние вызовы обёрнуты таймаутом и catch. */
+    const SDK_INIT_TIMEOUT_MS = 8000;
 
-      if (typeof YaGames !== 'undefined') {
-        YaGames.init().then(ysdkInstance => {
-          /* Ответ мог прийти и позже фолбэк-таймера — обрабатываем его всегда. */
-          clearTimeout(sdkFallbackTimer);
-          window.ysdk = ysdkInstance;
-          // Патч 3: язык платформы (ru/en/tr) применяем сразу после init
-          applySdkLanguage(ysdkInstance);
-          // Пауза звука и GameplayAPI по событиям платформы (требование модерации Яндекс Игр)
-          try {
-            ysdkInstance.on('game_api_pause', () => {
-              PauseManager.setPlatformPaused(true);
-              if (typeof state !== 'undefined' && state) saveToLocal(state);
-            });
-            ysdkInstance.on('game_api_resume', () => {
-              PauseManager.setPlatformPaused(false);
-            });
-          } catch (e) { console.warn('Yandex events init failed:', e); }
-          // Патч 3.2: игру запускаем ПОСЛЕ setLang — первый рендер уже на языке платформы
-          // (если фолбэк-таймер уже стартовал игру, повторного initGame() не будет)
-          startGameOnce();
-          // Сообщаем платформе, что игра готова (для метрик каталога)
-          try { ysdkInstance.features?.LoadingAPI?.ready?.(); } catch (e) {}
-          // Старт гейплея: только если нет открытой модалки/паузы/скрытой вкладки
+    function withTimeout(promise, ms, label) {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          reject(new Error((label || 'timeout') + ' exceeded ' + ms + 'ms'));
+        }, ms);
+        Promise.resolve(promise).then(v => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(v);
+        }, e => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(e);
+        });
+      });
+    }
+
+    function initYandexSDK() {
+      if (typeof YaGames === 'undefined') return;
+      let initPromise;
+      try {
+        initPromise = YaGames.init();
+      } catch (e) {
+        console.warn('SDK init threw:', e);
+        return;
+      }
+      withTimeout(initPromise, SDK_INIT_TIMEOUT_MS, 'YaGames.init').then(ysdkInstance => {
+        if (!ysdkInstance) return;
+        window.ysdk = ysdkInstance;
+        /* Язык платформы догоняет уже отрисованный интерфейс (applySdkLanguage сам
+           вызывает refreshUIAfterLangChange, если игра уже стартовала). */
+        try { applySdkLanguage(ysdkInstance); } catch (e) { console.warn('applySdkLanguage failed:', e); }
+        /* Пауза звука и GameplayAPI по событиям платформы (требование модерации). */
+        try {
+          ysdkInstance.on('game_api_pause', () => {
+            PauseManager.setPlatformPaused(true);
+            if (typeof state !== 'undefined' && state) saveToLocal(state);
+          });
+          ysdkInstance.on('game_api_resume', () => {
+            PauseManager.setPlatformPaused(false);
+          });
+        } catch (e) { console.warn('Yandex events init failed:', e); }
+        /* Сообщаем платформе, что игра готова (для метрик каталога). */
+        try { ysdkInstance.features?.LoadingAPI?.ready?.(); } catch (e) {}
+        /* Старт гейплея: только если нет открытой модалки/паузы/скрытой вкладки */
+        try {
           PauseManager.syncModalState();
           PauseManager.updateGameplayAPI();
-        }).catch(err => {
-          clearTimeout(sdkFallbackTimer);
-          startGameOnce();
-          console.warn('SDK init failed:', err);
-        });
-      } else {
-        clearTimeout(sdkFallbackTimer);
-        startGameOnce();
-      }
+        } catch (e) {}
+      }).catch(err => {
+        /* SDK не поднялся (адблокер, обрыв, таймаут) — игра уже работает локально. */
+        console.warn('SDK init failed:', err);
+      });
     }
 
     /* ===== Реклама: жёсткий in-flight lock ===== */
@@ -3604,13 +3630,14 @@
     window.canShowFullscreenNow = canShowFullscreenNow;
 
     function bootstrap() {
-      /* Патч 3.2: если SDK есть — initYandexSDK() сам вызовет startGameOnce()
-         после applySdkLanguage(), чтобы первый рендер был уже на нужном языке.
-         Без SDK (локальный черновик) стартуем сразу. */
+      /* Патч 3.2.12: первый рендер НЕ ждёт YaGames.init().
+         initGame() запускается сразу при готовности DOM — кот, кольцо и шкала
+         Лихорадки появляются на первом же кадре независимо от скорости SDK.
+         SDK поднимается параллельно в фоне: когда ответит, он подменит язык
+         (refreshUIAfterLangChange) и вызовет LoadingAPI.ready(). */
+      startGameOnce();
       if (typeof YaGames !== 'undefined') {
-        initYandexSDK();
-      } else {
-        startGameOnce();
+        try { initYandexSDK(); } catch (e) { console.warn('SDK bootstrap failed:', e); }
       }
     }
 

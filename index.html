@@ -8,8 +8,11 @@
   <title>Koto Bakery: Purring Loaf</title>
   <!-- Яндекс Игры SDK (относительный путь: работает в черновике и на проде) -->
   <script src="/sdk.js"></script>
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/polish.css">
+  <!-- Патч 3.2.12: единый query-версионный суффикс у ВСЕЙ локальной статики.
+       После обновления ZIP превью Яндекса/CDN не смешивает старые css/js с новыми.
+       При следующей правке статики поднять число сразу у всех ссылок. -->
+  <link rel="stylesheet" href="css/styles.css?v=20261226">
+  <link rel="stylesheet" href="css/polish.css?v=20261226">
 </head>
 <body data-i18n-doc-title="meta.title">
   <div id="app-root" class="app-container theme-bakery-0">
@@ -650,12 +653,12 @@
   </div>
 
   <!-- Игровые скрипты: строгий порядок зависимостей -->
-  <script defer src="js/i18n.js"></script>
-  <script defer src="js/icons.js"></script>
-  <script defer src="js/config.js"></script>
-  <script defer src="js/sound.js"></script>
-  <script defer src="js/state.js"></script>
-  <script defer src="js/game.js"></script>
-  <script defer src="js/ui.js"></script>
+  <script defer src="js/i18n.js?v=20261226"></script>
+  <script defer src="js/icons.js?v=20261226"></script>
+  <script defer src="js/config.js?v=20261226"></script>
+  <script defer src="js/sound.js?v=20261226"></script>
+  <script defer src="js/state.js?v=20261226"></script>
+  <script defer src="js/game.js?v=20261226"></script>
+  <script defer src="js/ui.js?v=20261226"></script>
 </body>
 </html>

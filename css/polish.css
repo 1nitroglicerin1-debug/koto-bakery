@@ -891,7 +891,6 @@
 }
 
 .modal-card,
-.wheel-modal-card,
 .order-modal-card {
   border-radius: 22px;
   border: 1.5px solid rgba(255, 255, 255, 0.55);
@@ -1191,34 +1190,6 @@
   box-shadow: 0 10px 26px rgba(200, 110, 50, 0.28), 0 0 0 6px rgba(255, 220, 180, 0.25);
 }
 
-.wheel-spin-btn {
-  border-radius: 14px;
-  border: none;
-  background: linear-gradient(180deg, #ff9a4d 0%, #ee6c1c 100%);
-  color: #fff;
-  font-family: inherit;
-  font-weight: 900;
-  font-size: 0.86rem;
-  padding: 11px 16px;
-  box-shadow: 0 3px 0 #b8500f, 0 10px 22px rgba(238, 108, 28, 0.30);
-  cursor: pointer;
-  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
-}
-.wheel-spin-btn:not(:disabled):hover { filter: brightness(1.06); }
-.wheel-spin-btn:not(:disabled):active {
-  transform: translateY(2px) scale(0.98);
-  box-shadow: 0 1px 0 #b8500f, 0 4px 10px rgba(238, 108, 28, 0.28);
-}
-.wheel-spin-btn:disabled {
-  background: linear-gradient(180deg, #ece3db 0%, #ddd0c5 100%);
-  color: #8b786b;
-  box-shadow: 0 2px 0 rgba(140, 110, 90, 0.28);
-  cursor: default;
-}
-.wheel-spin-btn:focus-visible {
-  outline: 3px solid rgba(232, 132, 60, 0.55);
-  outline-offset: 2px;
-}
 
 /* ---------- 12. РЈР›РЈР§РЁР•РќРќР«Р• РџР›РђР’РђР®Р©РР• Р­Р¤Р¤Р•РљРўР« ---------- */
 .floating-number {
@@ -1351,7 +1322,6 @@
   color: rgba(255, 255, 255, 0.9);
 }
 .theme-dark .modal-card,
-.theme-dark .wheel-modal-card,
 .theme-dark .order-modal-card {
   background: linear-gradient(180deg, #1a1426 0%, #120e1c 100%);
   border-color: rgba(255, 255, 255, 0.12);

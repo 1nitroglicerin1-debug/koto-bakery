@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path(os.environ["TEMP"]) / "astra_bakery_fix2"
+OUT = Path(os.environ["TEMP"]) / "astra_wheel_fix"
 SDK = b"""
 window.sdkEvents = {};
 window.YaGames = {init: async () => ({
@@ -123,7 +123,7 @@ def run(browser, server, w, h, lang):
         frame = page.evaluate("window.frame")
         assert frame["beforeSdk"] and min(frame["cat"], frame["ring"]) > 0 and frame["cards"] == 12, frame
         assert page.evaluate("I18N.getLang()") == lang
-        assert page.evaluate("""Object.values(I18N.dict).every(d => Object.keys(d).length === 388 &&
+        assert page.evaluate("""Object.values(I18N.dict).every(d => Object.keys(d).length === 389 &&
             Object.keys(I18N.dict.ru).every(k => k in d))""")
         page.wait_for_function("""performance.getEntriesByType('resource').some(
               r => r.name.includes('/bg/bg_loc_0.webp'))""")
@@ -203,8 +203,34 @@ def run(browser, server, w, h, lang):
         page.wait_for_function("document.querySelector('#achievement-toast').classList.contains('hidden')")
         page.click("#btn-open-wheel")
         page.wait_for_function("PauseManager.hasBlockingModal")
-        assert page.evaluate("sectors.slice(-8).every((v,i)=>v===I18N.t('wheel.s'+(i+1))) && sectors.length>=8")
         page.wait_for_function("window.capCentered")
+        assert page.evaluate("""() => {
+          const rows = sectors.slice(-16);
+          return rows.length === 16 && rows.every(Boolean) &&
+            Array.from({length: 8}, (_, i) => rows.slice(i*2, i*2+2).join(' '))
+              .every((label, i) => label === I18N.t('wheel.s'+(i+1)));
+        }""")
+        fit = page.evaluate("""() => {
+          const modal = document.querySelector('#modal-fortune-wheel');
+          const card = modal.querySelector('.wheel-modal-card');
+          const disc = modal.querySelector('canvas');
+          const area = modal.getBoundingClientRect();
+          const pad = getComputedStyle(modal);
+          const rect = card.getBoundingClientRect();
+          const parts = [...card.querySelectorAll('button, .wheel-stage-container, .wheel-frame, canvas')]
+            .map(el => el.getBoundingClientRect());
+          return {
+            fitsH: rect.left >= area.left + parseFloat(pad.paddingLeft) - 1 &&
+              rect.right <= area.right - parseFloat(pad.paddingRight) + 1 &&
+              card.scrollWidth <= card.clientWidth && parts.every(p => p.left >= rect.left && p.right <= rect.right),
+            fitsV: rect.top >= area.top + parseFloat(pad.paddingTop) - 1 &&
+              rect.bottom <= area.bottom - parseFloat(pad.paddingBottom) + 1 &&
+              card.scrollHeight <= card.clientHeight && parts.every(p => p.top >= rect.top && p.bottom <= rect.bottom),
+            diameter: modal.querySelector('.wheel-frame').offsetWidth,
+            sharp: disc.width === disc.height && disc.width >= disc.clientWidth * devicePixelRatio - 1
+          };
+        }""")
+        assert fit["fitsH"] and fit["fitsV"] and fit["diameter"] > 270 and fit["sharp"], (name, fit)
         check("wheel")
         zone("wheel", ".wheel-modal-card")
         assert page.evaluate("""['.wheel-frame','.wheel-arrow-pointer'].every(s =>
@@ -215,6 +241,11 @@ def run(browser, server, w, h, lang):
           return angle >= 7*360 && angle % 45 === 22.5;
         }""")
         page.click("#btn-claim-box-reward", timeout=9500)
+        page.wait_for_function("!PauseManager.isPaused()")
+        page.click("#btn-open-wheel")
+        page.wait_for_function("PauseManager.hasBlockingModal")
+        assert page.evaluate("document.querySelector('#spin-wheel-btn-text').textContent === I18N.t('wheel.spinAd')")
+        page.click("#btn-close-wheel")
         page.wait_for_function("!PauseManager.isPaused()")
         page.reload(wait_until="load")
         page.wait_for_function("window.sdkReady === 1")
@@ -240,7 +271,7 @@ def run(browser, server, w, h, lang):
         print(f"{name} PASS first rAF={frame['time']:.0f}ms before SDK; "
               f"{len(art)} WebP {sum((ROOT / x).stat().st_size for x in art)} B, "
               f"local {sum((ROOT / x).stat().st_size for x in initial)} B; "
-              "external/errors/overflow=0", flush=True)
+              f"wheel={fit['diameter']}px fitsH=true fitsV=true external/errors/overflow=0", flush=True)
     finally:
         server.release.set()
         context.close()

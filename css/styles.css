@@ -2722,82 +2722,188 @@ html, body {
     }
 
     /* Колесо фортуны */
+    #modal-fortune-wheel {
+      padding: calc(10px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right))
+               calc(14px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    }
+
     .wheel-modal-card {
-      background: #ffffff;
-      border-radius: var(--radius-lg);
-      padding: 16px 14px 20px;
-      max-width: 350px;
-      width: 92%;
+      --wood: repeating-radial-gradient(ellipse 75% 14px at 20% 5%, #ffcc730e 0 3px, #50230b14 4px 5px, transparent 6px 9px),
+              linear-gradient(#cd7738, #995025 47%, #803b19);
       display: flex;
       flex-direction: column;
       align-items: center;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-      border: 2px solid #f59e0b;
+      width: min(100%, 560px);
+      max-height: 100%;
+      padding: 5px 5px clamp(19px, 3vh, 26px);
+      border: 3px solid #622b12;
+      border-radius: 30px;
+      background: radial-gradient(ellipse, #fffbea 28%, #ffe4ac 80%, #efb268) padding-box;
+      box-shadow: inset 0 0 0 2px #ffd78a, inset 0 0 0 6px #ad5926,
+                  inset 0 0 0 8px #fbc66f, inset 0 0 16px 6px #a64e1a8c,
+                  0 4px #4e210f, 0 14px 40px #27100599;
+    }
+
+    .wheel-header {
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex: none;
+      min-height: clamp(56px, 8.5vh, 68px);
+      padding: 6px 46px;
+      border-radius: 21px 21px 12px 12px;
+      border: 2px solid #7b3512;
+      background: var(--wood);
+      box-shadow: inset 0 2px 2px #ffcf82, inset 0 -3px 4px #56230e99, 0 2px #ffc765, 0 4px 5px #944b233d;
+    }
+
+    #wheel-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .32em;
+      font-size: clamp(18px, 5.4vw, 26px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff4cb;
+      text-align: center;
+      text-shadow: 0 2px #632509, 0 0 4px #762908;
+    }
+
+    #wheel-title img {
+      width: 1.24em;
+      height: 1.24em;
+      filter: drop-shadow(0 1px 1px #481b0a);
+    }
+
+    #btn-close-wheel {
+      position: absolute;
+      right: 7px;
+      width: 39px;
+      height: 39px;
+      border: 2px solid #ffd47c;
+      border-radius: 50%;
+      background: linear-gradient(#ff9663, #df4328 53%, #ac281a);
+      box-shadow: inset 0 2px #ffe2aa99, inset 0 -3px #8e2116, 0 0 0 2px #7f3319, 0 4px 4px #48160099;
+      cursor: pointer;
+    }
+
+    #btn-close-wheel::before, #btn-close-wheel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 20px;
+      height: 5px;
+      border-radius: 4px;
+      background: #fff6db;
+      transform: rotate(45deg);
+    }
+    #btn-close-wheel::after { transform: rotate(-45deg); }
+
+    .wheel-subtitle {
+      flex: none;
+      padding: 12px 16px 4px;
+      color: #783f20;
+      font-size: clamp(14px, 3.6vw, 16px);
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    /* Only the stage shrinks when the subtitle wraps or the viewport gets shorter. */
+    .wheel-stage-slot {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 1;
+      min-height: 0;
+      container-type: size;
+      overflow: clip;
     }
 
     .wheel-stage-container {
       position: relative;
-      width: 250px;
-      height: 250px;
-      margin: 12px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100cqmin;
+      aspect-ratio: 1;
+      filter: drop-shadow(0 3px 3px #70320b55);
     }
+
+    .wheel-frame { position: absolute; inset: 0; width: 100%; z-index: 1; }
 
     .wheel-arrow-pointer {
       position: absolute;
-      top: -10px;
+      top: 0;
       left: 50%;
+      width: 14.0625%; /* 72px cutout of the 512px frame */
       transform: translateX(-50%);
       transform-origin: 50% 0%;
-      width: 0;
-      height: 0;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-top: 22px solid #ef4444;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-      z-index: 30;
+      filter: drop-shadow(0 2px 3px #481603aa);
+      z-index: 2;
       pointer-events: none;
       transition: transform 0.15s ease-out;
     }
 
+    /* The opening of the 512px frame is centred on (256, 261). */
     .wheel-disc-canvas {
-      width: 240px;
-      height: 240px;
+      position: absolute;
+      width: 72%;
+      height: 72%;
+      left: 14%;
+      top: 15%;
       border-radius: 50%;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25), inset 0 0 0 4px #b45309;
       transition: transform 5.4s cubic-bezier(0.12, 0.98, 0.22, 1);
-      transform-origin: center center;
-      display: block;
     }
 
     .wheel-spin-btn {
-      background: linear-gradient(180deg, #f59e0b, #d97706);
-      color: #fff;
-      border: none;
-      padding: 12px 24px;
-      border-radius: var(--radius-pill);
-      font-size: 0.92rem;
+      flex: none;
+      margin-top: 10px;
+      width: min(86%, 340px);
+      min-height: clamp(50px, 7.6vh, 60px);
+      padding: 5px 10px;
+      background: linear-gradient(#ffbd4e, #fb8224 48%, #f86b13 51%, #de490c);
+      color: #fffcee;
+      border: 2px solid #ffdb77;
+      border-radius: 24px;
+      font: inherit;
+      font-size: clamp(17px, 4.7vw, 21px);
       font-weight: 900;
+      text-shadow: 0 2px 1px #9b3608, 0 0 4px #af4008;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.12s ease;
+      box-shadow: inset 0 2px #fff3bd9e, inset 0 -3px #b53c0a88, 0 0 0 2px #993d0d,
+                  0 5px #82310d, 0 8px 10px #912e0755;
+      transition: transform 0.12s ease, filter 0.12s ease;
     }
 
-    .wheel-spin-btn:active {
-      transform: scale(0.95);
+    #spin-wheel-btn-text { display: flex; align-items: center; justify-content: center; gap: .4em; }
+    #spin-wheel-btn-text img { filter: drop-shadow(0 1px 1px #a63e04); }
+    .wheel-play {
+      border-block: .45em solid transparent;
+      border-left: .72em solid currentColor;
+      filter: drop-shadow(0 2px 1px #973806);
     }
+    #modal-fortune-wheel button:not(:disabled):hover { filter: brightness(1.09); }
+    #modal-fortune-wheel button:not(:disabled):active { transform: translateY(2px) scale(.98); }
+    #modal-fortune-wheel button:focus-visible { outline: 3px solid #168899; outline-offset: 3px; }
+    .wheel-spin-btn:disabled { filter: saturate(.45); cursor: default; }
 
-    .wheel-spin-btn:disabled {
-      background: #cbd5e1 !important;
-      color: #64748b !important;
-      box-shadow: none !important;
-      cursor: not-allowed;
+    @media (max-height: 480px) and (min-aspect-ratio: 6/5) {
+      .wheel-modal-card {
+        display: grid;
+        width: min(100%, 740px);
+        height: 100%;
+        grid-template-columns: 1fr 44%;
+        grid-template-rows: auto 1fr auto;
+        padding: 10px 12px 16px;
+      }
+      .wheel-stage-slot { grid-area: 1 / 1 / -1 / 2; height: 100%; aspect-ratio: auto; }
+      .wheel-header { padding-left: 6px; border-radius: 16px; }
+      #wheel-title { font-size: 17px; }
+      .wheel-subtitle { font-size: 14px; padding: 6px; }
+      .wheel-spin-btn { justify-self: center; width: 95%; font-size: 16px; margin: 0; }
     }
 
     /* Радужные интерактивные пузыри */

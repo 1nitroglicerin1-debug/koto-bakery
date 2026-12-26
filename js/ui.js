@@ -660,90 +660,143 @@
       const spinWheelBtnText = document.getElementById('spin-wheel-btn-text');
       const wheelCanvas = document.getElementById('fortune-wheel-canvas');
       const wheelCap = new Image();
-      wheelCap.onload = drawFortuneWheel;
+      const wheelIcons = { fish: new Image(), yarn: new Image(), star: new Image() };
+      for (const image of [wheelCap, ...Object.values(wheelIcons)]) image.onload = drawFortuneWheel;
 
-      /* Патч 3.2: секторы хранят КЛЮЧ (labelKey), а не закешированный текст.
-         Раньше здесь стояло TT(...) — он вычислялся один раз при загрузке скрипта,
-         когда язык ещё ru (SDK отвечает позже), и canvas навсегда рисовал русские
-         подписи в en/tr. Теперь подпись резолвится в момент отрисовки. */
+      // Resolve label keys at draw time, including late SDK language changes.
       const WHEEL_SECTORS = [
-        { labelKey: 'wheel.s1', label: '+1 Fish', type: 'fish', val: 1, color: '#fef3c7', textCol: '#b45309' },
-        { labelKey: 'wheel.s2', label: '300s baking', type: 'cookies', val: 300, color: '#fed7aa', textCol: '#9a3412' },
-        { labelKey: 'wheel.s3', label: '+2 Yarn', type: 'yarn', val: 2, color: '#dcfce7', textCol: '#166534' },
-        { labelKey: 'wheel.s4', label: 'Sugar x3 (30s)', type: 'sugar', val: 30, color: '#ffe4e6', textCol: '#be123c' },
-        { labelKey: 'wheel.s5', label: '+3 Fish', type: 'fish', val: 3, color: '#fef9c3', textCol: '#854d0e' },
-        { labelKey: 'wheel.s6', label: '600s baking', type: 'cookies', val: 600, color: '#ffedd5', textCol: '#c2410c' },
-        { labelKey: 'wheel.s7', label: '+4 Yarn', type: 'yarn', val: 4, color: '#bbf7d0', textCol: '#14532d' },
-        { labelKey: 'wheel.s8', label: '+1 Star', type: 'star', val: 1, color: '#fef08a', textCol: '#713f12' }
+        { labelKey: 'wheel.s1', label: '+1 Fish', type: 'fish', val: 1 },
+        { labelKey: 'wheel.s2', label: '300s baking', type: 'cookies', val: 300 },
+        { labelKey: 'wheel.s3', label: '+2 Yarn', type: 'yarn', val: 2 },
+        { labelKey: 'wheel.s4', label: 'Sugar x3 (30s)', type: 'sugar', val: 30 },
+        { labelKey: 'wheel.s5', label: '+3 Fish', type: 'fish', val: 3 },
+        { labelKey: 'wheel.s6', label: '600s baking', type: 'cookies', val: 600 },
+        { labelKey: 'wheel.s7', label: '+4 Yarn', type: 'yarn', val: 4 },
+        { labelKey: 'wheel.s8', label: '+1 Star', type: 'star', val: 1 }
       ];
-
-      /* Живая подпись сектора: всегда из текущего языка */
-      function wheelSectorLabel(sec) {
-        return (sec && sec.labelKey) ? T(sec.labelKey, null, sec.label) : (sec ? sec.label : '');
-      }
+      const wheelColors = {
+        fish: ['#145682', '#239fcc', '#50c7df', '#10648d'],
+        cookies: ['#b23913', '#f37a20', '#ffb638', '#d55215'],
+        yarn: ['#0d6039', '#1d9851', '#80cf64', '#137459'],
+        sugar: ['#a22245', '#ef4760', '#ff8391', '#bd254f'],
+        star: ['#57268f', '#9051d4', '#c187f6', '#723198']
+      };
 
       let isWheelSpinning = false;
       let wheelCurrentRotation = 0;
 
-      function drawFortuneWheel() {
-        if (!wheelCanvas) return;
-        const ctx = wheelCanvas.getContext('2d');
-        const numSectors = WHEEL_SECTORS.length;
-        const arc = (2 * Math.PI) / numSectors;
-        const r = wheelCanvas.width / 2;
-        const capRadius = r * 0.17;
-        const labelWidth = r - 26 - capRadius - 6;
+      // Coordinates in a 360-unit disc. Fit both edges of each row inside the wedge,
+      // allowing for the gold spokes, cap, text outline and inner lip of the frame.
+      function drawWheelRow(ctx, text, y, maxSize, slope, center, icon) {
+        const iconWidth = icon ? 35 : 0;
+        let size = maxSize;
+        let width, metrics;
+        do {
+          ctx.font = `900 ${size}px "Segoe UI", Arial, sans-serif`;
+          metrics = ctx.measureText(text);
+          width = metrics.width + iconWidth;
+          const depth = Math.abs(y) + (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent) / 2 + 4;
+          const inner = Math.max(43, depth / slope);
+          const outer = Math.sqrt(168 ** 2 - depth ** 2);
+          if (width / 2 <= Math.min(center - inner, outer - center)) break;
+          size--;
+        } while (size >= 10);
 
-        ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
-
-        for (let i = 0; i < numSectors; i++) {
-          const angle = i * arc;
-          const sec = WHEEL_SECTORS[i];
-
-          ctx.beginPath();
-          ctx.fillStyle = sec.color;
-          ctx.moveTo(r, r);
-          ctx.arc(r, r, r - 6, angle, angle + arc);
-          ctx.lineTo(r, r);
-          ctx.fill();
-
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
+        const x = -width / 2;
+        if (icon?.naturalWidth) {
           ctx.save();
-          const midAngle = angle + arc / 2;
-          const normalizedAngle = (midAngle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-          const isFlipped = normalizedAngle > Math.PI / 2 && normalizedAngle < (3 * Math.PI) / 2;
-
-          ctx.translate(r, r);
-          ctx.rotate(midAngle);
-          ctx.fillStyle = sec.textCol;
-          ctx.font = 'bold 24px -apple-system, sans-serif';
-
-          const liveLabel = wheelSectorLabel(sec);
-          if (isFlipped) {
-            // Переворачиваем текст на 180° в левой половине, чтобы надписи не были вверх ногами
-            ctx.rotate(Math.PI);
-            ctx.textAlign = 'left';
-            ctx.fillText(liveLabel, -r + 26, 8, labelWidth);
-          } else {
-            ctx.textAlign = 'right';
-            ctx.fillText(liveLabel, r - 26, 8, labelWidth);
-          }
-
+          ctx.shadowColor = '#fff6bc';
+          ctx.shadowBlur = ctx.canvas.width / 80;
+          ctx.drawImage(icon, x, y - 16, 32, 32);
           ctx.restore();
         }
+        const baseline = y + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = size * .17;
+        ctx.strokeStyle = '#4d210f';
+        ctx.shadowColor = '#46170599';
+        ctx.shadowOffsetY = ctx.canvas.width / 240;
+        ctx.strokeText(text, x + iconWidth, baseline);
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = '#fffbed';
+        ctx.fillText(text, x + iconWidth, baseline);
+      }
 
-        if (wheelCap.complete && wheelCap.naturalWidth) {
-          ctx.drawImage(wheelCap, r - capRadius, r - capRadius, capRadius * 2, capRadius * 2);
-        } else {
+      function drawFortuneWheel() {
+        if (modalWheel.classList.contains('hidden')) return;
+        // CSS rotation changes getBoundingClientRect(), but not the disc's layout width.
+        const side = Math.round(wheelCanvas.clientWidth * Math.max(2, window.devicePixelRatio));
+        if (!side) return;
+        if (wheelCanvas.width !== side) wheelCanvas.width = wheelCanvas.height = side;
+        const ctx = wheelCanvas.getContext('2d');
+        const r = side / 2;
+        const arc = 2 * Math.PI / WHEEL_SECTORS.length;
+        const labels = WHEEL_SECTORS.map(sec => TT(sec.labelKey, sec.label));
+        wheelCanvas.setAttribute('aria-label', labels.join(', '));
+
+        ctx.clearRect(0, 0, side, side);
+        ctx.save();
+        ctx.translate(r, r);
+        ctx.scale(r / 180, r / 180);
+        WHEEL_SECTORS.forEach((sec, i) => {
+          const gradient = ctx.createRadialGradient(0, 0, 28, 0, 0, 180);
+          wheelColors[sec.type].forEach((color, j) => gradient.addColorStop([0, .45, .83, 1][j], color));
+          ctx.fillStyle = gradient;
           ctx.beginPath();
-          ctx.fillStyle = '#b77530';
-          ctx.arc(r, r, capRadius, 0, Math.PI * 2);
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, 180, i * arc, (i + 1) * arc);
           ctx.fill();
+        });
+
+        const rim = ctx.createRadialGradient(0, 0, 146, 0, 0, 180);
+        rim.addColorStop(0, 'transparent');
+        rim.addColorStop(.52, '#fff3bb30');
+        rim.addColorStop(.83, '#6d260e42');
+        rim.addColorStop(1, '#401603c9');
+        ctx.fillStyle = rim;
+        ctx.beginPath();
+        ctx.arc(0, 0, 180, 0, Math.PI * 2);
+        ctx.fill();
+
+        const gold = ctx.createLinearGradient(0, -3, 0, 3);
+        gold.addColorStop(0, '#9d4c16');
+        gold.addColorStop(.34, '#fff7b2');
+        gold.addColorStop(.66, '#ffc45b');
+        gold.addColorStop(1, '#793209');
+        WHEEL_SECTORS.forEach((sec, i) => {
+          ctx.save();
+          ctx.rotate(i * arc);
+          ctx.fillStyle = gold;
+          ctx.fillRect(0, -3, 180, 6);
+          ctx.rotate(arc / 2);
+          // On reopening, keep the previous result under the pointer and the text upright.
+          const angle = (i + .5) * arc + (wheelCurrentRotation % 360) * Math.PI / 180;
+          const center = Math.sin(angle) < -.99 ? 105 : 111;
+          ctx.translate(center, 0);
+          if (Math.cos(angle) < -1e-6) ctx.rotate(Math.PI);
+          const label = labels[i];
+          // The last token is the noun or, for the sugar bonus, the duration.
+          const split = label.lastIndexOf(' ');
+          const slope = Math.tan(arc / 2);
+          drawWheelRow(ctx, label.slice(0, split), -12, 32, slope, center, wheelIcons[sec.type]);
+          drawWheelRow(ctx, label.slice(split + 1), 16, 23, slope, center);
+          ctx.restore();
+        });
+        ctx.restore();
+
+        if (wheelCap.naturalWidth) {
+          ctx.save();
+          const cap = r * .21;
+          ctx.shadowColor = '#57210b99';
+          ctx.shadowBlur = r * .03;
+          ctx.shadowOffsetY = r * .015;
+          ctx.drawImage(wheelCap, r - cap, r - cap, cap * 2, cap * 2);
+          ctx.restore();
         }
       }
+
+      new ResizeObserver(drawFortuneWheel).observe(wheelCanvas);
+      window.addEventListener('resize', drawFortuneWheel);
 
       function updateWheelBtnState() {
         const now = Date.now();
@@ -755,14 +808,10 @@
           wheelDot.style.display = isFree ? 'block' : 'none';
         }
 
-        if (spinWheelBtnText && (!spinWheelBtnText.firstElementChild ||
-            spinWheelBtnText.dataset.free !== String(isFree))) {
-          spinWheelBtnText.dataset.free = String(isFree);
-          if (isFree) {
-            spinWheelBtnText.innerHTML = `${getSvgIcon('star', 16)} ${TT('wheel.spinFree', 'Spin for free')}`;
-          } else {
-            spinWheelBtnText.innerHTML = `${getSvgIcon('video_cam', 16)} ${TT('wheel.spinAd', 'Spin for an ad')}`;
-          }
+        const label = isFree ? TT('wheel.spinFree', 'Spin for free') : TT('wheel.spinAd', 'Spin for an ad');
+        if (spinWheelBtnText.textContent !== label || !spinWheelBtnText.firstElementChild) {
+          const icon = isFree ? artIcon('ui', 'star', 26) : '<span class="wheel-play" aria-hidden="true"></span>';
+          spinWheelBtnText.innerHTML = icon + label;
         }
       }
 
@@ -924,11 +973,12 @@
       if (btnOpenWheel) {
         btnOpenWheel.addEventListener('click', () => {
           setSource(wheelCap, artUrl('ui', 'wheel_center_cap'));
-          drawFortuneWheel();
-          updateWheelBtnState();
+          for (const [type, image] of Object.entries(wheelIcons)) setSource(image, artUrl('ui', type));
           setSource(modalWheel.querySelector('.wheel-arrow-pointer'), artUrl('objects', 'wheel_pointer'));
           setSource(modalWheel.querySelector('.wheel-frame'), artUrl('objects', 'wheel_frame'));
+          updateWheelBtnState();
           modalWheel.classList.remove('hidden');
+          drawFortuneWheel();
         });
       }
 

@@ -76,7 +76,6 @@
 #app-root .side-widget-label { margin: 0; }
 :lang(tr) #app-root .widget-caption { min-width: 62px; }
 #app-root .blue .widget-caption { background: #154765; border-color: #b7eeff; }
-#app-root .wheel-modal-card .modal-title-wrap .art-icon { width: 32px; height: 32px; }
 #app-root .main-cookies-wrap, #app-root .purr-combo-wrap {
   border-radius: 22px;
   padding: 3px 14px;
@@ -114,15 +113,6 @@
 #cat-neck-layer:is([data-item="ruby_collar"], [data-item="neon_choker"]) {
   clip-path: polygon(0 40%, 20% 47%, 50% 48%, 80% 47%, 100% 40%, 100% 100%, 0 100%);
 }
-#app-root .wheel-stage-container { width: min(270px, 76vw); height: auto; aspect-ratio: 1; }
-#app-root .wheel-disc-canvas { width: 77%; height: auto; position: relative; top: 1%; }
-.wheel-frame { position: absolute; inset: 0; width: 100%; z-index: 3; }
-#app-root .wheel-arrow-pointer {
-  top: 0;
-  width: 14.0625%; /* 72px cutout of the 512px frame */
-  height: auto;
-  border: none;
-}
 #app-root .parcel-art { filter: drop-shadow(0 4px 5px #39150c66); }
 #app-root .bottom-panel {
   background: linear-gradient(#ffe8c7, #f3cb97) !important;
@@ -155,7 +145,7 @@
   background: radial-gradient(#fff8d8, #f4cb92) !important;
   box-shadow: inset 0 0 0 1px #c68e56 !important;
 }
-#app-root :is(.modal-card, .wheel-modal-card) {
+#app-root .modal-card {
   --color-text-main: #502b17;
   --color-text-muted: #77442e;
   --pk-ink: #502b17;
@@ -181,7 +171,7 @@
 #app-root.theme-bakery-4 { --dk-panel: #1c2537; --dk-panel-2: #151927; --dk-card: #32465d; --dk-card-2: #243248; }
 #app-root.theme-bakery-5 { --dk-panel: #291e35; --dk-panel-2: #1d1628; --dk-card: #49365b; --dk-card-2: #342741; }
 
-#app-root.theme-dark :is(.modal-card, .wheel-modal-card) {
+#app-root.theme-dark .modal-card {
   background: linear-gradient(145deg, var(--dk-card), var(--dk-panel-2)) !important;
   --color-text-main: var(--dk-text);
   --color-text-muted: var(--dk-text-2);

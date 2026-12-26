@@ -484,6 +484,7 @@
 
     /* Рулетка */
     'wheel.title': 'Рулетка котика',
+    'wheel.close': 'Закрыть',
     'wheel.subtitle': 'Крутите барабан и получайте супер-бонусы для кухни!',
     'wheel.spinFree': 'Крутить бесплатно',
     'wheel.spinAd': 'Крутить за рекламу',
@@ -949,6 +950,7 @@
     'pass.timeSeconds': '{s}s',
 
     'wheel.title': 'Cat Wheel',
+    'wheel.close': 'Close',
     'wheel.subtitle': 'Spin the wheel and grab super bonuses for the kitchen!',
     'wheel.spinFree': 'Spin for free',
     'wheel.spinAd': 'Spin for an ad',
@@ -1376,9 +1378,10 @@
     'pass.timeSeconds': '{s} sn',
 
     'wheel.title': 'Kedi Çarkı',
+    'wheel.close': 'Kapat',
     'wheel.subtitle': 'Çarkı çevir ve mutfağa süper bonuslar kazan!',
     'wheel.spinFree': 'Ücretsiz çevir',
-    'wheel.spinAd': 'Rekamla çevir',
+    'wheel.spinAd': 'Reklamla çevir',
     'wheel.s1': '+1 Balık',
     'wheel.s2': '300sn pişirme',
     'wheel.s3': '+2 Yumak',

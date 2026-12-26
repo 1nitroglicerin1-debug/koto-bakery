@@ -1078,22 +1078,23 @@
       function renderOrderBadge() {
         let badge = document.getElementById('urgent-order-badge');
         if (!badge) {
-          badge = document.createElement('div');
+          badge = document.createElement('button');
           badge.id = 'urgent-order-badge';
+          badge.dataset.i18nTitle = 'order.title';
+          badge.title = TT('order.title', 'Urgent contract!');
           badge.className = 'urgent-order-badge';
           badge.innerHTML = `
-            ${getSvgIcon('scroll', 26)}
-            <div class="order-alert-dot"></div>
-            <div class="order-mini-timer">
-              <div id="order-mini-fill" class="order-mini-fill"></div>
-            </div>
+            ${getSvgIcon('scroll', 80)}
+            <span class="order-alert-dot"></span>
+            <span class="order-mini-timer">
+              <span id="order-mini-fill" class="order-mini-fill"></span>
+            </span>
           `;
           badge.addEventListener('click', (e) => {
             e.stopPropagation();
             openOrderModal();
           });
-          const clickZone = document.querySelector('.click-zone');
-          if (clickZone) clickZone.appendChild(badge);
+          document.querySelector('.side-widgets-stack').appendChild(badge);
         }
         updateOrderUI();
       }
@@ -1144,7 +1145,10 @@
 
         overlay.innerHTML = `
           <div class="order-modal-card">
-            ${diffLabels[ord.diff]}
+            <div class="order-heading">
+              ${getSvgIcon('scroll', 46)}
+              ${diffLabels[ord.diff]}
+            </div>
             <div style="font-size:1.15rem; font-weight:900; color:#1e293b;">${TT('order.title', 'Urgent contract!')}</div>
             <div style="font-size:0.85rem; color:#475569; line-height:1.4;">
               ${TT('order.goal', 'Boost the kitchen to the target baking rate by buying bakers and upgrades:')}
@@ -1244,7 +1248,7 @@
 
         overlay.innerHTML = `
           <div class="order-complete-card">
-            <div style="filter: drop-shadow(0 4px 12px rgba(245,158,11,0.35));">${getSvgIcon('scroll', 54)}</div>
+            <div style="filter: drop-shadow(0 4px 12px rgba(245,158,11,0.35));">${getSvgIcon('scroll', 72)}</div>
             <div style="font-size: 1.35rem; font-weight: 900; color: #1e293b;">${TT('order.closedTitle', 'Contract closed!')}</div>
             <div style="font-size: 0.86rem; color: #64748b; line-height: 1.4;">
               ${TT('order.closedText', 'Great kitchen boost! Your well-earned payout:')}
@@ -1370,7 +1374,7 @@
         }
 
         const blockers = [];
-        ['btn-timelapse-boost', 'btn-summon-spawner'].forEach((id) => {
+        ['btn-timelapse-boost', 'btn-summon-spawner', 'urgent-order-badge'].forEach((id) => {
           const el = document.getElementById(id);
           if (!el) return;
           const r = el.getBoundingClientRect();
@@ -2805,10 +2809,17 @@
         });
       }
 
+      function updateHudNumber(el, value) {
+        const text = formatNumber(value);
+        if (el.textContent === text) return;
+        el.textContent = text;
+        el.classList.toggle('compact', text.length > 3);
+      }
+
       function renderStaticUI() {
-        starsDisplay.textContent = formatNumber(state.meta?.stars || 0);
-        fishDisplay.textContent = formatNumber(state.meta?.fish || 0);
-        yarnDisplay.textContent = formatNumber(state.meta?.yarn || 0);
+        updateHudNumber(starsDisplay, state.meta?.stars || 0);
+        updateHudNumber(fishDisplay, state.meta?.fish || 0);
+        updateHudNumber(yarnDisplay, state.meta?.yarn || 0);
 
         const clickCost = getClickUpgradeCost(state.run.clickLevel);
         const clickPower = getClickPower(state);
@@ -2816,6 +2827,7 @@
         clickLevelVal.textContent = state.run.clickLevel;
         clickPowerDisplay.textContent = `(+${formatNumber(clickPower)})`;
         clickCostDisplay.textContent = formatNumber(clickCost);
+        btnUpgradeClick.classList.toggle('compact', clickCostDisplay.textContent.length > 4);
 
         if (state.run.cookies >= clickCost) {
           btnUpgradeClick.classList.add('can-afford');
@@ -2958,6 +2970,7 @@
 
       updateCatVisuals(state);
       renderStaticUI();
+      if (state.boosts.activeOrder) renderOrderBadge();
       let lastTimestamp = performance.now();
       let saveAccumulator = 0;
 
@@ -3168,7 +3181,7 @@
           saveToLocal(state);
         }
 
-        cookiesDisplay.textContent = formatNumber(state.run.cookies);
+        updateHudNumber(cookiesDisplay, state.run.cookies);
         rateDisplay.textContent = formatNumber(calculateTotalRate(state));
         const sleepTag = document.getElementById('sleep-rate-tag');
         if (sleepTag) {

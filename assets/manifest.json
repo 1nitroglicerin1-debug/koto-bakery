@@ -404,6 +404,11 @@
     "height": 160,
     "bytes": 6484
   },
+  "assets/ui/btn_quest.webp": {
+    "width": 192,
+    "height": 192,
+    "bytes": 15872
+  },
   "assets/ui/btn_timelapse.webp": {
     "width": 160,
     "height": 160,

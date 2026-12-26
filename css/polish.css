@@ -1595,33 +1595,6 @@
   pointer-events: none;
 }
 
-/* ---------- 29. ПРАВЫЙ ВЕРХНИЙ БЛОК: ТРИ ИКОНКИ В ОДНУ ЛИНИЮ ---------- */
-#app-root .top-bar-actions {
-  grid-template-columns: repeat(3, auto);
-  gap: 6px;
-}
-#app-root .icon-button {
-  position: relative;
-}
-
-/* Виджеты (таймлапс и клад) ушли из шапки в игровую зону */
-#app-root .side-widgets-stack {
-  top: 50%;
-  right: 10px;
-  transform: translateY(-50%);
-  gap: 10px;
-}
-#app-root .side-widget-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  border-width: 1.5px;
-  border-color: rgba(255, 255, 255, 0.7);
-}
-#app-root .side-widget-label {
-  font-size: 11px;
-  margin-top: 2px;
-}
 #app-root .side-widget-btn:focus-visible {
   outline: 3px solid rgba(232, 132, 60, 0.6);
   outline-offset: 2px;
@@ -1639,28 +1612,7 @@
     margin: 0;
     border-radius: 0;
     box-shadow: none;
-    display: grid;
-    /* На 1920 раздвигаем обе колонки: игровая тянется, панель магазина
-       удерживается в разумных 476-520px, а не размазывается на 1000px.
-       minmax(0,1fr) слева + фиксированная справа = интерфейс цельный. */
-    grid-template-columns: minmax(0, 1fr) clamp(440px, 30vw, 520px);
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas:
-      "top    side"
-      "boosts side"
-      "play   side";
-  }
-  /* Шапка живёт только в игровой колонке (704px), поэтому счётчик печенья
-     встаёт ровно по оси кота: 704 / 2 = 352px от левого края */
-  #app-root .top-bar {
-    grid-area: top;
-    padding: 14px 20px 6px;
-  }
-  #app-root .click-zone {
-    grid-area: play;
-    min-height: 0;
-    padding: 10px 0 18px;
-    gap: 10px;
+    --panel-w: clamp(440px, 30vw, 520px);
   }
   #app-root .bottom-panel {
     grid-area: side;
@@ -1677,28 +1629,6 @@
     padding: 12px 14px 26px !important;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%);
-  }
-  #app-root .dough-fever-wrapper {
-    width: 344px;
-    height: 344px;
-    max-width: none;
-    max-height: none;
-  }
-  #app-root .purr-combo-row {
-    width: min(340px, 90%);
-  }
-  #app-root .click-upgrade-btn {
-    font-size: 0.95rem;
-    padding: 11px 24px;
-  }
-  /* Виджеты остаются в игровой колонке и не садятся поверх списка покупок.
-     Патч 3.2.4: ширина панели теперь clamp(), поэтому отступ считаем от той же
-     переменной, а не от жёстких 476px. */
-  #app-root {
-    --panel-w: clamp(440px, 30vw, 520px);
-  }
-  #app-root .side-widgets-stack {
-    right: calc(var(--panel-w) + 16px);
   }
   /* Тост живёт в левой колонке и не заезжает на панель покупок */
   #app-root .toast-card {
@@ -2273,194 +2203,27 @@
   border-color: transparent !important;
 }
 
-/* ---------- 35. ПОЛОСА БАФФОВ: каждая плашка — своя строка по центру ----------
-   Патч 3.2.3. Замер до правки (1280x720, x2 неактивна, x3 + заказ активны):
-   #order-rush-pill и #sugar-rush-pill делили ОДИН flex-row .boost-pills-row
-   (justify-content: center), поэтому розовая плашка уезжала вправо ровно на
-   (89.63 + 8) / 2 = 48.81 px: x3.left = 406 при center .click-zone = 402,
-   то есть левый край плашки начинался ровно от середины игровой колонки.
-   Сетка 1fr 1fr (патч 3.2.2) тут ни при чём: её уже не было.
-   Теперь и .boosts-bar, и .boost-pills-row — вертикальные flex-колонки с
-   align-items: center, поэтому КАЖДАЯ видимая плашка центрируется сама по
-   себе, независимо от того, сколько соседей рядом активно. */
+/* Раскладка шапки и арены задаётся в art.css. */
 #app-root .boosts-bar {
-  display: flex !important;
-  flex-direction: column !important;
-  flex-wrap: nowrap !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 3px !important;
-  padding: 2px 12px 2px;
-  width: 100%;
-  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
-  box-sizing: border-box;
 }
-#app-root .boosts-bar > .ad-boost-pill,
-#app-root .boost-pills-row > .ad-boost-pill {
-  flex: 0 0 auto;
-  margin: 0 !important;
-  max-width: 100%;
-  min-width: 0;
-  align-self: center !important;
-}
-/* Скрытая плашка не занимает в потоке ни пикселя */
-#app-root .boosts-bar .ad-boost-pill[style*="display: none"] {
-  display: none !important;
+#app-root #btn-ad-boost {
+  justify-content: center;
+  white-space: nowrap;
 }
 #app-root .boost-pills-row {
   display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
   gap: 3px;
-  width: 100%;
-  max-width: 100%;
   min-width: 0;
-  margin: 0;
-  padding: 0;
 }
-/* Компактные плашки-таймеры: столбик из трёх строк не должен съедать
-   высоту игровой колонки на 1280x720 (иначе .click-zone с overflow:hidden
-   подрезает .location-badge сверху). */
 #app-root .boost-pills-row > .ad-boost-pill {
   padding: 3px 12px;
   line-height: 1.15;
-}
-#app-root #btn-ad-boost {
-  min-width: 200px;
-  width: 200px;
-  max-width: 100%;
-  justify-content: center !important;
   white-space: nowrap;
-}
-@media (max-width: 400px) {
-  #app-root #btn-ad-boost { min-width: 178px; width: 178px; }
-}
-
-/* ---------- 36. ДЕСКТОП: собираем левую колонку без лишней пустоты ---------- */
-@media (min-width: 1024px) and (min-height: 680px) {
-  #app-root .boosts-bar {
-    padding: 0 20px 0;
-  }
-  #app-root .click-zone {
-    padding: 6px 0 10px;
-    gap: 6px;
-  }
-  #app-root .dough-fever-wrapper {
-    /* Патч 3.2.3: 44vh -> 40vh. На 1280x720 столбик бустов стал выше на ~30px,
-       и содержимое .click-zone (с overflow: hidden и justify-content: center)
-       переполнялось на 21px — .location-badge подрезался сверху на 1.8px.
-       40vh = 288px на 720p освобождает ровно этот запас; на 900p и выше
-       по-прежнему упирается в потолок 344px, вид не меняется. */
-    width: min(344px, 40vh);
-    height: min(344px, 40vh);
-  }
-  #app-root .cat-mood-slot {
-    height: 22px;
-    min-height: 22px;
-  }
-  #app-root .location-badge {
-    margin-bottom: 2px;
-  }
-}
-
-
-/* ===========================================================================
-   37. ПАТЧ 2.1 — ВЕРХНИЙ HUD НА УЗКИХ ЭКРАНАХ (<= 480px)
-   Левая колонка валют, центральный счётчик печенек и правые 3 кнопки
-   разнесены жёсткой сеткой: minmax(0,1fr) / minmax(0,auto) / auto с
-   колончатым зазором 8px. Счётчик больше не наезжает на кубок.
-   =========================================================================== */
-@media (max-width: 480px) {
-  /* Патч 3.1: симметричная сетка — левая и правая колонки строго равной
-     ширины, поэтому счётчик печенек стоит ровно по центру шапки. */
-  #app-root .top-bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    column-gap: 8px;
-    padding: 8px 10px 4px;
-    align-items: start;
-  }
-
-  #app-root .top-bar-currencies {
-    justify-self: start;
-  }
-
-  /* Счётчик живёт строго в своей колонке и умеет сжиматься */
-  #app-root .main-cookies-wrap {
-    justify-self: center;
-    max-width: 100%;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  #app-root .cookies-counter {
-    max-width: 100%;
-    min-width: 0;
-    padding: 1px 6px;
-    gap: 3px;
-  }
-
-  #app-root .cookies-value {
-    font-size: clamp(0.95rem, 4.4vw, 1.35rem);
-    letter-spacing: -0.04em;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  #app-root .rate-counter {
-    font-size: 11px;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  #app-root .top-bar-actions {
-    grid-template-columns: repeat(3, auto);
-    gap: 5px;
-    justify-self: end;
-    min-width: 0;
-  }
-
-  #app-root .icon-button {
-    width: 34px !important;
-    height: 34px !important;
-    border-radius: 11px !important;
-  }
-
-  #app-root .icon-button svg {
-    width: 17px !important;
-    height: 17px !important;
-  }
-
-  /* Красная точка рулетки не должна обрезаться верхним краем экрана */
-  #app-root .top-bar-actions .icon-button .wheel-alert-dot {
-    top: -3px;
-    right: -3px;
-    width: 12px;
-    height: 12px;
-  }
-}
-
-/* 360px: ещё чуть плотнее, чтобы влезали полные «1.20 тыс.» и три кнопки */
-@media (max-width: 380px) {
-  #app-root .top-bar {
-    column-gap: 6px;
-    padding: 8px 8px 4px;
-  }
-
-  #app-root .cookies-value {
-    font-size: 1rem;
-  }
-
-  #app-root .icon-button {
-    width: 32px !important;
-    height: 32px !important;
-  }
 }
 
 /* ===========================================================================
@@ -2537,40 +2300,6 @@
     padding-top: 6px !important;
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
     scroll-padding-bottom: 10px;
-  }
-
-  #app-root .click-zone {
-    padding: 2px 0 4px;
-    gap: 2px;
-  }
-
-  #app-root .dough-fever-wrapper {
-    width: 150px;
-    height: 150px;
-  }
-
-  #app-root .cat-mood-slot {
-    height: 18px;
-    min-height: 18px;
-  }
-
-  #app-root .purr-combo-row {
-    margin: 0;
-  }
-
-  #app-root .purr-combo-wrap {
-    width: min(200px, 62vw);
-  }
-
-  #app-root .click-upgrade-btn {
-    margin-top: 0;
-    padding: 5px 14px;
-    font-size: 0.78rem;
-  }
-
-  #app-root .location-badge {
-    padding: 1px 8px;
-    font-size: 0.68rem;
   }
 
   /* Компактная карточка гардероба: 44px превью + 24px описание съедали

@@ -105,7 +105,7 @@ function getSvgIcon(name, size = 16) {
     case 'lock':
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="6" y="10" width="12" height="11" rx="2" fill="#95a5a6" stroke="#7f8c8d" stroke-width="1.5"/><path d="M8 10 V7 C8 4.8 9.8 3 12 3 C14.2 3 16 4.8 16 7 V10" stroke="#7f8c8d" stroke-width="2" fill="none"/></svg>`;
     case 'scroll':
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M5.5 4.5C3.8 4.5 3 5.8 3 7.2C3 8.6 4.1 9.5 5.5 9.5H18.5C19.9 9.5 21 8.6 21 7.2C21 5.8 20.2 4.5 18.5 4.5H5.5Z" fill="#fde68a" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/><path d="M4 8.5V17C4 18.7 5.3 19.5 7 19.5H19.5C18.1 19.5 17 18.4 17 17V8.5H4Z" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/><path d="M17 16.5H20C21.1 16.5 22 17.4 22 18.5C22 19.6 21.1 20.5 20 20.5H6.5C4.6 20.5 3.5 19.2 3.5 17.5" stroke="#b45309" stroke-width="1.2" stroke-linecap="round"/><circle cx="10.5" cy="13.5" r="3" fill="#e11d48" stroke="#9f1239" stroke-width="0.8"/><circle cx="10.5" cy="13.5" r="1.3" fill="#fbbf24"/></svg>`;
+      return artIcon('ui', 'btn_quest', size);
     case 'bubble':
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="9" fill="url(#rainbowBubbleGrad)" stroke="rgba(255,255,255,0.85)" stroke-width="1.2"/><path d="M7.5 7.5A6 6 0 0115 6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/><circle cx="15.5" cy="15.5" r="1.5" fill="#ffffff" opacity="0.7"/></svg>`;
     case 'wheel':

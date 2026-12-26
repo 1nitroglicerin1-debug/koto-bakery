@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path(os.environ["TEMP"]) / "astra_wheel_fix"
+OUT = Path(os.environ["TEMP"]) / "astra_375_fix"
 SDK = b"""
 window.sdkEvents = {};
 window.YaGames = {init: async () => ({
@@ -104,6 +104,71 @@ def run(browser, server, w, h, lang):
         }""")
         page.screenshot(path=OUT / f"{name}-zone-{label}.png", clip=bounds, animations="disabled")
 
+    def check_hand():
+        # Both endpoints bound the full diagonal translation, including the return trip.
+        result = page.evaluate("""() => {
+          const hand = document.querySelector('#currency-tutorial-hand');
+          const cat = document.querySelector('#fever-wrapper').getBoundingClientRect();
+          const animation = hand.getAnimations().find(a => a.animationName === 'fingerTapDiagonal');
+          const rect = r => [r.x, r.y, r.width, r.height].map(n => +n.toFixed(2));
+          const samples = [];
+          const initial = animation?.currentTime;
+          animation?.pause();
+          for (const fraction of animation ? [0, 1] : [0]) {
+            if (animation) animation.currentTime = fraction * animation.effect.getTiming().duration;
+            const r = hand.getBoundingClientRect();
+            const gap = Math.max(cat.left - r.right, cat.top - r.bottom);
+            samples.push({hand: rect(r), gap: +gap.toFixed(2)});
+          }
+          if (animation) {
+            animation.currentTime = initial;
+            animation.play();
+          }
+          return {events: getComputedStyle(hand).pointerEvents, cat: rect(cat), samples};
+        }""")
+        assert result["events"] == "none", (name, result)
+        assert all(sample["gap"] >= 3 for sample in result["samples"]), (name, result)
+        if w == 375:
+            assert len(result["samples"]) == 2, (name, result)
+            print(name, result, flush=True)
+
+    def check_hud(view):
+        problems = page.evaluate("""() => {
+          const problems = [];
+          const visible = selector => [...document.querySelectorAll(selector)]
+            .filter(el => el.getClientRects().length);
+          const name = el => el.id || el.className;
+          function bounds(selector) {
+            const items = visible(selector);
+            items.forEach((el, i) => {
+              const a = el.getBoundingClientRect();
+              if (a.x < -0.5 || a.y < -0.5 || a.right > innerWidth + .5 || a.bottom > innerHeight + .5)
+                problems.push([name(el), 'out of viewport']);
+              for (const other of items.slice(i + 1)) {
+                const b = other.getBoundingClientRect();
+                if (Math.min(a.right,b.right) - Math.max(a.left,b.left) > .5 &&
+                    Math.min(a.bottom,b.bottom) - Math.max(a.top,b.top) > .5)
+                  problems.push([name(el), name(other)]);
+              }
+            });
+          }
+          bounds('.currency-badge, #currency-tutorial-hand, .main-cookies-wrap, .top-bar-actions button, ' +
+            '.ad-boost-pill, .side-widgets-stack button, #location-badge, #cat-mood-bubble, ' +
+            '#fever-wrapper, #purr-combo-wrap, #btn-upgrade-click, .bottom-panel');
+          bounds('#cat-head-layer, #cat-mood-bubble, #location-badge');
+          bounds('.upgrade-paw, .btn-title > span, .btn-cost');
+          bounds('#combo-badge, .purr-combo-bar-bg, #purr-combo-label');
+          bounds('.tab-btn, .batch-selector:not(.invisible) .batch-btn');
+          for (const el of visible('.currency-badge, #cookies-display, .main-cookies-wrap, .rate-counter, ' +
+            '#btn-ad-boost, .widget-caption, #cat-mood-bubble, #purr-combo-wrap, #btn-upgrade-click, ' +
+            '.btn-title > span, .btn-cost, .tab-btn')) {
+            if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+              problems.push([name(el), 'clipped', el.scrollWidth, el.clientWidth, el.scrollHeight, el.clientHeight]);
+          }
+          return problems;
+        }""")
+        assert not problems, (name, view, problems)
+
     def check(view):
         page.wait_for_function("""Array.from(document.images).filter(i => i.getAttribute('src'))
             .every(i => i.complete && i.naturalWidth > 0)""")
@@ -127,7 +192,9 @@ def run(browser, server, w, h, lang):
             Object.keys(I18N.dict.ru).every(k => k in d))""")
         page.wait_for_function("""performance.getEntriesByType('resource').some(
               r => r.name.includes('/bg/bg_loc_0.webp'))""")
+        check_hand()
         check("start")
+        check_hud("start")
         assert page.locator("#currency-tutorial-hand").is_visible()
         assert page.evaluate("""() => {
           const cap = document.querySelector('#cat-head-layer');
@@ -160,6 +227,7 @@ def run(browser, server, w, h, lang):
             page.click("#fever-wrapper")
         assert page.evaluate("state.stats.totalClicks === 3 && images.every(i => i.isConnected)")
         assert not requests[start_count:], requests[start_count:]
+        check_hud("combo")
         server.release.set()
         page.wait_for_function("window.sdkReady === 1")
         page.click(".currency-badge.yarn")
@@ -175,6 +243,10 @@ def run(browser, server, w, h, lang):
           Object.assign(state.meta, {stars:100, fish:100, yarn:1000});
           refreshUIAfterLangChange();
         }""")
+        page.click("#btn-upgrade-click")
+        assert page.evaluate("""state.run.clickLevel === 2 && state.run.cookies === 1e5 - 15 &&
+            JSON.parse(localStorage.getItem(STORAGE_KEY)).run.clickLevel === 2 &&
+            document.querySelector('#click-cost-display').textContent === formatNumber(getClickUpgradeCost(2))""")
         page.click('[data-gen-id="lapkolap"]')
         assert page.evaluate("state.run.generators.lapkolap === 1")
         for tab in ("prestige", "shop", "wardrobe"):
@@ -267,11 +339,55 @@ def run(browser, server, w, h, lang):
             page.evaluate("activeCatMood='sleep'; moodTimerEnd=Date.now()+5000; refreshUIAfterLangChange()")
             page.wait_for_selector("#cat-eyes-asleep")
             check("sleep")
+        # Spawn through the normal tick and restore the active order with its timer.
+        page.evaluate("state.boosts.nextOrderCooldown = 0")
+        page.wait_for_selector("#urgent-order-badge img")
+        # Keep the order open when the test applies the sleep multiplier.
+        page.evaluate("state.boosts.activeOrder.targetRate = 1e20; saveToLocal(state)")
+        page.reload(wait_until="load")
+        page.wait_for_function("window.sdkReady === 1")
+        page.wait_for_selector(".side-widgets-stack #urgent-order-badge img")
+        assert page.evaluate("""state.boosts.activeOrder.targetRate === 1e20 &&
+            document.querySelector('#order-mini-fill').getBoundingClientRect().width > 0""")
+        page.evaluate("""() => {
+          Object.assign(state.run, {cookies:1e15, clickLevel:40});
+          Object.assign(state.meta, {stars:123456, fish:2345678, yarn:100000});
+          state.meta.wardrobe.equippedHead = "chef_hat_1";
+          activeCatMood = "sleep";
+          moodTimerEnd = Date.now() + 30000;
+          refreshUIAfterLangChange();
+        }""")
+        page.wait_for_selector("#cat-eyes-asleep")
+        page.wait_for_selector("#cat-mood-bubble")
+        check("quest")
+        check_hud("quest")
+        page.click("#urgent-order-badge")
+        check("contract")
+        assert page.evaluate("""() => {
+          const images = [...document.querySelectorAll('#urgent-order-badge img, .order-heading img')];
+          return images.length === 2 && images.every(img => img.naturalWidth === 192 &&
+            img.getAttribute('src') === artUrl('ui', 'btn_quest')) &&
+            document.querySelector('#urgent-order-badge').title === I18N.t('order.title');
+        }""")
+        page.click("#btn-close-order-modal")
+        page.evaluate("""Object.assign(state.boosts, {
+          orderRushTimer:15, sugarRushExpiresAt:Date.now()+15000, timelapseCooldownUntil:Date.now()+600000
+        })""")
+        page.wait_for_selector("#sugar-rush-pill")
+        check("boosts")
+        check_hud("boosts")
+        page.evaluate("state.boosts.activeOrder.targetRate = 0")
+        page.wait_for_selector("#order-complete-modal img")
+        check("completed")
+        assert page.evaluate("""document.querySelector('.order-complete-card img')
+            .getAttribute('src') === artUrl('ui', 'btn_quest')""")
+        page.click("#btn-claim-order-reward")
+        assert page.locator("#urgent-order-badge").count() == 0
         assert not errors, errors
         print(f"{name} PASS first rAF={frame['time']:.0f}ms before SDK; "
               f"{len(art)} WebP {sum((ROOT / x).stat().st_size for x in art)} B, "
               f"local {sum((ROOT / x).stat().st_size for x in initial)} B; "
-              f"wheel={fit['diameter']}px fitsH=true fitsV=true external/errors/overflow=0", flush=True)
+              f"wheel={fit['diameter']}px fitsH=true fitsV=true external/errors/overflow/overlaps=0", flush=True)
     finally:
         server.release.set()
         context.close()
@@ -286,7 +402,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(args=["--disable-background-networking"])
         try:
-            for w, h in ((360, 640), (390, 844), (1280, 720)):
+            for w, h in ((360, 640), (375, 812), (390, 844), (1280, 720)):
                 for lang in ("ru", "en", "tr"):
                     run(browser, server, w, h, lang)
         finally:

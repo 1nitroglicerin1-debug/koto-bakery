@@ -2553,14 +2553,6 @@ html, body {
       animation: sleepBreathe 2s infinite alternate ease-in-out;
     }
 
-    .dough-fever-wrapper.sleep-active #cat-eyes-awake {
-      display: none !important;
-    }
-
-    .dough-fever-wrapper:not(.sleep-active) #cat-eyes-asleep {
-      display: none !important;
-    }
-
     @keyframes sleepBreathe {
       0% { transform: scale(0.98, 0.96) translateY(2px); }
       100% { transform: scale(1.02, 1.01) translateY(-2px); }

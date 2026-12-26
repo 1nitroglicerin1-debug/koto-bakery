@@ -1,0 +1,392 @@
+{
+  "assets/bg/bg_loc_0.webp": {
+    "width": 1024,
+    "height": 768,
+    "bytes": 101028
+  },
+  "assets/bg/bg_loc_1.webp": {
+    "width": 1024,
+    "height": 768,
+    "bytes": 114498
+  },
+  "assets/bg/bg_loc_2.webp": {
+    "width": 1024,
+    "height": 768,
+    "bytes": 129622
+  },
+  "assets/bg/bg_loc_3.webp": {
+    "width": 1024,
+    "height": 768,
+    "bytes": 83644
+  },
+  "assets/bg/bg_loc_4.webp": {
+    "width": 1024,
+    "height": 768,
+    "bytes": 82342
+  },
+  "assets/bg/bg_loc_5.webp": {
+    "width": 1024,
+    "height": 768,
+    "bytes": 120588
+  },
+  "assets/cat/cat_default.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 17210
+  },
+  "assets/cat/cat_default_sleep.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 16946
+  },
+  "assets/cat/cat_pink.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 17600
+  },
+  "assets/cat/cat_pink_sleep.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 17468
+  },
+  "assets/cat/cat_black.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 16716
+  },
+  "assets/cat/cat_black_sleep.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 16632
+  },
+  "assets/cat/cat_ginger.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 18902
+  },
+  "assets/cat/cat_ginger_sleep.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 18928
+  },
+  "assets/cat/cat_blue.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 17794
+  },
+  "assets/cat/cat_blue_sleep.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 17744
+  },
+  "assets/cat/cat_green.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 17050
+  },
+  "assets/cat/cat_green_sleep.webp": {
+    "width": 384,
+    "height": 384,
+    "bytes": 17154
+  },
+  "assets/wardrobe/chef_hat_1.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5280
+  },
+  "assets/wardrobe/chef_hat_2.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 6552
+  },
+  "assets/wardrobe/beret_royal.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5346
+  },
+  "assets/wardrobe/gold_crown.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 7232
+  },
+  "assets/wardrobe/cyber_visor.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 4644
+  },
+  "assets/wardrobe/astral_halo.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 8650
+  },
+  "assets/wardrobe/glasses_cool.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 3648
+  },
+  "assets/wardrobe/red_bow.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 7778
+  },
+  "assets/wardrobe/flower_wreath.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 6462
+  },
+  "assets/wardrobe/devil_horns.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 4424
+  },
+  "assets/wardrobe/love_hearts.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5570
+  },
+  "assets/wardrobe/magic_tophat.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5708
+  },
+  "assets/wardrobe/red_bowtie.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5810
+  },
+  "assets/wardrobe/gold_medal.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 6054
+  },
+  "assets/wardrobe/ruby_collar.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5560
+  },
+  "assets/wardrobe/neon_choker.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5996
+  },
+  "assets/wardrobe/star_pendant.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 6708
+  },
+  "assets/wardrobe/bell_collar.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 8488
+  },
+  "assets/wardrobe/knit_scarf.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 10596
+  },
+  "assets/wardrobe/barista_bowtie.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 5670
+  },
+  "assets/wardrobe/neon_collar.webp": {
+    "width": 160,
+    "height": 160,
+    "bytes": 6108
+  },
+  "assets/bakers/lapkolap.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5122
+  },
+  "assets/bakers/mur_pech.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6554
+  },
+  "assets/bakers/ponchik_master.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5718
+  },
+  "assets/bakers/kot_barista.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5348
+  },
+  "assets/bakers/courier.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7474
+  },
+  "assets/bakers/chef_murych.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5676
+  },
+  "assets/bakers/croissant_factory.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7230
+  },
+  "assets/bakers/brioche_lord.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5954
+  },
+  "assets/bakers/molecular_chef.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5296
+  },
+  "assets/bakers/cyber_autoclave.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6754
+  },
+  "assets/bakers/nebular_baker.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5318
+  },
+  "assets/bakers/astral_portal.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7422
+  },
+  "assets/perks/start_van.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6660
+  },
+  "assets/perks/strong_paws.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 8160
+  },
+  "assets/perks/cat_sleep.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 4798
+  },
+  "assets/perks/bulk_buy.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 4820
+  },
+  "assets/perks/generous_inspector.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7274
+  },
+  "assets/perks/auto_baker.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7842
+  },
+  "assets/perks/crit_crust.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7692
+  },
+  "assets/perks/fish_magnet.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7206
+  },
+  "assets/perks/paw_memory.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7402
+  },
+  "assets/shop/catnip.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 8076
+  },
+  "assets/shop/goldenRollingPin.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 3870
+  },
+  "assets/shop/creamSauce.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5868
+  },
+  "assets/shop/catBell.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6942
+  },
+  "assets/shop/fishJar.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5716
+  },
+  "assets/shop/meteorFlour.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6706
+  },
+  "assets/ui/cookie.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6472
+  },
+  "assets/ui/croissant.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 4846
+  },
+  "assets/ui/star.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5450
+  },
+  "assets/ui/fish.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 4712
+  },
+  "assets/ui/yarn.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 7708
+  },
+  "assets/ui/trophy.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6454
+  },
+  "assets/ui/settings.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6394
+  },
+  "assets/ui/timelapse.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 5608
+  },
+  "assets/ui/wheel.webp": {
+    "width": 128,
+    "height": 128,
+    "bytes": 6638
+  },
+  "assets/objects/mystery_box.webp": {
+    "width": 192,
+    "height": 192,
+    "bytes": 11930
+  },
+  "assets/objects/wheel_frame.webp": {
+    "width": 512,
+    "height": 512,
+    "bytes": 53558
+  },
+  "assets/objects/wheel_pointer.webp": {
+    "width": 72,
+    "height": 116,
+    "bytes": 4358
+  }
+}

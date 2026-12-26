@@ -1,0 +1,222 @@
+"""Run with python -B scripts/smoke.py using a local Playwright Chromium install."""
+import os
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = Path(os.environ["TEMP"]) / "astra_bakery_art"
+SDK = b"""
+window.sdkEvents = {};
+window.YaGames = {init: async () => ({
+  environment: {i18n: {lang: document.documentElement.lang}},
+  on: (name, fn) => { sdkEvents[name] = fn },
+  features: {LoadingAPI: {ready() { window.sdkReady = (window.sdkReady || 0) + 1 }}}
+})};
+"""
+
+
+class LocalServer(ThreadingHTTPServer):
+    request_queue_size = 64
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        if self.path != "/sdk.js":
+            return super().do_GET()
+        self.server.pending.set()
+        self.server.release.wait(15)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/javascript")
+        self.send_header("Content-Length", str(len(SDK)))
+        self.end_headers()
+        self.wfile.write(SDK)
+
+
+def run(browser, server, w, h, lang):
+    name = f"{w}x{h}-{lang}"
+    origin = f"http://127.0.0.1:{server.server_port}/"
+    server.pending.clear()
+    server.release.clear()
+    errors, requests = [], []
+    context = browser.new_context(viewport={"width": w, "height": h}, locale=lang,
+                                  service_workers="block")
+
+    def local_only(route):
+        url = route.request.url
+        if not url.startswith(origin):
+            errors.append(f"external {url}")
+            return route.abort()
+        requests.append(urlsplit(url).path[1:] or "index.html")
+        route.continue_()
+
+    context.route("**/*", local_only)
+    page = context.new_page()
+    page.set_default_timeout(7000)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("requestfailed", lambda r: errors.append(f"{r.url} {r.failure}"))
+    page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+    page.add_init_script("""
+      window.sectors = [];
+      const draw = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function(text, ...rest) {
+        if (this.canvas.id === 'fortune-wheel-canvas') sectors.push(text);
+        return draw.call(this, text, ...rest);
+      };
+      requestAnimationFrame(function firstFrame() {
+        if (!window.state) return requestAnimationFrame(firstFrame);
+        window.frame = {time: performance.now(), beforeSdk: !window.YaGames,
+          cat: document.querySelector('#cat-eyes-awake').getBoundingClientRect().width,
+          ring: document.querySelector('#fever-ring-progress').getBoundingClientRect().width,
+          cards: document.querySelectorAll('.generator-card').length};
+      });
+    """)
+
+    def check(view):
+        page.wait_for_function("""Array.from(document.images).filter(i => i.getAttribute('src'))
+            .every(i => i.complete && i.naturalWidth > 0)""")
+        bad = page.evaluate("""() => {
+          const elements = [document.documentElement, ...document.querySelectorAll(
+            '#app-root,.panel-content-scroll,.tab-pane.active,.tabs-nav,.modal-backdrop:not(.hidden) > div')];
+          return elements.filter(el => el.scrollWidth > el.clientWidth + 1)
+            .map(el => [el.className,el.scrollWidth,el.clientWidth]);
+        }""")
+        assert not bad, (name, view, bad)
+        assert not errors, (name, view, errors)
+        page.screenshot(path=OUT / f"{name}-{view}.png", animations="disabled")
+
+    try:
+        page.goto(origin, wait_until="domcontentloaded")
+        page.wait_for_function("window.frame")
+        frame = page.evaluate("window.frame")
+        assert frame["beforeSdk"] and min(frame["cat"], frame["ring"]) > 0 and frame["cards"] == 12, frame
+        assert page.evaluate("I18N.getLang()") == lang
+        assert page.evaluate("""Object.values(I18N.dict).every(d => Object.keys(d).length === 388 &&
+            Object.keys(I18N.dict.ru).every(k => k in d))""")
+        page.wait_for_function("""performance.getEntriesByType('resource').some(
+              r => r.name.includes('/bg/bg_loc_0.webp'))""")
+        check("start")
+        assert server.pending.is_set() and not page.evaluate("!!window.YaGames")
+        initial = set(requests) - {"sdk.js"}
+        art = {p for p in initial if p.endswith(".webp")}
+        assert {p for p in art if "/bg/" in p} == {"assets/bg/bg_loc_0.webp"}
+        assert not any("/shop/" in p or "/perks/" in p or "/objects/" in p for p in art)
+        assert {p for p in art if "/wardrobe/" in p} == {"assets/wardrobe/chef_hat_1.webp"}
+        assert page.evaluate("STORAGE_KEY") == "koto_bakery_standalone_v52"
+        page.evaluate("""() => {
+          state.settings.soundMuted = state.settings.musicMuted = true;
+          window.images = [...document.querySelectorAll('#app-root img')];
+        }""")
+        start_count = len(requests)
+        for _ in range(3):
+            page.click("#fever-wrapper")
+        assert page.evaluate("state.stats.totalClicks === 3 && images.every(i => i.isConnected)")
+        assert not requests[start_count:], requests[start_count:]
+        server.release.set()
+        page.wait_for_function("window.sdkReady === 1")
+        page.evaluate("sdkEvents.game_api_pause()")
+        assert page.evaluate("PauseManager.isPaused()")
+        page.evaluate("sdkEvents.game_api_resume()")
+        assert not page.evaluate("PauseManager.isPaused()")
+        page.evaluate("""() => {
+          state.run.cookies = 1e5;
+          Object.assign(state.meta, {stars:100, fish:100, yarn:1000});
+          refreshUIAfterLangChange();
+        }""")
+        page.click('[data-gen-id="lapkolap"]')
+        assert page.evaluate("state.run.generators.lapkolap === 1")
+        for tab in ("prestige", "shop", "wardrobe"):
+            page.click(f'[data-tab="{tab}"]')
+            page.click("#btn-close-tutorial")
+            assert page.locator(f"#tab-content-{tab}.active").is_visible()
+            check(tab)
+            if tab == "prestige":
+                page.click('[data-perk="start_van"] button')
+                assert page.evaluate("state.meta.perks.start_van === 1")
+            if tab == "shop":
+                page.click("#btn-shop-catnip")
+                assert page.evaluate("state.meta.shop.catnip === 1 && state.meta.fish === 97")
+        page.click('[data-skin-id="ginger"]')
+        page.click('[data-item="glasses_cool"] button')
+        page.click("#slot-tab-neck")
+        page.click('[data-item="bell_collar"] button')
+        assert page.evaluate("""() => {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)).meta.wardrobe;
+          return saved.equippedHead === 'glasses_cool' && saved.equippedNeck === 'bell_collar'
+            && saved.selectedSkin === 'ginger' && [...document.querySelectorAll('#cat-svg img')]
+              .every(i => getComputedStyle(i).pointerEvents === 'none');
+        }""")
+        check("outfit")
+        page.click('[data-tab="generators"]')
+        page.wait_for_function("document.querySelector('#achievement-toast').classList.contains('hidden')")
+        page.click("#btn-open-wheel")
+        page.wait_for_function("PauseManager.hasBlockingModal")
+        assert page.evaluate("sectors.slice(-8).every((v,i)=>v===I18N.t('wheel.s'+(i+1))) && sectors.length>=8")
+        check("wheel")
+        assert page.evaluate("""['.wheel-frame','.wheel-arrow-pointer'].every(s =>
+          document.querySelector(s).naturalWidth > 0)""")
+        page.click("#btn-spin-wheel")
+        assert page.evaluate("""() => {
+          const angle = parseFloat(document.querySelector('#fortune-wheel-canvas').style.transform.slice(7));
+          return angle >= 7*360 && angle % 45 === 22.5;
+        }""")
+        page.click("#btn-claim-box-reward", timeout=9500)
+        page.wait_for_function("!PauseManager.isPaused()")
+        page.reload(wait_until="load")
+        page.wait_for_function("window.sdkReady === 1")
+        assert page.evaluate("""state.meta.wardrobe.selectedSkin === 'ginger' &&
+          state.meta.wardrobe.equippedNeck === 'bell_collar' && state.boosts.lastFreeWheelSpinTime > 0""")
+        check("restored")
+        if w == 1280 and lang == "ru":
+            for i in range(1, 6):
+                page.evaluate("""i => {
+                  state.meta.prestigeCount = i;
+                  const item = LOCATIONS_CONFIG[i].rewardItem;
+                  Object.assign(state.meta.wardrobe, {equippedHead:item.head,equippedNeck:item.neck});
+                  refreshUIAfterLangChange();
+                }""", i)
+                page.wait_for_function("""i => performance.getEntriesByType('resource')
+                    .some(r => r.name.includes('bg_loc_'+i+'.webp'))""", arg=i)
+                check(f"loc{i}")
+            page.evaluate("activeCatMood='sleep'; moodTimerEnd=Date.now()+5000; refreshUIAfterLangChange()")
+            page.wait_for_selector("#cat-eyes-asleep")
+            check("sleep")
+        assert not errors, errors
+        print(f"{name} PASS first rAF={frame['time']:.0f}ms before SDK; "
+              f"{len(art)} WebP {sum((ROOT / x).stat().st_size for x in art)} B, "
+              f"local {sum((ROOT / x).stat().st_size for x in initial)} B; "
+              "external/errors/overflow=0", flush=True)
+    finally:
+        server.release.set()
+        context.close()
+
+
+def main():
+    OUT.mkdir(exist_ok=True, parents=True)
+    os.environ["TMP"] = os.environ["TEMP"] = str(OUT)
+    with LocalServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as pw:
+        server.pending = threading.Event()
+        server.release = threading.Event()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(args=["--disable-background-networking"])
+        try:
+            for w, h in ((360, 640), (390, 844), (1280, 720)):
+                for lang in ("ru", "en", "tr"):
+                    run(browser, server, w, h, lang)
+        finally:
+            browser.close()
+            server.shutdown()
+
+
+if __name__ == "__main__":
+    main()

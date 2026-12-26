@@ -1,0 +1,184 @@
+/* Hand-painted scenes live behind the play area, independently of the shop. */
+#app-root::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 620px);
+  pointer-events: none;
+  background: linear-gradient(#30160840, transparent 26%), var(--scene) center / cover no-repeat;
+  opacity: 1 !important;
+  animation: none;
+  transform: none;
+}
+#app-root::after { content: none; }
+@media (max-height: 700px) and (max-width: 767px) {
+  #app-root::before { height: 448px; }
+}
+@media (min-width: 1024px) and (min-height: 680px) {
+  #app-root::before { height: 100%; right: var(--panel-w); }
+}
+.art-icon, .parcel-art, .wheel-frame, #cat-svg * {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.art-icon { object-fit: contain; flex: none; vertical-align: middle; }
+#app-root .icon-button .art-icon { max-width: 84%; max-height: 84%; }
+#app-root .main-cookies-wrap, #app-root .purr-combo-wrap {
+  border-radius: 22px;
+  padding: 3px 14px;
+  color: #49250e;
+  background: linear-gradient(#fff9e9, #ffdfab);
+  box-shadow: inset 0 0 0 2px #ffd691, 0 2px 0 #844226, 0 4px 12px #3818074a;
+}
+#app-root.theme-dark :is(.main-cookies-wrap, .purr-combo-wrap) {
+  background: var(--dk-panel);
+  box-shadow: inset 0 0 0 1px #eabb73, 0 3px 8px #0005;
+}
+#app-root .click-zone { isolation: isolate; }
+#app-root .dough-fever-wrapper {
+  background: radial-gradient(closest-side, #fff5d799, #ffdfada6 76%, #ffd58a44 88%, #76401e73 89%, #f5cb83c4 93%, transparent 95%);
+  box-shadow: none;
+}
+#app-root.theme-dark .dough-fever-wrapper {
+  background: radial-gradient(closest-side, #ffdda787, #3e283457 86%, #130d24ad 88%, #dec08a94 93%, transparent 95%);
+}
+#app-root .cat-bun-entity { width: 94%; height: 94%; }
+#cat-svg { position: relative; }
+#cat-svg img { position: absolute; width: 100%; height: auto; inset: 0 auto auto 0; }
+#cat-head-layer, #cat-neck-layer { transform: translate(-50%, -50%); }
+#cat-front-paws { clip-path: polygon(30% 83%, 70% 83%, 64% 94%, 56% 96%, 39% 96%); }
+/* The back of a closed collar sits behind the chin. */
+#cat-neck-layer:is([data-item="bell_collar"], [data-item="knit_scarf"]) {
+  clip-path: polygon(0 26%, 18% 34%, 50% 38%, 82% 34%, 100% 26%, 100% 100%, 0 100%);
+}
+#cat-neck-layer:is([data-item="ruby_collar"], [data-item="neon_choker"]) {
+  clip-path: polygon(0 40%, 20% 47%, 50% 48%, 80% 47%, 100% 40%, 100% 100%, 0 100%);
+}
+#app-root .wheel-stage-container { width: min(270px, 76vw); height: auto; aspect-ratio: 1; }
+#app-root .wheel-disc-canvas { width: 77%; height: auto; position: relative; top: 1%; }
+.wheel-frame { position: absolute; inset: 0; width: 100%; z-index: 3; }
+#app-root .wheel-arrow-pointer {
+  top: 0;
+  width: 14.0625%; /* 72px cutout of the 512px frame */
+  height: auto;
+  border: none;
+}
+#app-root .parcel-art { filter: drop-shadow(0 4px 5px #39150c66); }
+#app-root .bottom-panel {
+  background: linear-gradient(#ffe8c7, #f3cb97) !important;
+  box-shadow: 0 0 0 3px #8b4e2f, 0 0 0 5px #e2a861, 0 0 18px #3a1c0999;
+}
+#app-root:not(.theme-dark) :is(.tabs-nav, .batch-selector, .wardrobe-slots-nav) {
+  background: #d7a16b;
+  box-shadow: inset 0 2px 4px #58260957;
+}
+#app-root:not(.theme-dark) :is(.tab-btn, .wardrobe-slot-tab, .batch-btn) {
+  color: #4a240f !important;
+}
+#app-root:not(.theme-dark) :is(.tab-btn, .wardrobe-slot-tab, .batch-btn).active {
+  background: linear-gradient(#fff8da,#ffe0a2) !important;
+  box-shadow: 0 2px 0 #985731, inset 0 1px 0 #fffeec !important;
+}
+#app-root:not(.theme-dark) :is(.generator-card, .perk-card, .shop-card, .wardrobe-card, .prestige-banner, .achievement-item, .passport-card) {
+  background: linear-gradient(165deg, #fff9e9, #ffedcf) !important;
+  border: 1px solid #ca884d !important;
+  box-shadow: inset 0 0 0 2px #fff9ea, 0 2px 0 #aa693e69 !important;
+}
+#app-root:not(.theme-dark) :is(.generator-card.can-afford, .wardrobe-card.equipped) {
+  border-color: #b65813 !important;
+  box-shadow: inset 0 0 0 2px #ffcd72, 0 2px 0 #9c542a !important;
+}
+#app-root :is(.generator-avatar, .perk-icon-wrap, .shop-card-avatar, .wardrobe-preview) .art-icon {
+  width: 100%; height: 100%; filter: drop-shadow(0 2px 1px #56280833);
+}
+#app-root:not(.theme-dark) :is(.generator-avatar, .perk-icon-wrap, .shop-card-avatar, .wardrobe-preview) {
+  background: radial-gradient(#fff8d8, #f4cb92) !important;
+  box-shadow: inset 0 0 0 1px #c68e56 !important;
+}
+#app-root :is(.modal-card, .wheel-modal-card) {
+  --color-text-main: #502b17;
+  --color-text-muted: #77442e;
+  --pk-ink: #502b17;
+  --pk-ink-soft: #77442e;
+  background: linear-gradient(145deg, #fff9e9, #ffebc8) !important;
+  color: #502b17;
+  border: 3px solid #ae6831;
+  box-shadow: inset 0 0 0 3px #ffda95, 0 0 0 1px #ffda95, 0 12px 40px #23100685;
+}
+#app-root.theme-dark {
+  --dk-border: #cf9a6173;
+  --dk-border-soft: #efc6893d;
+  --dk-text: #fff3da;
+  --dk-text-2: #e7d5be;
+  --dk-accent: #ffd688;
+  --dk-accent-deep: #da8944;
+  --dk-accent-ink: #462405;
+  --dk-accent-soft: #ffb84c38;
+  --dk-accent-line: #f9ba6b;
+  --dk-accent-text: #ffdaa1;
+}
+#app-root.theme-bakery-3 { --dk-panel: #192923; --dk-panel-2: #161c19; --dk-card: #31443b; --dk-card-2: #26342e; }
+#app-root.theme-bakery-4 { --dk-panel: #1c2537; --dk-panel-2: #151927; --dk-card: #32465d; --dk-card-2: #243248; }
+#app-root.theme-bakery-5 { --dk-panel: #291e35; --dk-panel-2: #1d1628; --dk-card: #49365b; --dk-card-2: #342741; }
+
+#app-root.theme-dark :is(.modal-card, .wheel-modal-card) {
+  background: linear-gradient(145deg, var(--dk-card), var(--dk-panel-2)) !important;
+  --color-text-main: var(--dk-text);
+  --color-text-muted: var(--dk-text-2);
+  --pk-ink: var(--dk-text);
+  --pk-ink-soft: var(--dk-text-2);
+  color: var(--dk-text);
+  box-shadow: inset 0 0 0 1px #ffda95, 0 12px 40px #23100685;
+}
+#app-root.theme-dark .skin-palette-selector {
+  background: var(--dk-card-2);
+  border-color: var(--dk-border);
+}
+#app-root .purr-combo-row .purr-combo-wrap {
+  grid-template-areas: "badge bar label";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 5px 10px;
+}
+@media (max-width: 1023px) {
+  #app-root .side-widgets-stack { top: min(335px, 41vh); }
+}
+
+#app-root .cookies-counter { background: transparent; padding-inline: 1px; }
+#app-root .main-cookies-wrap { max-width: 290px; }
+#app-root.theme-dark .location-badge {
+  background: var(--dk-panel) !important;
+  color: var(--dk-text) !important;
+  border-color: var(--dk-accent-line);
+}
+#app-root.theme-dark :is(.batch-btn, .tab-btn, .combo-badge, .location-badge) {
+  transition-property: transform, box-shadow;
+}
+@media (max-width: 480px) {
+  #app-root .main-cookies-wrap {
+    max-width: calc(100vw - 250px);
+    min-width: 72px;
+    padding-inline: 6px;
+  }
+  #app-root .cookies-value { font-size: clamp(13px, 3.8vw, 16px); }
+  #main-cookie-icon .art-icon { width: 23px; height: 23px; }
+}
+#app-root.theme-dark #btn-upgrade-click:not(:disabled) span {
+  color: #fffaf0 !important;
+}
+#app-root.theme-dark :is(.gen-buy-btn, .shop-buy-btn, .perk-buy-btn, .wardrobe-btn.buy):disabled {
+  color: #d3c7ba !important;
+  background: #100e192e !important;
+}
+#app-root .gen-name {
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  row-gap: 2px;
+}
+#app-root .milestone-badge-spike {
+  margin-left: 0;
+  color: #502503;
+  background: #ffcd73;
+  white-space: normal;
+}

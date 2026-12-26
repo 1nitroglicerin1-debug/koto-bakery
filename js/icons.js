@@ -4,7 +4,20 @@
    Автоинициализация: элементы с [data-icon] получают иконку из getSvgIcon,
    сохраняя исходные классы/инлайн-стили (иконка вставляется внутрь контейнера).
    =========================================================================== */
+// Match the version on the local scripts in index.html, including in ZIP previews.
+const artVersion = new URL(document.currentScript.src).search;
+function artUrl(group, id) {
+  return `assets/${group}/${id}.webp${artVersion}`;
+}
+
+function artIcon(group, id, size, extraClass = '') {
+  return `<img class="art-icon ${extraClass}" src="${artUrl(group, id)}" width="${size}" height="${size}" alt="">`;
+}
+
 function getSvgIcon(name, size = 16) {
+  if (['cookie', 'star', 'fish', 'yarn', 'trophy', 'wheel', 'timelapse', 'croissant'].includes(name)) {
+    return artIcon('ui', name, size);
+  }
   const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;flex-shrink:0;"`;
   switch (name) {
     case 'paw':

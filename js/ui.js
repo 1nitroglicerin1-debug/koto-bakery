@@ -57,6 +57,7 @@
       const floatingContainer = document.getElementById('floating-container');
       const btnUpgradeClick = document.getElementById('btn-upgrade-click');
       const clickCostDisplay = document.getElementById('click-cost-display');
+      const clickPowerDisplay = document.getElementById('click-power');
       const clickLevelVal = document.getElementById('click-level-val');
 
       const btnAdBoost = document.getElementById('btn-ad-boost');
@@ -141,48 +142,83 @@
         return activeIdx;
       }
 
+      // Center x/y and square size in the normalized 384px cat frame.
+      const anchors = {
+        chef_hat_1: [192, 62, 155], chef_hat_2: [192, 58, 124],
+        beret_royal: [184, 67, 176], gold_crown: [192, 64, 140],
+        cyber_visor: [192, 151, 172], glasses_cool: [192, 152, 177],
+        astral_halo: [192, 33, 166], red_bow: [253, 95, 98],
+        flower_wreath: [192, 102, 210], devil_horns: [192, 69, 143],
+        love_hearts: [192, 46, 135], magic_tophat: [192, 65, 155],
+        red_bowtie: [192, 253, 102], barista_bowtie: [192, 253, 104],
+        gold_medal: [192, 264, 75], star_pendant: [192, 258, 107],
+        ruby_collar: [192, 239, 154], neon_choker: [192, 235, 158],
+        bell_collar: [192, 252, 152], knit_scarf: [192, 254, 145],
+        neon_collar: [192, 246, 147]
+      };
+      const awake = document.getElementById('cat-eyes-awake');
+      const asleep = document.getElementById('cat-eyes-asleep');
+      const paws = document.getElementById('cat-front-paws');
+
+      function setSource(img, url) {
+        if (img.getAttribute('src') !== url) img.src = url;
+      }
+
+      function wear(layer, id) {
+        if (layer.dataset.item === id) return;
+        layer.dataset.item = id;
+        const anchor = Object.hasOwn(anchors, id) && anchors[id];
+        layer.hidden = !anchor;
+        if (!anchor) return;
+        const [x, y, size] = anchor;
+        layer.style.left = `${x / 3.84}%`;
+        layer.style.top = `${y / 3.84}%`;
+        layer.style.width = `${size / 3.84}%`;
+        setSource(layer, artUrl('wardrobe', id));
+      }
+
+      function updateCatCoat() {
+        const skin = doughTarget.dataset.skin;
+        const awakeUrl = artUrl('cat', `cat_${skin}`);
+        setSource(awake, awakeUrl);
+        const sleeping = activeCatMood === 'sleep';
+        if (sleeping) {
+          setSource(asleep, artUrl('cat', `cat_${skin}_sleep`));
+          asleep.onload = updateSleepVisibility;
+        }
+        function updateSleepVisibility() {
+          const ready = activeCatMood === 'sleep' && asleep.complete && asleep.naturalWidth > 0;
+          asleep.hidden = !ready;
+          awake.hidden = ready;
+          paws.hidden = catNeckLayer.hidden;
+          if (!paws.hidden) setSource(paws, ready ? asleep.getAttribute('src') : awakeUrl);
+        }
+        updateSleepVisibility();
+      }
+
       function updateCatVisuals(gameState) {
         const stageIndex = Math.min(Math.max(0, gameState.meta?.prestigeCount || 0), LOCATIONS_CONFIG.length - 1);
         const locConfig = LOCATIONS_CONFIG[stageIndex] || LOCATIONS_CONFIG[0];
-
-        const eqHeadId = gameState.meta?.wardrobe?.equippedHead || 'chef_hat_1';
-        const eqNeckId = gameState.meta?.wardrobe?.equippedNeck || 'neck_none';
-        const skinId = gameState.meta?.wardrobe?.selectedSkin || 'default';
-
-        if (doughTarget) {
-          CAT_SKINS_CATALOG.forEach(s => doughTarget.classList.remove(`cat-skin-${s.id}`));
+        const outfit = gameState.meta?.wardrobe || {};
+        const skinId = CAT_SKINS_CATALOG.find(s => s.id === outfit.selectedSkin)?.id || 'default';
+        if (doughTarget.dataset.skin !== skinId) {
+          doughTarget.classList.remove(`cat-skin-${doughTarget.dataset.skin}`);
+          doughTarget.dataset.skin = skinId;
           doughTarget.classList.add(`cat-skin-${skinId}`);
         }
-
-        if (catHeadLayer) {
-          const headItem = WARDROBE_CATALOG.head.find(i => i.id === eqHeadId);
-          catHeadLayer.innerHTML = (headItem && headItem.svg) ? headItem.svg : '';
-        }
-
-        if (catNeckLayer) {
-          const neckItem = WARDROBE_CATALOG.neck.find(i => i.id === eqNeckId);
-          catNeckLayer.innerHTML = (neckItem && neckItem.svg) ? neckItem.svg : '';
-        }
-
-        for (let i = 0; i < LOCATIONS_CONFIG.length; i++) {
-          appRoot.classList.remove(`theme-bakery-${i}`);
-          if (LOCATIONS_CONFIG[i].bgClass) {
-            appRoot.classList.remove(LOCATIONS_CONFIG[i].bgClass);
-          }
-        }
-        appRoot.classList.add(`theme-bakery-${stageIndex}`);
-        if (locConfig.bgClass) {
-          appRoot.classList.add(locConfig.bgClass);
-        }
-
-        if (stageIndex === 3 || stageIndex === 4 || stageIndex === 5) {
-          appRoot.classList.add('theme-dark');
-        } else {
-          appRoot.classList.remove('theme-dark');
-        }
-
-        if (locationBadgeIcon) locationBadgeIcon.innerHTML = locConfig.icon;
-        if (locationBadgeName) locationBadgeName.textContent = T('loc.' + locConfig.id, null, locConfig.name);
+        wear(catHeadLayer, outfit.equippedHead || 'chef_hat_1');
+        wear(catNeckLayer, outfit.equippedNeck || 'neck_none');
+        updateCatCoat();
+        locationBadgeName.textContent = T('loc.' + locConfig.id, null, locConfig.name);
+        if (appRoot.dataset.location === locConfig.id) return;
+        appRoot.dataset.location = locConfig.id;
+        LOCATIONS_CONFIG.forEach((loc, i) => {
+          appRoot.classList.toggle(`theme-bakery-${i}`, i === stageIndex);
+          if (loc.bgClass) appRoot.classList.toggle(loc.bgClass, i === stageIndex);
+        });
+        appRoot.classList.toggle('theme-dark', stageIndex >= 3);
+        appRoot.style.setProperty('--scene', `url("${new URL(artUrl('bg', 'bg_' + locConfig.id), document.baseURI).href}")`);
+        locationBadgeIcon.innerHTML = locConfig.icon;
 
         const feverRingPath = document.getElementById('fever-ring-progress');
         const feverRingBg = document.querySelector('.fever-ring .ring-bg');
@@ -311,6 +347,7 @@
         if (target) target.classList.remove('cat-blissful');
         if (target) target.classList.remove('cat-zoomies');
         if (wrapper) wrapper.classList.remove('sleep-active');
+        updateCatCoat();
         if (bubble) bubble.classList.add('hidden');
 
         if (typeof zzzSpawnInterval !== 'undefined' && zzzSpawnInterval) {
@@ -403,6 +440,7 @@
         if (target) target.classList.remove('cat-zoomies');
 
         activeCatMood = selectedMood;
+        updateCatCoat();
 
         const moodExtraMs = ((typeof getWardrobeEffect === 'function' ? getWardrobeEffect(state, 'sleepAndPurrDurationBonus') : 0) || 0) * 1000;
 
@@ -713,7 +751,9 @@
           wheelDot.style.display = isFree ? 'block' : 'none';
         }
 
-        if (spinWheelBtnText) {
+        if (spinWheelBtnText && (!spinWheelBtnText.firstElementChild ||
+            spinWheelBtnText.dataset.free !== String(isFree))) {
+          spinWheelBtnText.dataset.free = String(isFree);
           if (isFree) {
             spinWheelBtnText.innerHTML = `${getSvgIcon('star', 16)} ${TT('wheel.spinFree', 'Spin for free')}`;
           } else {
@@ -881,6 +921,8 @@
         btnOpenWheel.addEventListener('click', () => {
           drawFortuneWheel();
           updateWheelBtnState();
+          setSource(modalWheel.querySelector('.wheel-arrow-pointer'), artUrl('objects', 'wheel_pointer'));
+          setSource(modalWheel.querySelector('.wheel-frame'), artUrl('objects', 'wheel_frame'));
           modalWheel.classList.remove('hidden');
         });
       }
@@ -1326,7 +1368,7 @@
         const isRainbow = Math.random() < 0.05;
         const fish = document.createElement('div');
         fish.className = 'flying-fish-entity' + (isRainbow ? ' rainbow-fish' : '');
-        fish.innerHTML = `<svg viewBox="0 0 24 24" style="width:100%;height:100%;"><use href="#universal-gold-fish" /></svg>`;
+        fish.innerHTML = artIcon('ui', 'fish', 48);
         if (isRainbow) {
           fish.style.filter = 'drop-shadow(0 0 10px #ec4899) drop-shadow(0 0 16px #06b6d4)';
         }
@@ -1564,6 +1606,7 @@
           appRoot.appendChild(mysteryBoxEl);
         }
 
+        setSource(mysteryBoxEl.querySelector('.parcel-art'), artUrl('objects', 'mystery_box'));
         boxTapsRemaining = 3;
         boxTapsLeftEl.textContent = '3';
 
@@ -1692,6 +1735,7 @@
 
           btn.classList.add('active');
           const tabKey = btn.dataset.tab;
+          if (tabKey !== activeTabId) tabPanes[tabKey].parentElement.scrollTop = 0;
           activeTabId = tabKey;
 
           if (tabPanes[tabKey]) {
@@ -1857,9 +1901,24 @@
         updatePurrComboUI();
       }
 
+      // Compare the original markup, not serialized innerHTML (browser normalizes attributes).
+      const labels = new WeakMap();
+      function setLabel(node, html) {
+        if (labels.get(node) === html) return;
+        const previous = labels.get(node);
+        labels.set(node, html);
+        // Keep the trailing currency image when only the price changes.
+        const icon = html.indexOf('<img');
+        if (icon > 0 && node.lastElementChild?.tagName === 'IMG' &&
+            node.firstChild.nodeType === Node.TEXT_NODE && previous?.endsWith(html.slice(icon))) {
+          node.firstChild.data = html.slice(0, icon);
+        } else {
+          node.innerHTML = html;
+        }
+      }
+
       function renderGeneratorsList() {
         const targetContainer = tabPanes.generators;
-        targetContainer.innerHTML = '';
 
         GENERATOR_IDS.forEach((id) => {
           const data = getGeneratorDisplayData(id, state);
@@ -1906,43 +1965,50 @@
              иначе в зелёной строке купленного пекаря оказывался предпросмотр
              следующей покупки вместо его собственного дохода. */
           const currentPermRate = calcBakerCps(id, data.currentLevel) * getPermanentRateParts(state);
-          const rateLine = (data.currentLevel > 0)
-            ? `<div class="gen-rate" data-gen-rate="current">+${formatRateDelta(currentPermRate)}${perSecUnit}</div>`
-            : `<div class="gen-rate gen-rate-preview" data-gen-rate="preview">${previewText}</div>`;
-
-          const card = document.createElement('div');
-          card.className = `generator-card${canBuy ? ' can-afford' : ''}`;
-          card.dataset.cardGenId = id;
-
-          const spikeBadge = data.milestoneMult > 1 
-            ? `<span class="milestone-badge-spike">x${data.milestoneMult} ${TT('gen.spike', 'SPEED!')}</span>` 
-            : '';
-
-          card.innerHTML = `
-            <div class="generator-left">
-              <div class="generator-avatar">${GENERATOR_ICONS[id] || getSvgIcon('paw', 24)}</div>
-              <div class="generator-info">
-                <div class="gen-title-row">
-                  <span class="gen-name">${T('gen.' + id, null, data.name)} ${spikeBadge}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${data.currentLevel}</span>
-                </div>
-                ${rateLine}
-                <div class="milestone-progress-wrap">
-                  <div class="milestone-bar-bg">
-                    <div class="milestone-bar-fill" style="width: ${Math.round(data.milestoneProgress * 100)}%"></div>
+          let card = targetContainer.querySelector(`[data-card-gen-id="${id}"]`);
+          if (!card) {
+            card = document.createElement('div');
+            card.className = 'generator-card';
+            card.dataset.cardGenId = id;
+            card.innerHTML = `
+              <div class="generator-left">
+                <div class="generator-avatar">${artIcon('bakers', id, 48)}</div>
+                <div class="generator-info">
+                  <div class="gen-title-row">
+                    <span class="gen-name"></span>
+                    <span class="gen-level-badge"></span>
                   </div>
-                  <span class="milestone-text">${data.progressText}</span>
+                  <div class="gen-rate"></div>
+                  <div class="milestone-progress-wrap">
+                    <div class="milestone-bar-bg"><div class="milestone-bar-fill"></div></div>
+                    <span class="milestone-text"></span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <button class="gen-buy-btn" data-gen-id="${id}" ${!canBuy ? 'disabled' : ''}>
-              <span class="btn-buy-count">+${countToBuy}</span>
-              <span class="btn-buy-cost">${getSvgIcon('cookie', 14)} ${formatNumber(cost)}</span>
-            </button>
-          `;
+              <button class="gen-buy-btn" data-gen-id="${id}">
+                <span class="btn-buy-count"></span>
+                <span class="btn-buy-cost">${getSvgIcon('cookie', 14)} <span></span></span>
+              </button>`;
+            targetContainer.appendChild(card);
+          }
 
+          const spikeBadge = data.milestoneMult > 1
+            ? `<span class="milestone-badge-spike">x${data.milestoneMult} ${TT('gen.spike', 'SPEED!')}</span>`
+            : '';
+          setLabel(card.querySelector('.gen-name'), `${T('gen.' + id, null, data.name)} ${spikeBadge}`);
+          card.querySelector('.gen-level-badge').textContent = `${TT('common.lvl', 'Lv.')} ${data.currentLevel}`;
+          const rate = card.querySelector('.gen-rate');
+          rate.classList.toggle('gen-rate-preview', !data.currentLevel);
+          rate.dataset.genRate = data.currentLevel ? 'current' : 'preview';
+          rate.textContent = data.currentLevel ? `+${formatRateDelta(currentPermRate)}${perSecUnit}` : previewText;
+          card.querySelector('.milestone-bar-fill').style.width = `${Math.round(data.milestoneProgress * 100)}%`;
+          card.querySelector('.milestone-text').textContent = data.progressText;
+          card.classList.toggle('can-afford', canBuy);
           const buyBtn = card.querySelector('.gen-buy-btn');
-          buyBtn.addEventListener('click', () => {
+          buyBtn.disabled = !canBuy;
+          buyBtn.querySelector('.btn-buy-count').textContent = `+${countToBuy}`;
+          buyBtn.querySelector('.btn-buy-cost span').textContent = formatNumber(cost);
+          buyBtn.onclick = () => {
             const result = buyGenerator(id, state, currentBatchMode === 'max' ? 'max' : countToBuy);
             if (result.success) {
               SoundFX.playBuy(state.settings.soundMuted);
@@ -1956,9 +2022,7 @@
               checkAchievements(state, showAchievementToast);
               renderStaticUI();
             }
-          });
-
-          targetContainer.appendChild(card);
+          };
         });
       }
       function performPrestige() {
@@ -2057,7 +2121,6 @@
       function renderPrestigeView() {
         const targetContainer = tabPanes.prestige;
         if (!targetContainer) return;
-        targetContainer.innerHTML = '';
 
         // Прогресс считается от напеченного в этом забеге
         const runBaked = Math.max(state.run?.cookies || 0, state.run?.lifetimeCookiesRun || 0);
@@ -2095,32 +2158,34 @@
               : `${getSvgIcon('crown', 15)} ${T('prestige.btnOpen', { name: locNameT, n: rewardStars }, 'Open “{name}” (+{n} Stars)')}`) 
           : `${TT('prestige.needMore', 'To move:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`;
 
-        const banner = document.createElement('div');
-        banner.className = 'prestige-banner';
-        banner.innerHTML = `
-          <div class="prestige-header-row">
-            <div class="prestige-banner-title">
-              <span>${getSvgIcon('star', 18)}</span>
-              <span>${branchTitle}</span>
+        let banner = targetContainer.querySelector('.prestige-banner');
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.className = 'prestige-banner';
+          banner.innerHTML = `
+            <div class="prestige-header-row">
+              <div class="prestige-banner-title"><span>${getSvgIcon('star', 18)}</span><span></span></div>
+              <div class="prestige-badge-mult"></div>
             </div>
-            <div class="prestige-badge-mult">${T('prestige.badgeMult', { p: currentStarsMult, c: state.meta.stars || 0 }, '+{p}% baking / +{c} click')}</div>
-          </div>
-          <div class="prestige-progress-box">
-            <div class="prestige-progress-label">
-              <span id="prestige-progress-text">${isMaxBranch ? TT('prestige.progressMax', 'Max level branch') : T('prestige.progressNext', { a: formatNumber(runBaked), b: formatNumber(targetReq), p: progressPct }, 'Next branch: {a} / {b} ({p}%)')}</span>
-              <span id="prestige-progress-pct">${progressPct}%</span>
+            <div class="prestige-progress-box">
+              <div class="prestige-progress-label">
+                <span id="prestige-progress-text"></span><span id="prestige-progress-pct"></span>
+              </div>
+              <div class="milestone-bar-bg" style="height:5px">
+                <div id="prestige-bar-fill" class="milestone-bar-fill"></div>
+              </div>
             </div>
-            <div class="milestone-bar-bg" style="height: 5px;">
-              <div id="prestige-bar-fill" class="milestone-bar-fill" style="width: ${progressPct}%;"></div>
-            </div>
-          </div>
-          <button id="btn-do-prestige" class="btn-prestige-reset" ${!canPrestige ? 'disabled' : ''}>
-            <span id="btn-do-prestige-text">${btnText}</span>
-          </button>
-        `;
-
-        banner.querySelector('#btn-do-prestige').addEventListener('click', performPrestige);
-        targetContainer.appendChild(banner);
+            <button id="btn-do-prestige" class="btn-prestige-reset"><span id="btn-do-prestige-text"></span></button>`;
+          banner.querySelector('#btn-do-prestige').addEventListener('click', performPrestige);
+          targetContainer.appendChild(banner);
+        }
+        banner.querySelector('.prestige-banner-title').lastElementChild.textContent = branchTitle;
+        banner.querySelector('.prestige-badge-mult').textContent = T('prestige.badgeMult', { p: currentStarsMult, c: state.meta.stars || 0 }, '+{p}% baking / +{c} click');
+        banner.querySelector('#prestige-progress-text').textContent = isMaxBranch ? TT('prestige.progressMax', 'Max level branch') : T('prestige.progressNext', { a: formatNumber(runBaked), b: formatNumber(targetReq), p: progressPct }, 'Next branch: {a} / {b} ({p}%)');
+        banner.querySelector('#prestige-progress-pct').textContent = `${progressPct}%`;
+        banner.querySelector('#prestige-bar-fill').style.width = `${progressPct}%`;
+        banner.querySelector('#btn-do-prestige').disabled = !canPrestige;
+        setLabel(banner.querySelector('#btn-do-prestige-text'), btnText);
 
         Object.values(PRESTIGE_PERKS_CONFIG).forEach((perk) => {
           const currentLevel = state.meta.perks[perk.id] || 0;
@@ -2128,37 +2193,37 @@
           const cost = isMax ? 0 : perk.getCost(currentLevel);
           const canAfford = !isMax && state.meta.stars >= cost;
 
-          const card = document.createElement('div');
-          card.className = 'perk-card';
-          card.innerHTML = `
-            <div class="perk-left">
-              <div class="perk-icon-wrap">${perk.icon}</div>
-              <div class="perk-info">
-                <div class="perk-title-row">
-                  <span class="perk-title">${T('perk.' + perk.id, null, perk.name)}</span>
-                  <span class="perk-level">${currentLevel} / ${perk.maxLevel}</span>
+          let card = targetContainer.querySelector(`[data-perk="${perk.id}"]`);
+          if (!card) {
+            card = document.createElement('div');
+            card.className = 'perk-card';
+            card.dataset.perk = perk.id;
+            card.innerHTML = `
+              <div class="perk-left">
+                <div class="perk-icon-wrap">${artIcon('perks', perk.id, 44)}</div>
+                <div class="perk-info">
+                  <div class="perk-title-row"><span class="perk-title"></span><span class="perk-level"></span></div>
+                  <span class="perk-desc"></span>
                 </div>
-                <span class="perk-desc">${T('perk.' + perk.id + '.desc', null, perk.desc)}</span>
               </div>
-            </div>
-            <button class="perk-buy-btn" ${!canAfford || isMax ? 'disabled' : ''}>
-              ${isMax ? TT('common.maxUpper', 'MAX') : `${getSvgIcon('star', 13)} ${cost}`}
-            </button>
-          `;
-
-          const btn = card.querySelector('.perk-buy-btn');
-          if (!isMax) {
-            btn.addEventListener('click', () => {
-              if (state.meta.stars >= cost) {
-                state.meta.stars -= cost;
-                state.meta.perks[perk.id] = currentLevel + 1;
-                SoundFX.playBuy(state.settings.soundMuted);
-                saveToLocal(state);
-                renderStaticUI();
-              }
-            });
+              <button class="perk-buy-btn"></button>`;
+            targetContainer.appendChild(card);
           }
-          targetContainer.appendChild(card);
+          card.querySelector('.perk-title').textContent = T('perk.' + perk.id, null, perk.name);
+          card.querySelector('.perk-level').textContent = `${currentLevel} / ${perk.maxLevel}`;
+          card.querySelector('.perk-desc').textContent = T('perk.' + perk.id + '.desc', null, perk.desc);
+          const btn = card.querySelector('.perk-buy-btn');
+          btn.disabled = !canAfford || isMax;
+          setLabel(btn, isMax ? TT('common.maxUpper', 'MAX') : `${getSvgIcon('star', 13)} ${cost}`);
+          btn.onclick = isMax ? null : () => {
+            if (state.meta.stars >= cost) {
+              state.meta.stars -= cost;
+              state.meta.perks[perk.id] = currentLevel + 1;
+              SoundFX.playBuy(state.settings.soundMuted);
+              saveToLocal(state);
+              renderStaticUI();
+            }
+          };
         });
       }
       function renderShopView() {
@@ -2179,224 +2244,120 @@
 
         const isBellMax = bellLvl >= 8;
 
-        targetContainer.innerHTML = `
-          <div class="shop-card">
-            <div class="shop-card-left">
-              <div class="shop-card-avatar">${getSvgIcon('herb', 26)}</div>
-              <div class="shop-card-info">
-                <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.catnip.name', 'Catnip')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${catnipLvl}</span>
+        // Save field, translation key, button suffix and the existing price calculation.
+        const items = [
+          ['catnip', 'catnip', 'catnip', catnipLvl, catnipCost],
+          ['goldenRollingPin', 'pin', 'rolling-pin', pinLvl, pinCost],
+          ['creamSauce', 'sauce', 'cream-sauce', sauceLvl, sauceCost],
+          ['catBell', 'bell', 'bell', bellLvl, bellCost],
+          ['fishJar', 'jar', 'jar', jarLvl, jarCost],
+          ['meteorFlour', 'meteor', 'meteor', meteorLvl, meteorCost]
+        ];
+        items.forEach(([id, key, suffix, level, cost]) => {
+          let card = targetContainer.querySelector(`[data-shop="${id}"]`);
+          const bell = id === 'catBell';
+          const max = bell && isBellMax;
+          if (!card) {
+            card = document.createElement('div');
+            card.className = 'shop-card';
+            card.dataset.shop = id;
+            card.innerHTML = `
+              <div class="shop-card-left">
+                <div class="shop-card-avatar">${artIcon('shop', id, 46)}</div>
+                <div class="shop-card-info">
+                  <div class="gen-title-row"><span class="gen-name"></span><span class="gen-level-badge"></span></div>
+                  <span class="shop-card-desc"></span>
                 </div>
-                <span class="shop-card-desc">${TT('shop.catnip.desc', '+25% Fever speed')}</span>
               </div>
-            </div>
-            <button id="btn-shop-catnip" class="shop-buy-btn" ${state.meta.fish < catnipCost ? 'disabled' : ''}>
-              ${catnipCost} ${getFishIconSvg(16)}
-            </button>
-          </div>
-
-          <div class="shop-card">
-            <div class="shop-card-left">
-              <div class="shop-card-avatar">${getSvgIcon('pin', 26)}</div>
-              <div class="shop-card-info">
-                <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.pin.name', 'Golden Rolling Pin')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${pinLvl}</span>
-                </div>
-                <span class="shop-card-desc">${TT('shop.pin.desc', '+15% click and synergy')}</span>
-              </div>
-            </div>
-            <button id="btn-shop-rolling-pin" class="shop-buy-btn" ${state.meta.fish < pinCost ? 'disabled' : ''}>
-              ${pinCost} ${getFishIconSvg(16)}
-            </button>
-          </div>
-
-          <div class="shop-card">
-            <div class="shop-card-left">
-              <div class="shop-card-avatar">${getSvgIcon('sauce', 26)}</div>
-              <div class="shop-card-info">
-                <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.sauce.name', 'Cream Sauce')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${sauceLvl}</span>
-                </div>
-                <span class="shop-card-desc">${TT('shop.sauce.desc', '+15% baker output')}</span>
-              </div>
-            </div>
-            <button id="btn-shop-cream-sauce" class="shop-buy-btn" ${state.meta.fish < sauceCost ? 'disabled' : ''}>
-              ${sauceCost} ${getFishIconSvg(16)}
-            </button>
-          </div>
-
-          <div class="shop-card">
-            <div class="shop-card-left">
-              <div class="shop-card-avatar">${getSvgIcon('bell', 26)}</div>
-              <div class="shop-card-info">
-                <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.bell.name', 'Cat Bell')}</span>
-                  <span class="gen-level-badge">${bellLvl} / 8</span>
-                </div>
-                <span class="shop-card-desc">${TT('shop.bell.desc', 'Fish arrive 3 sec sooner')}</span>
-              </div>
-            </div>
-            <button id="btn-shop-bell" class="shop-buy-btn" ${isBellMax || state.meta.fish < bellCost ? 'disabled' : ''}>
-              ${isBellMax ? TT('common.maxUpper', 'MAX') : `${bellCost} ${getFishIconSvg(16)}`}
-            </button>
-          </div>
-
-          <div class="shop-card">
-            <div class="shop-card-left">
-              <div class="shop-card-avatar">${getSvgIcon('jar', 26)}</div>
-              <div class="shop-card-info">
-                <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.jar.name', 'Golden Jar')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${jarLvl}</span>
-                </div>
-                <span class="shop-card-desc">${T('shop.jar.desc', { s: Math.round(getMaxFeverDuration(state)) }, '+2 sec Fever ({s}s)')}</span>
-              </div>
-            </div>
-            <button id="btn-shop-jar" class="shop-buy-btn" ${state.meta.fish < jarCost ? 'disabled' : ''}>
-              ${jarCost} ${getFishIconSvg(16)}
-            </button>
-          </div>
-
-          <div class="shop-card">
-            <div class="shop-card-left">
-              <div class="shop-card-avatar">${getSvgIcon('star', 26)}</div>
-              <div class="shop-card-info">
-                <div class="gen-title-row">
-                  <span class="gen-name">${TT('shop.meteor.name', 'Meteor Flour')}</span>
-                  <span class="gen-level-badge">${TT('common.lvl', 'Lv.')} ${meteorLvl}</span>
-                </div>
-                <span class="shop-card-desc">${TT('shop.meteor.desc', '+30% to total bakery income')}</span>
-              </div>
-            </div>
-            <button id="btn-shop-meteor" class="shop-buy-btn" ${state.meta.fish < meteorCost ? 'disabled' : ''}>
-              ${meteorCost} ${getFishIconSvg(16)}
-            </button>
-          </div>
-        `;
-
-        targetContainer.querySelector('#btn-shop-meteor')?.addEventListener('click', () => {
-          if (state.meta.fish >= meteorCost) {
-            state.meta.fish -= meteorCost;
-            state.meta.shop.meteorFlour = (state.meta.shop.meteorFlour || 0) + 1;
-            SoundFX.playBuy(state.settings?.soundMuted);
-            saveToLocal(state);
-            renderStaticUI();
+              <button id="btn-shop-${suffix}" class="shop-buy-btn"></button>`;
+            targetContainer.appendChild(card);
           }
-        });
-
-        targetContainer.querySelector('#btn-shop-catnip').addEventListener('click', () => {
-          if (state.meta.fish >= catnipCost) {
-            state.meta.fish -= catnipCost;
-            state.meta.shop.catnip = (state.meta.shop.catnip || 0) + 1;
-            SoundFX.playBuy(state.settings.soundMuted);
-            saveToLocal(state);
-            renderStaticUI();
-          }
-        });
-
-        targetContainer.querySelector('#btn-shop-rolling-pin').addEventListener('click', () => {
-          if (state.meta.fish >= pinCost) {
-            state.meta.fish -= pinCost;
-            state.meta.shop.goldenRollingPin = (state.meta.shop.goldenRollingPin || 0) + 1;
-            SoundFX.playBuy(state.settings.soundMuted);
-            saveToLocal(state);
-            renderStaticUI();
-          }
-        });
-
-        targetContainer.querySelector('#btn-shop-cream-sauce').addEventListener('click', () => {
-          if (state.meta.fish >= sauceCost) {
-            state.meta.fish -= sauceCost;
-            state.meta.shop.creamSauce = (state.meta.shop.creamSauce || 0) + 1;
-            SoundFX.playBuy(state.settings.soundMuted);
-            saveToLocal(state);
-            renderStaticUI();
-          }
-        });
-
-        const bellBtn = targetContainer.querySelector('#btn-shop-bell');
-        if (!isBellMax) {
-          bellBtn.addEventListener('click', () => {
-            if (state.meta.fish >= bellCost) {
-              state.meta.fish -= bellCost;
-              state.meta.shop.catBell = (state.meta.shop.catBell || 0) + 1;
+          card.querySelector('.gen-name').textContent = TT(`shop.${key}.name`, id);
+          card.querySelector('.gen-level-badge').textContent = bell ? `${level} / 8` : `${TT('common.lvl', 'Lv.')} ${level}`;
+          card.querySelector('.shop-card-desc').textContent = key === 'jar'
+            ? T('shop.jar.desc', { s: Math.round(getMaxFeverDuration(state)) }, '+2 sec Fever ({s}s)')
+            : TT(`shop.${key}.desc`, '');
+          const btn = card.querySelector('.shop-buy-btn');
+          btn.disabled = max || state.meta.fish < cost;
+          setLabel(btn, max ? TT('common.maxUpper', 'MAX') : `${cost} ${getFishIconSvg(16)}`);
+          btn.onclick = max ? null : () => {
+            if (state.meta.fish >= cost) {
+              state.meta.fish -= cost;
+              state.meta.shop[id] = (state.meta.shop[id] || 0) + 1;
               SoundFX.playBuy(state.settings.soundMuted);
               saveToLocal(state);
               renderStaticUI();
             }
-          });
-        }
-
-        targetContainer.querySelector('#btn-shop-jar').addEventListener('click', () => {
-          if (state.meta.fish >= jarCost) {
-            state.meta.fish -= jarCost;
-            state.meta.shop.fishJar = (state.meta.shop.fishJar || 0) + 1;
-            SoundFX.playBuy(state.settings.soundMuted);
-            saveToLocal(state);
-            renderStaticUI();
-          }
+          };
         });
       }
       function renderWardrobeView() {
         const targetContainer = tabPanes.wardrobe;
         const currentSkin = state.meta?.wardrobe?.selectedSkin || 'default';
 
-        let skinPillsHtml = `
-          <div class="skin-palette-selector">
-            <span style="font-size: 0.76rem; font-weight: 800; color: var(--color-text-main); margin-right: 4px;">${TT('wardrobe.skinLabel', 'Color:')}</span>
-            <div style="display: flex; gap: 8px; align-items: center;">
-        `;
-
-        CAT_SKINS_CATALOG.forEach(skin => {
-          const isActive = skin.id === currentSkin;
-          skinPillsHtml += `
-            <button class="skin-circle-btn ${isActive ? 'active' : ''}" 
-                    data-skin-id="${skin.id}" 
-                    title="${T('skin.' + skin.id, null, skin.name)}" 
-                    style="background: ${skin.color};"></button>
+        if (!targetContainer.firstElementChild) {
+          let skinPillsHtml = `
+            <div class="skin-palette-selector">
+              <span data-i18n="wardrobe.skinLabel" style="font-size: 0.76rem; font-weight: 800; color: var(--color-text-main); margin-right: 4px;">${TT('wardrobe.skinLabel', 'Color:')}</span>
+              <div style="display: flex; gap: 8px; align-items: center;">
           `;
-        });
-        skinPillsHtml += `</div></div>`;
 
-        targetContainer.innerHTML = `
-          <div class="wardrobe-slots-nav">
-            <button id="slot-tab-head" class="wardrobe-slot-tab ${activeWardrobeSlot === 'head' ? 'active' : ''}">${TT('wardrobe.tabHead', 'Headwear')}</button>
-            <button id="slot-tab-neck" class="wardrobe-slot-tab ${activeWardrobeSlot === 'neck' ? 'active' : ''}">${TT('wardrobe.tabNeck', 'Neck & Accessories')}</button>
-          </div>
-          ${skinPillsHtml}
-          <div class="wardrobe-grid" id="wardrobe-grid-content"></div>
-        `;
+          CAT_SKINS_CATALOG.forEach(skin => {
+            skinPillsHtml += `
+              <button class="skin-circle-btn" data-skin-id="${skin.id}"
+                      style="background: ${skin.color};"></button>
+            `;
+          });
+          skinPillsHtml += `</div></div>`;
 
-        targetContainer.querySelectorAll('.skin-circle-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const skinId = btn.dataset.skinId;
-            if (!state.meta.wardrobe) state.meta.wardrobe = {};
-            state.meta.wardrobe.selectedSkin = skinId;
+          targetContainer.innerHTML = `
+            <div class="wardrobe-slots-nav">
+              <button id="slot-tab-head" data-i18n="wardrobe.tabHead" class="wardrobe-slot-tab ${activeWardrobeSlot === 'head' ? 'active' : ''}">${TT('wardrobe.tabHead', 'Headwear')}</button>
+              <button id="slot-tab-neck" data-i18n="wardrobe.tabNeck" class="wardrobe-slot-tab ${activeWardrobeSlot === 'neck' ? 'active' : ''}">${TT('wardrobe.tabNeck', 'Neck & Accessories')}</button>
+            </div>
+            ${skinPillsHtml}
+            <div class="wardrobe-grid" id="wardrobe-grid-content"></div>
+          `;
 
-            if (navigator.vibrate) {
-              navigator.vibrate(15);
-            }
+          targetContainer.querySelectorAll('.skin-circle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const skinId = btn.dataset.skinId;
+              if (!state.meta.wardrobe) state.meta.wardrobe = {};
+              state.meta.wardrobe.selectedSkin = skinId;
 
-            saveToLocal(state);
-            updateCatVisuals(state);
+              if (navigator.vibrate) {
+                navigator.vibrate(15);
+              }
+
+              saveToLocal(state);
+              updateCatVisuals(state);
+              renderWardrobeView();
+            });
+          });
+
+          targetContainer.querySelector('#slot-tab-head').addEventListener('click', () => {
+            activeWardrobeSlot = 'head';
             renderWardrobeView();
           });
-        });
 
-        targetContainer.querySelector('#slot-tab-head').addEventListener('click', () => {
-          activeWardrobeSlot = 'head';
-          renderWardrobeView();
-        });
+          targetContainer.querySelector('#slot-tab-neck').addEventListener('click', () => {
+            activeWardrobeSlot = 'neck';
+            renderWardrobeView();
+          });
 
-        targetContainer.querySelector('#slot-tab-neck').addEventListener('click', () => {
-          activeWardrobeSlot = 'neck';
-          renderWardrobeView();
+        }
+        targetContainer.querySelector('#slot-tab-head').classList.toggle('active', activeWardrobeSlot === 'head');
+        targetContainer.querySelector('#slot-tab-neck').classList.toggle('active', activeWardrobeSlot === 'neck');
+        targetContainer.querySelectorAll('.skin-circle-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.skinId === currentSkin);
+          btn.title = TT('skin.' + btn.dataset.skinId, btn.dataset.skinId);
         });
-
         const grid = targetContainer.querySelector('#wardrobe-grid-content');
+        if (grid.dataset.slot !== activeWardrobeSlot) {
+          grid.replaceChildren();
+          grid.dataset.slot = activeWardrobeSlot;
+          targetContainer.parentElement.scrollTop = 0;
+        }
         const items = WARDROBE_CATALOG[activeWardrobeSlot] || [];
         const unlocked = new Set(state.meta?.wardrobe?.unlocked || []);
         const currentStage = state.meta?.prestigeCount || 0;
@@ -2410,8 +2371,24 @@
           const canAfford = state.meta.yarn >= item.cost;
           const isStageLocked = (item.unlockStage !== undefined && currentStage < item.unlockStage);
 
-          const card = document.createElement('div');
-          card.className = `wardrobe-card${isEquipped ? ' equipped' : ''}`;
+          let card = grid.querySelector(`[data-item="${item.id}"]`);
+          if (!card) {
+            card = document.createElement('div');
+            card.className = 'wardrobe-card';
+            card.dataset.item = item.id;
+            const preview = item.id === 'neck_none' ? item.icon : artIcon('wardrobe', item.id, 48);
+            card.innerHTML = `
+              <div class="wardrobe-preview">${preview}</div>
+              <div class="wardrobe-title"></div>
+              <div class="wardrobe-bonus-badge"></div>
+              <div class="wardrobe-desc"></div>
+              <button class="wardrobe-btn"></button>`;
+            grid.appendChild(card);
+          }
+          card.classList.toggle('equipped', isEquipped);
+          card.querySelector('.wardrobe-title').textContent = T('item.' + item.id + '.name', null, item.name);
+          card.querySelector('.wardrobe-bonus-badge').textContent = T('item.' + item.id + '.bonus', null, item.bonusDesc);
+          card.querySelector('.wardrobe-desc').textContent = T('item.' + item.id + '.desc', null, item.desc);
 
           let btnClass = 'buy';
           let btnText = item.cost === 0 ? TT('common.get', 'Get') : `${TT('common.buy', 'Buy')} ${item.cost} ${getYarnIconSvg(14)}`;
@@ -2439,21 +2416,11 @@
             btnDisabled = !canAfford;
           }
 
-          let previewContent = item.icon || getSvgIcon('bow', 28);
-          if (item.iconSvg) {
-            previewContent = `<svg width="34" height="34" viewBox="0 0 28 24"><use href="#${item.iconSvg}" /></svg>`;
-          }
-
-          card.innerHTML = `
-            <div class="wardrobe-preview">${previewContent}</div>
-            <div class="wardrobe-title">${T('item.' + item.id + '.name', null, item.name)}</div>
-            <div class="wardrobe-bonus-badge">${T('item.' + item.id + '.bonus', null, item.bonusDesc)}</div>
-            <div class="wardrobe-desc">${T('item.' + item.id + '.desc', null, item.desc)}</div>
-            <button class="wardrobe-btn ${btnClass}" ${btnDisabled ? 'disabled' : ''}>${btnText}</button>
-          `;
-
           const btn = card.querySelector('.wardrobe-btn');
-          btn.addEventListener('click', () => {
+          btn.className = `wardrobe-btn ${btnClass}`;
+          btn.disabled = btnDisabled;
+          setLabel(btn, btnText);
+          btn.onclick = () => {
             if (isStageLocked) return;
             if (item.isBase && isEquipped) return;
 
@@ -2496,9 +2463,7 @@
                 showGenericToast(getSvgIcon('bow', 20), TT('wardrobe.toastBadge', 'Chef Wardrobe!'), T('wardrobe.toastTitle', { name: T('item.' + item.id + '.name', null, item.name) }, 'Unlocked: {name}!'), T('wardrobe.toastReward', { bonus: T('item.' + item.id + '.bonus', null, item.bonusDesc) }, '{bonus} active!'));
               }
             }
-          });
-
-          grid.appendChild(card);
+          };
         });
       }
       function renderAchievementsModal() {
@@ -2675,7 +2640,7 @@
         const isSoundMuted = !!state.settings.soundMuted;
         btnToggleSound.textContent = isSoundMuted ? TT('common.off', 'OFF') : TT('common.on', 'ON');
         btnToggleSound.classList.toggle('off', isSoundMuted);
-        soundIconIndicator.innerHTML = isSoundMuted ? getSvgIcon('sound_off', 18) : getSvgIcon('sound_on', 18);
+        setLabel(soundIconIndicator, getSvgIcon(isSoundMuted ? 'sound_off' : 'sound_on', 18));
 
         const isMusicMuted = !!state.settings.musicMuted;
         if (btnToggleMusic) {
@@ -2683,7 +2648,7 @@
           btnToggleMusic.classList.toggle('off', isMusicMuted);
         }
         if (musicIconIndicator) {
-          musicIconIndicator.innerHTML = isMusicMuted ? getSvgIcon('music_off', 18) : getSvgIcon('music_on', 18);
+          setLabel(musicIconIndicator, getSvgIcon(isMusicMuted ? 'music_off' : 'music_on', 18));
         }
       }
 
@@ -2793,8 +2758,9 @@
         const clickCost = getClickUpgradeCost(state.run.clickLevel);
         const clickPower = getClickPower(state);
         
-        btnUpgradeClick.querySelector('.btn-title').innerHTML = `${getSvgIcon('paw', 15)} ${TT('click.pawLabel', 'Paw Lv.')} <span id="click-level-val">${state.run.clickLevel}</span> (+${formatNumber(clickPower)})`;
-        btnUpgradeClick.querySelector('.btn-cost').innerHTML = `${getSvgIcon('cookie', 14)} <span id="click-cost-display">${formatNumber(clickCost)}</span>`;
+        clickLevelVal.textContent = state.run.clickLevel;
+        clickPowerDisplay.textContent = `(+${formatNumber(clickPower)})`;
+        clickCostDisplay.textContent = formatNumber(clickCost);
 
         if (state.run.cookies >= clickCost) {
           btnUpgradeClick.classList.add('can-afford');
@@ -3218,13 +3184,14 @@
 
           if (doPrestigeBtn) doPrestigeBtn.disabled = !canPrestige;
           if (doPrestigeText) {
-            doPrestigeText.innerHTML = isMaxBranch
+            const label = isMaxBranch
               ? (canPrestige
                   ? `${getSvgIcon('crown', 15)} ${T('prestige.btnRepeat', { n: rewardStars }, 'Repeat move (+{n} Stars)')}`
                   : `${TT('prestige.needMore', 'To move:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`)
               : (canPrestige
                   ? `${getSvgIcon('crown', 15)} ${T('prestige.btnOpen', { name: T('loc.' + nextLoc.id, null, nextLoc.name), n: rewardStars }, 'Open “{name}” (+{n} Stars)')}`
                   : `${TT('prestige.needMore', 'To move:')} ${formatNumber(neededToNext)} ${getSvgIcon('cookie', 14)}`);
+            setLabel(doPrestigeText, label);
           }
         }
 
@@ -3264,10 +3231,10 @@
             btn.disabled = !canAfford;
 
             const countSpan = btn.querySelector('.btn-buy-count');
-            const costSpan = btn.querySelector('.btn-buy-cost');
+            const costSpan = btn.querySelector('.btn-buy-cost span');
 
-            if (countSpan) countSpan.textContent = `+${count}`;
-            if (costSpan) costSpan.innerHTML = `${getSvgIcon('cookie', 14)} ${formatNumber(cost)}`;
+            if (countSpan && countSpan.textContent !== `+${count}`) countSpan.textContent = `+${count}`;
+            if (costSpan && costSpan.textContent !== formatNumber(cost)) costSpan.textContent = formatNumber(cost);
 
             if (canAfford) {
               card.classList.add('can-afford');
@@ -3637,7 +3604,9 @@
          (refreshUIAfterLangChange) и вызовет LoadingAPI.ready(). */
       startGameOnce();
       if (typeof YaGames !== 'undefined') {
-        try { initYandexSDK(); } catch (e) { console.warn('SDK bootstrap failed:', e); }
+        initYandexSDK();
+      } else {
+        document.querySelector('script[src="/sdk.js"]')?.addEventListener('load', initYandexSDK, { once: true });
       }
     }
 

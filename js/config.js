@@ -170,11 +170,11 @@
     }
 
     function getFishIconSvg(size = 16, extraClass = '') {
-      return `<svg class="icon-svg-badge ${extraClass}" width="${size}" height="${size}" viewBox="0 0 24 24"><use href="#universal-gold-fish" /></svg>`;
+      return artIcon('ui', 'fish', size, 'icon-svg-badge ' + extraClass);
     }
 
     function getYarnIconSvg(size = 16, extraClass = '') {
-      return `<svg class="icon-svg-badge ${extraClass}" width="${size}" height="${size}" viewBox="0 0 24 24"><use href="#universal-yarn-ball" /></svg>`;
+      return artIcon('ui', 'yarn', size, 'icon-svg-badge ' + extraClass);
     }
 
     /* 6 скинов котика */

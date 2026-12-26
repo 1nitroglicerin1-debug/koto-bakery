@@ -7,12 +7,13 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9.5' fill='%23e09e53'/><circle cx='8' cy='9' r='1.5' fill='%235c2e0b'/><circle cx='15.5' cy='8.5' r='1.4' fill='%235c2e0b'/><circle cx='11.5' cy='14' r='1.6' fill='%235c2e0b'/></svg>">
   <title>Koto Bakery: Purring Loaf</title>
   <!-- Яндекс Игры SDK (относительный путь: работает в черновике и на проде) -->
-  <script src="/sdk.js"></script>
+  <script async src="/sdk.js"></script>
   <!-- Патч 3.2.12: единый query-версионный суффикс у ВСЕЙ локальной статики.
        После обновления ZIP превью Яндекса/CDN не смешивает старые css/js с новыми.
        При следующей правке статики поднять число сразу у всех ссылок. -->
-  <link rel="stylesheet" href="css/styles.css?v=20261226">
-  <link rel="stylesheet" href="css/polish.css?v=20261226">
+  <link rel="stylesheet" href="css/styles.css?v=20261226a">
+  <link rel="stylesheet" href="css/polish.css?v=20261226a">
+  <link rel="stylesheet" href="css/art.css?v=20261226a">
 </head>
 <body data-i18n-doc-title="meta.title">
   <div id="app-root" class="app-container theme-bakery-0">
@@ -180,17 +181,15 @@
     <header class="top-bar">
       <div class="top-bar-currencies">
         <div class="currency-badge stars" title="Michelin Stars" data-i18n-title="cur.stars">
-          <svg class="icon-svg-badge" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2L14.9 8.5L22 9.2L16.7 14L18.2 21L12 17.3L5.8 21L7.3 14L2 9.2L9.1 8.5L12 2Z" fill="#f1c40f" stroke="#d4ac0d" stroke-width="1.2" stroke-linejoin="round"/>
-          </svg>
+          <img class="art-icon" src="assets/ui/star.webp?v=20261226a" width="20" height="20" alt="">
           <span id="stars-display">0</span>
         </div>
         <div class="currency-badge fish" title="Golden Fish" data-i18n-title="cur.fish">
-          <svg class="icon-svg-badge" width="20" height="20" viewBox="0 0 24 24"><use href="#universal-gold-fish" /></svg>
+          <img class="art-icon" src="assets/ui/fish.webp?v=20261226a" width="20" height="20" alt="">
           <span id="fish-display">0</span>
         </div>
         <div class="currency-badge yarn" title="Yarn Balls" data-i18n-title="cur.yarn">
-          <svg class="icon-svg-badge" width="20" height="20" viewBox="0 0 24 24"><use href="#universal-yarn-ball" /></svg>
+          <img class="art-icon" src="assets/ui/yarn.webp?v=20261226a" width="20" height="20" alt="">
           <span id="yarn-display">0</span>
         </div>
         <svg id="currency-tutorial-hand" class="tutorial-finger-pointer hidden" width="34" height="34" viewBox="0 0 24 24" fill="none">
@@ -215,21 +214,13 @@
 
             <div class="top-bar-actions">
         <button id="btn-open-achievements" class="icon-button" title="Achievements" data-i18n-title="btn.achievements">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M7 4H17V9C17 11.8 14.8 14 12 14C9.2 14 7 11.8 7 9V4Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
-            <path d="M7 6H4C3.4 6 3 6.4 3 7C3 9 4.5 10.6 6.5 10.9M17 6H20C20.6 6 21 6.4 21 7C21 9 19.5 10.6 17.5 10.9" stroke="#b45309" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M10 14V17H14V14M8 20H16V17H8V20Z" fill="#d97706" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
-          </svg>
+          <img class="art-icon" src="assets/ui/trophy.webp?v=20261226a" width="25" height="25" alt="">
         </button>
         <button id="btn-open-settings" class="icon-button" title="Settings" data-i18n-title="btn.settings">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="3" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
-            <path d="M12 2V4M12 20V22M4 12H2M22 12H20M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="12" cy="12" r="6" stroke="#64748b" stroke-width="1.5"/>
-          </svg>
+          <img class="art-icon" src="assets/ui/settings.webp?v=20261226a" width="25" height="25" alt="">
         </button>
         <button id="btn-open-wheel" class="icon-button" title="Cat Wheel" data-i18n-title="btn.wheel">
-          <span data-icon="wheel" data-size="24"></span>
+          <img class="art-icon" src="assets/ui/wheel.webp?v=20261226a" width="27" height="27" alt="">
           <div id="wheel-badge-dot" class="wheel-alert-dot"></div>
         </button>
       </div>
@@ -261,7 +252,7 @@
     <!-- Боковой стек виджетов у правого края экрана -->
     <aside class="side-widgets-stack">
       <button id="btn-timelapse-boost" class="side-widget-btn blue" title="Instant timelapse (+2 hours of baking for watching an ad)" data-i18n-title="boost.timelapseTitle">
-        <span data-icon="timelapse" data-size="20"></span>
+        <img class="art-icon" src="assets/ui/timelapse.webp?v=20261226a" width="24" height="24" alt="">
         <span class="ad-badge-video side"><span data-icon="video_cam" data-size="12"></span></span>
         <span id="timelapse-btn-label" class="side-widget-label" data-i18n="boost.timelapseLabel">+2h</span>
       </button>
@@ -270,7 +261,6 @@
         <span data-icon="video_cam" data-size="18"></span>
         <span class="side-widget-label" data-i18n="boost.summonLabel">Loot</span>
       </button>
-    </aside>
     </aside>
     <!-- Основная зона выпечки -->
     <main class="click-zone">
@@ -295,8 +285,8 @@
         </svg>
 
         <div id="dough-target" class="cat-bun-entity">
-          <svg id="cat-svg" class="cat-bun-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <defs>
+          <div id="cat-svg" class="cat-bun-svg" aria-hidden="true">
+            <svg width="0" height="0"><defs>
               <radialGradient id="catBodyGrad" cx="46%" cy="38%" r="65%">
                 <stop offset="0%" stop-color="var(--cat-body-c1, #FFFDF9)" />
                 <stop offset="35%" stop-color="var(--cat-body-c2, #FEDAC2)" />
@@ -308,75 +298,15 @@
                 <stop offset="50%" stop-color="#EAB308" />
                 <stop offset="100%" stop-color="#CA8A04" />
               </linearGradient>
-            </defs>
-
-            <!-- СЛОЙ 1: ВЫРАЗИТЕЛЬНЫЕ ВЫСОКИЕ ТРЕУГОЛЬНЫЕ УШКИ -->
-            <g id="cat-ears">
-              <!-- Левое треугольное ушко: вершина поднята до y: 34, основание макушки под колпак сохранено на (76, 74) -->
-              <path d="M 38 90 L 50 35 Q 53 30 59 34 L 76 74 Z" 
-                    fill="url(#catBodyGrad)" stroke="var(--cat-line, #3d2314)" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" />
-              <path d="M 44 82 L 52 42 Q 54 38 57 41 L 69 70 Z" 
-                    fill="var(--cat-ear-inner, #ffb4b4)" />
-
-              <!-- Правое треугольное ушко: симметричный подъем до y: 34, спуск к макушке на (124, 74) -->
-              <path d="M 162 90 L 150 35 Q 147 30 141 34 L 124 74 Z" 
-                    fill="url(#catBodyGrad)" stroke="var(--cat-line, #3d2314)" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" />
-              <path d="M 156 82 L 148 42 Q 146 38 143 41 L 131 70 Z" 
-                    fill="var(--cat-ear-inner, #ffb4b4)" />
-            </g>
-
-            <!-- СЛОЙ 2: ГОЛОВА-БУЛОЧКА С ПУЗИКОМ -->
-            <circle cx="100" cy="116" r="68" fill="url(#catBodyGrad)" stroke="var(--cat-line, #3d2314)" stroke-width="4" />
-            <ellipse cx="100" cy="144" rx="46" ry="32" fill="var(--cat-belly, #fffbf5)" />
-
-            <!-- СЛОЙ 3: МОРДОЧКА, ЩЕЧКИ И УСИКИ -->
-            <g id="cat-eyes-awake">
-              <path d="M 72 108 Q 82 100 90 108" fill="none" stroke="var(--cat-line, #3d2314)" stroke-width="3.5" stroke-linecap="round" />
-              <path d="M 110 108 Q 118 100 128 108" fill="none" stroke="var(--cat-line, #3d2314)" stroke-width="3.5" stroke-linecap="round" />
-              <path d="M 74 100 Q 82 95 88 100" fill="none" stroke="var(--cat-line, #3d2314)" stroke-width="2.2" stroke-linecap="round" />
-              <path d="M 112 100 Q 118 95 126 100" fill="none" stroke="var(--cat-line, #3d2314)" stroke-width="2.2" stroke-linecap="round" />
-            </g>
-            <g id="cat-eyes-asleep">
-              <line x1="72" y1="106" x2="88" y2="106" stroke="var(--cat-line, #3d2314)" stroke-width="3.5" stroke-linecap="round" />
-              <line x1="112" y1="106" x2="128" y2="106" stroke="var(--cat-line, #3d2314)" stroke-width="3.5" stroke-linecap="round" />
-            </g>
-
-            <!-- Кавайный носик-пуговка -->
-            <ellipse cx="100" cy="115" rx="4" ry="2.8" fill="var(--cat-nose, #FB7185)" />
-
-            <!-- Ротик :3 стыкуется прямо под носиком -->
-            <path d="M 94 121 Q 100 125 100 117.8 Q 100 125 106 121" fill="none" stroke="var(--cat-line, #3d2314)" stroke-width="3" stroke-linecap="round" />
-
-            <ellipse cx="64" cy="118" rx="11" ry="6.5" fill="var(--cat-blush, #FDA4AF)" opacity="0.7" />
-            <ellipse cx="136" cy="118" rx="11" ry="6.5" fill="var(--cat-blush, #FDA4AF)" opacity="0.7" />
-
-            <!-- Верхние усики -->
-            <line x1="38" y1="110" x2="56" y2="112" stroke="var(--cat-line, #3d2314)" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />
-            <line x1="36" y1="118" x2="55" y2="118" stroke="var(--cat-line, #3d2314)" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />
-            <line x1="162" y1="110" x2="144" y2="112" stroke="var(--cat-line, #3d2314)" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />
-            <line x1="164" y1="118" x2="145" y2="118" stroke="var(--cat-line, #3d2314)" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />
-
-            <!-- СЛОЙ 4: ДИНАМИЧЕСКИЙ СЛОЙ ШЕИ / ПУЗИКА (y: 138..144) -->
-            <g id="cat-neck-layer" pointer-events="none"></g>
-
-            <!-- СЛОЙ 5: ПЕРЕДНИЕ ЛАПКИ -->
-            <g id="cat-front-paws">
-              <ellipse cx="80" cy="162" rx="14" ry="10" fill="var(--cat-belly, #fffbf5)" stroke="var(--cat-line, #3d2314)" stroke-width="3.2" />
-              <circle cx="80" cy="163" r="4.2" fill="var(--cat-paw-pad, #FFB3BA)" />
-              <circle cx="75" cy="158" r="2" fill="var(--cat-paw-pad, #FFB3BA)" />
-              <circle cx="80" cy="156" r="2" fill="var(--cat-paw-pad, #FFB3BA)" />
-              <circle cx="85" cy="158" r="2" fill="var(--cat-paw-pad, #FFB3BA)" />
-
-              <ellipse cx="120" cy="162" rx="14" ry="10" fill="var(--cat-belly, #fffbf5)" stroke="var(--cat-line, #3d2314)" stroke-width="3.2" />
-              <circle cx="120" cy="163" r="4.2" fill="var(--cat-paw-pad, #FFB3BA)" />
-              <circle cx="115" cy="158" r="2" fill="var(--cat-paw-pad, #FFB3BA)" />
-              <circle cx="120" cy="156" r="2" fill="var(--cat-paw-pad, #FFB3BA)" />
-              <circle cx="125" cy="158" r="2" fill="var(--cat-paw-pad, #FFB3BA)" />
-            </g>
-
-            <!-- СЛОЙ 6: ГОЛОВНОЙ УБОР / ЭФФЕКТЫ -->
-            <g id="cat-head-layer" pointer-events="none"></g>
-          </svg>
+            </defs></svg>
+            <div id="cat-ears">
+              <img id="cat-eyes-awake" alt="" fetchpriority="high">
+              <img id="cat-eyes-asleep" alt="" hidden>
+            </div>
+            <img id="cat-neck-layer" alt="" hidden>
+            <img id="cat-front-paws" alt="" hidden>
+            <img id="cat-head-layer" alt="" hidden>
+          </div>
         </div>
       </div>
 
@@ -391,8 +321,8 @@
       </div>
 
       <button id="btn-upgrade-click" class="click-upgrade-btn">
-        <span class="btn-title">Paw Lv. <span id="click-level-val">1</span></span>
-        <span class="btn-cost"><span data-icon="paw" data-size="14"></span> <span id="click-cost-display">15</span></span>
+        <span class="btn-title"><span data-icon="paw" data-size="15"></span> <span data-i18n="click.pawLabel">Paw Lv.</span> <span id="click-level-val">1</span> <span id="click-power"></span></span>
+        <span class="btn-cost"><img class="art-icon" src="assets/ui/cookie.webp?v=20261226a" width="15" height="15" alt=""> <span id="click-cost-display">15</span></span>
       </button>
     </main>
     <!-- Нижняя панель управления -->
@@ -400,24 +330,19 @@
       <div class="panel-header">
         <nav class="tabs-nav">
           <button class="tab-btn active" data-tab="generators">
-            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6 14C3.5 14 2 11.5 3 9C2.5 6 6 4 8.5 5.5C10 3 14 3 15.5 5.5C18 4 21.5 6 21 9C22 11.5 20.5 14 18 14Z" fill="#ffffff" stroke="#78350f" stroke-width="1.2"/>
-              <rect x="6" y="14" width="12" height="5" rx="1.5" fill="#fef3c7" stroke="#78350f" stroke-width="1.2"/>
-            </svg>
+            <img class="art-icon" src="assets/ui/croissant.webp?v=20261226a" width="21" height="21" alt="">
             <span data-i18n="menu.generators">Bakers</span>
           </button>
           <button class="tab-btn" data-tab="prestige">
-            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2L14.9 8.5L22 9.2L16.7 14L18.2 21L12 17.3L5.8 21L7.3 14L2 9.2L9.1 8.5L12 2Z" fill="#f1c40f" stroke="#d4ac0d" stroke-width="1.2" stroke-linejoin="round"/>
-            </svg>
+            <img class="art-icon" src="assets/ui/star.webp?v=20261226a" width="18" height="18" alt="">
             <span data-i18n="menu.prestige">Branch</span>
           </button>
           <button class="tab-btn" data-tab="shop">
-            <svg class="icon-svg-badge" width="18" height="18" viewBox="0 0 24 24"><use href="#universal-gold-fish" /></svg>
+            <img class="art-icon" src="assets/ui/fish.webp?v=20261226a" width="18" height="18" alt="">
             <span data-i18n="menu.shop">Shop</span>
           </button>
           <button class="tab-btn" data-tab="wardrobe">
-            <svg class="icon-svg-badge" width="18" height="18" viewBox="0 0 24 24"><use href="#universal-yarn-ball" /></svg>
+            <img class="art-icon" src="assets/ui/yarn.webp?v=20261226a" width="18" height="18" alt="">
             <span data-i18n="menu.wardrobe">Wardrobe</span>
           </button>
         </nav>
@@ -440,13 +365,7 @@
     <!-- Плавающая посылка-сюрприз -->
     <div id="mystery-box" class="mystery-box hidden">
       <div class="box-inner">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 4px 8px rgba(0,0,0,0.18));">
-          <rect x="3" y="10" width="18" height="11" rx="2" fill="#e67e22"/>
-          <rect x="2" y="7" width="20" height="4" rx="1.5" fill="#d35400"/>
-          <rect x="10.5" y="7" width="3" height="14" fill="#f1c40f"/>
-          <path d="M12 7 C10 4 7 4 7 5.5 C7 7 12 7 12 7 Z" fill="#f1c40f"/>
-          <path d="M12 7 C14 4 17 4 17 5.5 C17 7 12 7 12 7 Z" fill="#f1c40f"/>
-        </svg>
+        <img class="parcel-art" alt="" width="56" height="56">
         <div class="box-badge-taps" id="box-taps-left">3</div>
       </div>
     </div>
@@ -456,7 +375,7 @@
       <div class="wheel-modal-card">
         <div class="modal-header-row" style="width: 100%; margin-bottom: 2px;">
           <div class="modal-title-wrap">
-            <span data-icon="wheel" data-size="20"></span>
+            <img class="art-icon" src="assets/ui/wheel.webp?v=20261226a" width="24" height="24" alt="">
             <span style="font-size: 1.05rem;" data-i18n="wheel.title">Cat Wheel</span>
           </div>
           <button id="btn-close-wheel" class="btn-close-modal">✕</button>
@@ -465,7 +384,8 @@
         <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 4px; text-align: center;" data-i18n="wheel.subtitle">Spin the wheel and grab super bonuses for the kitchen!</div>
 
         <div class="wheel-stage-container">
-          <div class="wheel-arrow-pointer"></div>
+          <img class="wheel-frame" alt="">
+          <img class="wheel-arrow-pointer" alt="">
           <canvas id="fortune-wheel-canvas" class="wheel-disc-canvas" width="480" height="480"></canvas>
         </div>
 
@@ -653,12 +573,12 @@
   </div>
 
   <!-- Игровые скрипты: строгий порядок зависимостей -->
-  <script defer src="js/i18n.js?v=20261226"></script>
-  <script defer src="js/icons.js?v=20261226"></script>
-  <script defer src="js/config.js?v=20261226"></script>
-  <script defer src="js/sound.js?v=20261226"></script>
-  <script defer src="js/state.js?v=20261226"></script>
-  <script defer src="js/game.js?v=20261226"></script>
-  <script defer src="js/ui.js?v=20261226"></script>
+  <script defer src="js/i18n.js?v=20261226a"></script>
+  <script defer src="js/icons.js?v=20261226a"></script>
+  <script defer src="js/config.js?v=20261226a"></script>
+  <script defer src="js/sound.js?v=20261226a"></script>
+  <script defer src="js/state.js?v=20261226a"></script>
+  <script defer src="js/game.js?v=20261226a"></script>
+  <script defer src="js/ui.js?v=20261226a"></script>
 </body>
 </html>

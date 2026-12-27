@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Nunito';
+  src: url('../fonts/Nunito-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* === Фаза 2: Мобильный мультитач и защита от зума (требование Яндекс Игр) === */
 html, body {
   touch-action: manipulation;
@@ -387,7 +395,7 @@ html, body {
       --radius-lg: 28px;
       --radius-pill: 999px;
 
-      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-family: 'Nunito', 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 
       /* Базовые переменные окраса котика */
       --cat-body-c1: #FFFDF9;
@@ -528,6 +536,8 @@ html, body {
 
     html, body {
       width: 100%;
+      height: 100vh;
+      max-height: 100vh;
       height: 100dvh;
       max-height: 100dvh;
       overflow: hidden;
@@ -539,6 +549,8 @@ html, body {
 
     .app-container {
       width: 100%;
+      height: 100vh;
+      max-height: 100vh;
       height: 100dvh;
       max-height: 100dvh;
       max-width: 480px;

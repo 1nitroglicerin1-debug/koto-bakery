@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path(os.environ.get("SMOKE_OUT", Path(os.environ["TEMP"]) / "astra_375_fix"))
+OUT = Path(os.environ.get("SMOKE_OUT", Path(os.environ["TEMP"]) / "astra_bakery_mobfix"))
 SDK = b"""
 window.sdkEvents = {};
 window.YaGames = {init: async () => ({
@@ -49,7 +49,7 @@ def run(browser, server, w, h, lang):
     server.release.clear()
     errors, requests = [], []
     context = browser.new_context(viewport={"width": w, "height": h}, locale=lang,
-                                  service_workers="block")
+                                  is_mobile=w < 768, has_touch=w < 768, service_workers="block")
 
     def local_only(route):
         url = route.request.url
@@ -134,6 +134,16 @@ def run(browser, server, w, h, lang):
                    for s in result["samples"]), (name, result)
         assert len(result["samples"]) == 2, (name, result)
 
+    def hud_layout():
+        return page.eval_on_selector_all(
+            ".top-bar, .currency-badge, .main-cookies-wrap, .top-bar-actions button, "
+            "#btn-ad-boost, .side-widgets-stack button, #fever-wrapper, #purr-combo-wrap, "
+            "#btn-upgrade-click, .panel-content-scroll, .generator-card:first-child",
+            """nodes => nodes.map(n => {
+              const {x,y,width,height} = n.getBoundingClientRect();
+              return [n.id || n.className, x,y,width,height];
+            })""")
+
     def check_hud(view):
         problems = page.evaluate("""() => {
           const problems = [];
@@ -148,9 +158,13 @@ def run(browser, server, w, h, lang):
                 problems.push([name(el), 'out of viewport']);
               for (const other of items.slice(i + 1)) {
                 const b = other.getBoundingClientRect();
-                if ([el, other].some(node => node.matches('.toast-card')) &&
-                    Math.max(a.left-b.right, b.left-a.right, a.top-b.bottom, b.top-a.bottom) < 8)
-                  problems.push([name(el), name(other), 'toast gap < 8']);
+                const toast = [el, other].some(node => node.matches('.toast-card'));
+                // Only the non-interactive score cell may be covered on phones.
+                if (toast && innerWidth < 768 && [el, other].some(n => n.matches('.main-cookies-wrap')))
+                  continue;
+                if (toast && Math.max(a.left-b.right, b.left-a.right, a.top-b.bottom, b.top-a.bottom)
+                    < (innerWidth < 768 ? 4 : 8))
+                  problems.push([name(el), name(other), 'toast gap']);
                 if (Math.min(a.right,b.right) - Math.max(a.left,b.left) > .5 &&
                     Math.min(a.bottom,b.bottom) - Math.max(a.top,b.top) > .5)
                   problems.push([name(el), name(other)]);
@@ -168,7 +182,16 @@ def run(browser, server, w, h, lang):
             if (Math.abs(a.x-b.x+(a.width-b.width)/2)>1 || Math.abs(a.y-b.y+(a.height-b.height)/2)>1)
               problems.push(['camera', 'off center']);
           }
-          bounds('#cat-head-layer, #cat-mood-bubble, #location-badge');
+          bounds('#currency-tutorial-hand, #cat-head-layer, #cat-mood-bubble, #location-badge');
+          if (innerWidth < 768) {
+            for (const card of visible('.toast-card')) {
+              const r = card.getBoundingClientRect();
+              const score = document.querySelector('.main-cookies-wrap').getBoundingClientRect();
+              if (r.height < 28 || r.height > 32 || r.top < score.top || r.bottom > score.bottom ||
+                  r.left < score.left || r.right > score.right || getComputedStyle(card).pointerEvents !== 'none')
+                problems.push(['toast bounds', r]);
+            }
+          }
           bounds('.upgrade-paw, .btn-title > span, .btn-cost');
           bounds('#combo-badge, .purr-combo-bar-bg, #purr-combo-label');
           bounds('.tab-btn, .batch-selector:not(.invisible) .batch-btn');
@@ -205,17 +228,31 @@ def run(browser, server, w, h, lang):
             Object.keys(I18N.dict.ru).every(k => k in d))""")
         page.wait_for_function("""performance.getEntriesByType('resource').some(
               r => r.name.includes('/bg/bg_loc_0.webp'))""")
+        fonts = page.evaluate("""async () => {
+          await document.fonts.ready;
+          return {family: getComputedStyle(document.body).fontFamily,
+            loaded: [...document.fonts].some(f => f.family === 'Nunito' && f.status === 'loaded'),
+            bad: [...document.querySelectorAll('body,body *')].some(n =>
+              /cursive|fantasy/i.test(getComputedStyle(n).fontFamily))};
+        }""")
+        assert fonts["loaded"] and fonts["family"].startswith("Nunito") and not fonts["bad"], (name, fonts)
+        assert "fonts/Nunito-Black.woff2" in requests, (name, requests)
         check_hand()
         check("start")
         check_hud("start")
-        if (w, h) == (360, 640):
-            scroll = page.locator(".panel-content-scroll").evaluate("""el => {
-              el.scrollTop = el.scrollHeight;
-              const result = [el.clientHeight, el.scrollTop];
-              el.scrollTop = 0;
-              return result;
-            }""")
-            assert scroll[0] >= 150 and scroll[1] > 0, (name, scroll)
+        scroll = page.locator(".panel-content-scroll").evaluate("""el => {
+          const list = el.getBoundingClientRect();
+          const full = [...el.querySelectorAll('.generator-card')].filter(n => {
+            const r = n.getBoundingClientRect();
+            return r.top >= list.top && r.bottom <= list.bottom;
+          }).length;
+          el.scrollTop = el.scrollHeight;
+          const result = [el.clientHeight, el.scrollTop, full];
+          el.scrollTop = 0;
+          return result;
+        }""")
+        if w < 768:
+            assert scroll[0] >= (210 if h >= 760 else 180) and scroll[1] > 0 and scroll[2] >= 2, (name, scroll)
         assert page.locator("#currency-tutorial-hand").is_visible()
         assert page.evaluate("""() => {
           const cap = document.querySelector('#cat-head-layer');
@@ -249,25 +286,21 @@ def run(browser, server, w, h, lang):
         assert page.evaluate("state.stats.totalClicks === 3 && images.every(i => i.isConnected)")
         assert not requests[start_count:], requests[start_count:]
         check_hud("combo")
-        page.evaluate("state.stats.totalClicks = 999")
-        page.click("#fever-wrapper")
-        page.wait_for_selector("#achievement-toast:not(.hidden)")
-        check_hud("achievement")
-        # Exercise the compact three-toast layout without unlocking more achievements.
-        page.evaluate("""() => {
-          const toast = document.querySelector('#achievement-toast');
-          for (let i = 0; i < 2; i++) {
-            const copy = toast.cloneNode(true);
-            copy.removeAttribute('id');
-            copy.classList.add('smoke-copy');
-            copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-            toast.parentElement.append(copy);
-          }
-        }""")
+        # Unlock one achievement per tap so the real stack and timers are exercised.
+        baseline = hud_layout()
+        for count, stats in enumerate(({"totalClicks": 99}, {"totalClicks": 999},
+                                       {"totalCookiesAllTime": 10000}), start=1):
+            page.evaluate("stats => Object.assign(state.stats, stats)", stats)
+            page.click("#fever-wrapper")
+            page.wait_for_selector(f".toast-stack > .toast-card:nth-child({count})")
+            visible = min(count, 2) if w < 768 else count
+            assert page.locator(".toast-card:visible").count() == visible, (name, count)
+            layout = hud_layout()
+            assert layout == baseline, (name, count, baseline, layout)
+            check_hud(f"{count} toasts")
         check_hand()
-        check_hud("three toasts")
-        page.evaluate("document.querySelectorAll('.toast-stack > .smoke-copy').forEach(el => el.remove())")
-        page.wait_for_selector("#achievement-toast", state="hidden")
+        page.wait_for_selector(".toast-card:visible", state="hidden")
+        assert hud_layout() == baseline, (name, "after toasts", baseline, hud_layout())
         server.release.set()
         page.wait_for_function("window.sdkReady === 1")
         page.click(".currency-badge.yarn")
@@ -402,22 +435,36 @@ def run(browser, server, w, h, lang):
         page.wait_for_selector("#cat-mood-bubble")
         check("quest")
         check_hud("quest")
-        # The hat rises furthest when the idle float and fever scale peak together.
-        hat_gap = page.evaluate("""() => {
+        # Bound each accessory at the simultaneous peaks of float and fever.
+        hats = page.evaluate("""async () => {
           const wrapper = document.querySelector('#fever-wrapper');
+          const head = document.querySelector('#cat-head-layer');
+          const outfit = state.meta.wardrobe;
+          const original = outfit.equippedHead;
           wrapper.classList.add('fever-active');
           const motions = wrapper.getAnimations({subtree:true})
             .filter(a => ['pkFloat', 'feverShake'].includes(a.animationName));
           if (motions.length !== 2) throw Error('Missing float or fever animation');
           const times = motions.map(a => a.currentTime);
-          for (const a of motions) a.currentTime = a.effect.getTiming().duration / 2;
-          const gap = document.querySelector('#cat-head-layer').getBoundingClientRect().top -
-            document.querySelector('#cat-mood-bubble').getBoundingClientRect().bottom;
-          motions.forEach((a, i) => a.currentTime = times[i]);
+          for (const a of motions) {
+            a.pause();
+            a.currentTime = a.effect.getTiming().duration / 2;
+          }
+          const gaps = {};
+          for (const item of WARDROBE_CATALOG.head) {
+            outfit.equippedHead = item.id;
+            refreshUIAfterLangChange();
+            await head.decode();
+            gaps[item.id] = head.getBoundingClientRect().top -
+              document.querySelector('#cat-mood-bubble').getBoundingClientRect().bottom;
+          }
+          outfit.equippedHead = original;
+          refreshUIAfterLangChange();
+          motions.forEach((a, i) => { a.currentTime = times[i]; a.play(); });
           wrapper.classList.remove('fever-active');
-          return gap;
+          return gaps;
         }""")
-        assert hat_gap >= 0, (name, hat_gap)
+        assert min(hats.values()) >= 0, (name, hats)
         page.click("#urgent-order-badge")
         check("contract")
         assert page.evaluate("""() => {
@@ -433,6 +480,9 @@ def run(browser, server, w, h, lang):
         page.wait_for_selector("#sugar-rush-pill")
         check("boosts")
         check_hud("boosts")
+        if w < 768:
+            height = page.locator(".panel-content-scroll").evaluate("el => el.clientHeight")
+            assert height >= (210 if h >= 760 else 180), (name, "boosts", height)
         page.evaluate("state.boosts.activeOrder.targetRate = 0")
         page.wait_for_selector("#order-complete-modal img")
         check("completed")
@@ -444,6 +494,7 @@ def run(browser, server, w, h, lang):
         print(f"{name} PASS first rAF={frame['time']:.0f}ms before SDK; "
               f"{len(art)} WebP {sum((ROOT / x).stat().st_size for x in art)} B, "
               f"local {sum((ROOT / x).stat().st_size for x in initial)} B; "
+              f"Nunito loaded, scrollClientH={scroll[0]}, full={scroll[2]}, toastShift=0, "
               f"wheel={fit['diameter']}px fitsH=true fitsV=true external/errors/overflow/overlaps=0", flush=True)
     finally:
         server.release.set()
@@ -451,6 +502,9 @@ def run(browser, server, w, h, lang):
 
 
 def main():
+    for source in [ROOT / "index.html", *ROOT.glob("css/*.css")]:
+        styles = source.read_text(encoding="utf-8").lower()
+        assert "cursive" not in styles and "fantasy" not in styles, source
     OUT.mkdir(exist_ok=True, parents=True)
     os.environ["TMP"] = os.environ["TEMP"] = str(OUT)
     with LocalServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as pw:
@@ -459,7 +513,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(args=["--disable-background-networking"])
         try:
-            for w, h in ((360, 640), (375, 812), (390, 844), (1280, 720)):
+            for w, h in ((360, 640), (390, 680), (390, 760), (375, 812), (390, 844), (1280, 720)):
                 for lang in ("ru", "en", "tr"):
                     run(browser, server, w, h, lang)
         finally:

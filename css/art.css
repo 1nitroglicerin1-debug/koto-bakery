@@ -103,11 +103,13 @@ img {
 #cat-svg img { position: absolute; width: 100%; height: auto; inset: 0 auto auto 0; }
 /* Exclude transparent vertical margins from the bounds of wide accessories.
    Center-cropping keeps the original width and the wardrobe anchor. */
-#cat-head-layer:is([data-item="astral_halo"], [data-item="love_hearts"], [data-item="beret_royal"]) {
+#cat-head-layer:is([data-item="astral_halo"], [data-item="love_hearts"], [data-item="beret_royal"], [data-item="magic_tophat"]) {
   aspect-ratio: 1.9;
   object-fit: cover;
 }
 #cat-head-layer[data-item="beret_royal"] { aspect-ratio: 1.5; }
+#cat-head-layer[data-item="magic_tophat"] { aspect-ratio: 1.25; }
+#cat-head-layer[data-item="astral_halo"] { aspect-ratio: 2; }
 #cat-head-layer, #cat-neck-layer { transform: translate(-50%, -50%); }
 #cat-front-paws { clip-path: polygon(30% 83%, 70% 83%, 64% 94%, 56% 96%, 39% 96%); }
 /* The back of a closed collar sits behind the chin. */
@@ -416,73 +418,116 @@ img {
 @media (max-width: 1023px), (max-height: 679px) {
   #app-root::before { height: 100%; }
 }
+/* Keep the phone HUD independent of the shop and desktop scale. */
 @media (max-width: 767px) {
-  #app-root .click-zone { --extra: calc(var(--rail) + var(--edge)); padding-right: calc(2 * var(--edge) + var(--rail)); }
-  #app-root .location-badge { margin-left: calc(42 * var(--u)); max-width: calc(100% - 44 * var(--u)); text-align: center; }
-  #app-root .cat-mood-slot { margin-left: calc(42 * var(--u)); }
-  #app-root .cat-mood-bubble { font-size: calc(7.5 * var(--u)); white-space: normal; text-align: center; line-height: 1.05; }
-  #app-root .side-widgets-stack { gap: 4px; margin-top: 5px; }
+  #app-root {
+    --edge: 7px;
+    --rail: 52px;
+    --wallet: clamp(72px, 20vw, 82px);
+    --action: clamp(36px, 10vw, 40px);
+    --header-gap: 6px;
+    --boost-height: 44px;
+    --counter: calc(3 * var(--action) + var(--header-gap) - var(--boost-height));
+    --cat-size: clamp(104px, 55dvh - 248px, min(226px, 100vw - 144px));
+    --paw-height: 40px;
+  }
+  #app-root .top-bar {
+    grid-template-columns: var(--wallet) minmax(0, 1fr) var(--rail);
+    gap: var(--header-gap);
+  }
+  #app-root .top-bar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--header-gap);
+  }
+  #app-root .top-bar-actions .icon-button,
+  #app-root .side-widgets-stack button { flex-shrink: 0; }
+  #app-root .top-bar-currencies { gap: 6px; }
+  #app-root .currency-badge {
+    height: calc(var(--action) - 2px);
+    font-size: 16px;
+  }
+  #app-root .currency-badge .art-icon { width: 28px; }
   #app-root .currency-badge:has(.compact) { gap: 1px; }
-  #app-root .currency-badge:has(.compact) .art-icon { width: calc(17 * var(--u)); }
-  #app-root .currency-badge .compact { font-size: 12px; min-width: 0; text-wrap: balance; }
-  #app-root .cookies-value.compact { font-size: calc(12 * var(--u)); }
-  #app-root .rate-counter { font-size: calc(10 * var(--u)) !important; }
-
-  #app-root #btn-ad-boost .boost-icon { justify-self: end; padding: 2px 6px; font-size: .9em; }
-  #app-root #btn-ad-boost .ad-badge-video { justify-self: start; font-size: .9em; }
-
+  #app-root .currency-badge:has(.compact) .art-icon { width: 20px; }
+  #app-root .currency-badge .compact { font-size: 11px; min-width: 0; text-wrap: balance; }
+  #app-root #currency-tutorial-hand { left: 25%; width: 26px; }
+  #app-root .main-cookies-wrap { max-width: none; padding: 2px 4px; border-radius: 20px; }
+  #app-root .cookies-value { font-size: 24px; }
+  #app-root .cookies-value.compact { font-size: 20px; }
+  #main-cookie-icon .art-icon { width: 30px; }
+  #app-root .rate-counter { font-size: 13px !important; line-height: 1.15; }
+  #app-root #btn-ad-boost {
+    display: flex;
+    min-height: var(--boost-height);
+    max-width: none;
+    padding: 2px 4px;
+    gap: 4px;
+    font-size: clamp(12px, 3.65vw, 15px);
+  }
+  #app-root #btn-ad-boost .boost-icon { padding: 2px 6px; }
+  #app-root #btn-ad-boost .ad-badge-video { width: 20px; height: 20px; flex: none; }
   #app-root .boost-pills-row > .ad-boost-pill { font-size: 11px; gap: 2px; padding: 3px 4px; }
   #app-root .boost-pills-row svg { width: 12px; }
-  #app-root #btn-upgrade-click, #app-root .purr-combo-row {
-    width: calc(100% + var(--extra));
-    margin-left: var(--extra);
-    margin-right: 0;
+  /* Timers use the free lane below the wallet unless a parcel needs it. */
+  #app-root:has(.mystery-box.hidden) .boost-pills-row {
+    position: absolute;
+    top: calc(100% + 45px);
+    right: calc(100% + var(--header-gap));
+    width: var(--wallet);
+    flex-direction: column;
+    pointer-events: none;
   }
-  #btn-upgrade-click .btn-title { min-width: 0; }
-  #btn-upgrade-click .btn-title > span { max-width: 100%; }
-  #app-root .btn-title { row-gap: 0; }
-  #app-root #btn-upgrade-click { font-size: calc(9.5 * var(--u)); padding: 4px 6px; gap: 4px; }
-  #btn-upgrade-click .btn-cost { padding: 5px 6px; }
-  #app-root .purr-combo-label { font-size: calc(9.5 * var(--u)) !important; }
-  #app-root .side-widget-label { font-size: calc(9.5 * var(--u)) !important; }
-  #app-root .side-widget-btn.is-on-cooldown .side-widget-label { font-size: 13px !important; }
-}
-/* Short arenas share a single line between the kitchen name and a live mood. */
-@media (max-height: 820px) and (max-width: 767px) {
-  #app-root .click-zone { --extra: 0px; gap: 3px; padding-block: 4px 12px; }
-  #app-root .location-badge { display: flex; height: 27px; align-items: center; line-height: 1.05; }
-  #app-root .cat-mood-slot { height: 27px; }
-  /* Keep the entire finger animation clear of the widening tap target. */
-  #app-root .cat-stage { margin-top: clamp(10px, 100dvh - 630px, 20px); }
-  #app-root .cat-mood-bubble { font-size: 12px; }
-  #app-root .click-zone:has(.cat-mood-bubble:not(.hidden)) .location-badge,
-  #app-root .cat-mood-slot:has(.hidden) { display: none; }
-  #app-root:not(:has(#urgent-order-badge)) #btn-upgrade-click { --extra: calc(var(--rail) + var(--edge)); }
 
-  #app-root .purr-combo-row .purr-combo-wrap {
-    grid-template-areas: "badge label" "badge bar";
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 2px;
-    padding-block: 4px 6px;
+  #app-root .side-widgets-stack { gap: 8px; margin-top: 9px; }
+  #app-root .side-widget-btn { height: 52px; }
+  #app-root .side-widget-btn .art-icon { width: 41px; }
+  #app-root .widget-caption { margin-top: -6px; padding: 1px 3px; gap: 2px; }
+  :lang(tr) #app-root .widget-caption { min-width: 100%; }
+  #app-root .side-widget-label { font-size: 11px !important; }
+  #app-root .side-widget-btn .ad-badge-video { font-size: 12px; }
+  #urgent-order-badge { width: 46px; height: 46px; }
+
+  #app-root .click-zone { gap: 4px; padding-block: 5px 10px; }
+  #app-root .location-badge, #app-root .cat-mood-bubble {
+    font-size: 12px;
+    padding: 1px 8px;
+    line-height: 1.15;
   }
-  #app-root .purr-combo-bar-bg { height: 10px; }
-  #app-root .purr-combo-label { font-size: calc(8.7 * var(--u)) !important; }
-  #app-root:has(#urgent-order-badge) #btn-upgrade-click.compact { font-size: calc(7.3 * var(--u)); }
+  #app-root .cat-mood-slot { height: 20px; min-height: 20px; }
+  #app-root .cat-mood-slot:has(.hidden) { display: none; }
+  #app-root .cat-stage { margin-top: 6px; }
+  #app-root .purr-combo-row { width: 100%; margin-bottom: 2px; }
+  #app-root .purr-combo-row .purr-combo-wrap { min-height: 31px; padding: 3px 8px; }
+  #app-root .combo-badge { min-width: 40px; font-size: 14px; padding: 2px 6px; }
+  #app-root .purr-combo-label { font-size: 13px !important; white-space: nowrap; }
+  #app-root .purr-combo-bar-bg { height: 8px; }
+  #app-root #btn-upgrade-click { width: 100%; font-size: 15px; padding: 3px 6px; gap: 5px; }
+  #app-root #btn-upgrade-click.compact { font-size: clamp(12px, 3.5vw, 14px); }
+  #btn-upgrade-click .upgrade-paw { width: 30px; background: #fffaf0; }
+  #btn-upgrade-click .btn-title { min-width: 0; row-gap: 0; }
+  #btn-upgrade-click .btn-title > span { max-width: 100%; }
+  #btn-upgrade-click .btn-cost { padding: 4px 6px; }
+  @supports not (height: 100dvh) {
+    #app-root {
+      --ui-scale: clamp(1.42px, min(calc(var(--arena) / 225), .25vh), 1.8px);
+      --cat-size: clamp(104px, 55vh - 248px, min(226px, 100vw - 144px));
+    }
+  }
+}
+@media (max-width: 767px) and (max-height: 720px) {
+  #app-root:has(#urgent-order-badge) .purr-combo-row {
+    width: calc(100% - var(--rail) - var(--edge));
+    align-self: flex-start;
+  }
 }
 @media (max-height: 820px) and (max-width: 1023px), (max-height: 679px) {
   #app-root .tab-btn { padding-block: 2px !important; }
   #app-root .panel-header { gap: 2px; }
   #app-root .panel-content-scroll { padding-top: 4px !important; }
 }
-@media (min-height: 821px) and (max-width: 1023px) {
+@media (min-width: 768px) and (min-height: 821px) and (max-width: 1023px) {
   #app-root .click-zone { --cat-size: clamp(calc(162 * var(--u) - 33px), 50dvh - 180px, min(290px, calc(var(--arena) - 68 * var(--u)))); }
-}
-@media (min-height: 821px) and (max-width: 767px) {
-  /* Move part of the bottom padding above the cat for the hat at peak bounce. */
-  #app-root .click-zone { padding-bottom: calc(14px - var(--edge)); }
-  #app-root .cat-stage { margin-top: var(--edge); }
-  #app-root #btn-upgrade-click { font-size: calc(11 * var(--u)); }
-  #app-root #btn-upgrade-click.compact { font-size: calc(9 * var(--u)); }
 }
 /* Scale kitchen controls locally so the shop keeps its own metrics. */
 @media (min-width: 768px) {
@@ -528,6 +573,8 @@ img {
     padding: 3px 12px;
   }
   #app-root .cat-mood-slot { min-height: calc(18 * var(--u)); }
+  /* Leave room for the halo at peak float without moving the cat. */
+  #app-root .click-zone:has([data-item="astral_halo"]) .cat-mood-bubble { bottom: 4px; }
   #app-root .purr-combo-row, #app-root #btn-upgrade-click { --u: calc(.73 * var(--ui-scale)); }
   #app-root .purr-combo-row { width: min(calc(100% - 2 * var(--rail) - 16px), calc(340 * var(--u))); }
   #app-root #btn-upgrade-click { --paw-height: calc(45 * var(--u)); gap: 6px; }
@@ -559,19 +606,12 @@ img {
   min-height: var(--cat-size);
 }
 @media (max-width: 767px) {
-  .cat-stage:has(.mystery-box:not(.hidden)) { padding-left: 68px; }
+  .cat-stage:has(.mystery-box:not(.hidden)) { padding-inline: 68px 60px; }
   #app-root .cat-stage:has(.mystery-box:not(.hidden)) .dough-fever-wrapper {
     width: min(100%, var(--cat-size));
     height: auto;
     aspect-ratio: 1;
   }
-  #app-root #btn-ad-boost {
-    display: flex;
-    gap: .32em;
-    font-size: clamp(12px, 3.55vw, 15px);
-  }
-  #app-root #btn-ad-boost .ad-badge-video { font-size: 1.12em; }
-  #app-root #btn-ad-boost .boost-icon { font-size: 1em; }
 }
 #app-root .ad-badge-video, #app-root #btn-claim-offline-double .ad-badge-inline {
   display: inline-flex;
@@ -582,15 +622,6 @@ img {
 }
 #urgent-order-badge .order-mini-timer { bottom: 0; }
 #urgent-order-badge .order-alert-dot { top: 0; right: 0; }
-@media (max-height: 700px) and (max-width: 767px) {
-  #app-root.app-container .side-widgets-stack { margin-top: 6px; gap: 6px; }
-  #app-root.app-container .side-widget-btn { height: calc(38 * var(--u)); }
-  #app-root.app-container .side-widget-btn .art-icon { width: calc(26 * var(--u)); }
-  #app-root.app-container .click-zone { gap: 4px; padding-block: 4px 6px; }
-  #app-root.app-container .purr-combo-row .purr-combo-wrap { min-height: 34px; }
-  #app-root.app-container .cat-stage { margin-top: 5px; }
-  #app-root.app-container .side-widgets-stack { margin-bottom: 5px; }
-}
 .toast-stack {
   grid-area: notices;
   display: flex;
@@ -613,48 +644,40 @@ img {
 .toast-stack .toast-icon { display: flex; }
 .toast-stack .toast-body { justify-content: center; flex: 1; }
 .toast-stack .toast-reward { min-width: 0; }
-@media (max-width: 1023px), (max-height: 679px) {
+@media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-height: 679px) {
   #app-root.app-container {
     grid-template-areas: "notices" "top" "play" "side";
     grid-template-rows: auto auto auto minmax(0, 1fr);
   }
 }
 @media (max-width: 767px) {
-  #app-root:has(.toast-card:not(.hidden)) .top-bar {
-    --action: 34px;
-    --counter: 60px;
-    padding-top: 8px;
-    row-gap: 4px;
+  /* Overlay the non-interactive score cell. Keep both button columns clear. */
+  .toast-stack {
+    grid-area: top;
+    position: absolute;
+    top: var(--edge);
+    left: calc(var(--edge) + var(--wallet) + var(--header-gap));
+    right: calc(var(--edge) + var(--rail) + var(--header-gap));
+    height: var(--counter);
+    margin: 0;
+    gap: 4px;
+    justify-content: center;
+    border-radius: 20px;
   }
-  #app-root:has(.toast-card:not(.hidden)) .currency-badge { height: 33px; }
-  #app-root:has(.toast-card:not(.hidden)) .currency-badge .art-icon { width: 26px; }
-  #app-root:has(.toast-card:not(.hidden)) #btn-ad-boost { min-height: 36px; }
-  #app-root .toast-stack .toast-badge { font-size: 10px !important; }
-  .toast-stack .toast-title, .toast-stack .toast-reward { font-size: 11px; }
-  .toast-stack .toast-icon svg { width: 16px; height: 16px; }
-  .toast-stack .toast-body { column-gap: 4px; }
-  .toast-stack .toast-card { padding: 1px 5px; }
-  #app-root:has(.toast-card:nth-child(3)) .top-bar {
-    --action: 26px;
-    --counter: 48px;
-    row-gap: 2px;
+  .toast-stack:has(.toast-card:not(.hidden)) { background: #ffebc9; }
+  /* The live card is first, followed by older copies in insertion order. */
+  .toast-stack .toast-card:not(:first-child):not(:last-child) { display: none; }
+  .toast-stack .toast-card { flex: none; height: 30px; gap: 4px; padding: 2px 6px; }
+  .toast-stack .toast-body { flex-wrap: nowrap; gap: 4px; white-space: nowrap; font-size: 12px; }
+  .toast-stack .toast-badge { position: absolute; clip-path: inset(50%); }
+  .toast-stack .toast-title, .toast-stack .toast-reward {
+    font-size: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  #app-root:has(.toast-card:nth-child(3)) .currency-badge { height: 26px; }
-  #app-root:has(.toast-card:nth-child(3)) #btn-ad-boost { min-height: 30px; }
-  #app-root:has(.toast-card:not(.hidden)) #main-cookie-icon img { width: 22px; }
-  #app-root:has(.toast-card:not(.hidden)) .cookies-value { font-size: 17px; }
-  #app-root:has(.toast-card:not(.hidden)) .main-cookies-wrap { padding: 1px; }
-  #app-root:has(.toast-card:not(.hidden)) .rate-counter { font-size: 12px !important; }
-  #app-root:has(.toast-card:nth-child(3)) .top-bar-currencies { gap: 3px; }
-  #app-root:has(.toast-card:nth-child(3)) .currency-badge .art-icon { width: 21px; }
-  #app-root:has(.toast-card:nth-child(3)) .currency-badge .compact { font-size: 11px; }
-  #app-root:has(.toast-card:nth-child(3)) #btn-ad-boost { padding: 1px; }
-  #app-root .toast-stack .toast-icon > * { width: 16px; height: 16px; }
-  #app-root .toast-stack .toast-reward > * { width: 14px; height: 14px; }
-  #app-root .toast-stack .toast-card { min-height: 20px; }
-  #app-root .toast-stack .toast-icon { line-height: 0; }
-  #app-root .toast-stack .toast-body { line-height: 1; }
-
+  .toast-stack .toast-icon > * { width: 17px; height: 17px; }
+  .toast-stack .toast-reward > * { width: 14px; height: 14px; }
+  .toast-stack .toast-reward:has(img, svg) { flex-shrink: 0; }
 }
 @media (min-width: 1024px) and (min-height: 680px) {
   .toast-stack {
@@ -678,7 +701,7 @@ img {
 .cat-stage:has(.mystery-box:not(.hidden)) .bonus-layer { left: 68px; }
 @media (max-height: 700px) and (max-width: 767px) {
   /* Keep the left end of every flight clear of the moving tutorial hand. */
-  #app-root:has(#currency-tutorial-hand:not(.hidden)) .bonus-layer { left: var(--rail); }
+  #app-root:has(#currency-tutorial-hand:not(.hidden)) .bonus-layer { left: 68px; }
 }
 @media (min-width: 768px) {
   .cat-stage .bonus-layer { inset-inline: max(0px, (100% - var(--cat-size)) / 2); }

@@ -22,7 +22,7 @@
 }
 
 .app-container {
-  font-family: "Segoe UI", "Nunito", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  font-family: var(--font-family);
   color: var(--pk-ink);
   letter-spacing: -0.01em;
 }
@@ -2275,75 +2275,15 @@
   scroll-padding-bottom: 24px;
 }
 
-/* На низких экранах (360x640 и подобных) кот и комбо не должны съедать
-   панель: раньше .click-zone был 400px из 640. Держим зону кота компактной,
-   но кот, «Мур-комбо» и кнопка «Лапки» остаются полностью видимыми.
-   Карточки гардероба тоже уплотняем: окно скролла на 360x640 — около 145px,
-   поэтому одна карточка должна влезать в него целиком вместе с кнопкой. */
+/* Компактная панель магазина для низких экранов. */
 @media (max-height: 700px) and (max-width: 767px) {
-  /* Нижний отступ 30px на 360x640 съедал четверть окна скролла: карточка
-     (133px) переставала влезать в 159px. Держим запас 12px. */
-  #app-root .panel-content-scroll {
-    padding-top: 6px !important;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-    scroll-padding-bottom: 10px;
-  }
-
-  /* Патч 5 (P1-4). Замер до правки: на 360x640 окно скролла пекарей было
-     76px — меньше одной карточки (80px). Забираем высоту у зоны клика, а не
-     у панели: (а) кот 132px → 96px (посадка шляпы привязана к якорям в
-     процентах от #cat-svg, поэтому шапка едет вместе с котом);
-     (б) отступы/зазоры .click-zone и строки «Мур-комбо» ужимаются.
-     Селектор #app-root.app-container специфичнее правил art.css
-     (#app-root .click-zone), которые грузятся ПОСЛЕ этого файла. */
-  #app-root.app-container {
-    --cat-size: 80px;
-  }
-
-  #app-root.app-container .click-zone {
-    padding-block: 2px 1px;
-    gap: 1px;
-    --paw-height: 38px;
-  }
-
-  #app-root.app-container .location-badge {
-    height: 19px;
-    padding-block: 0;
-  }
-
-  /* Плашка настроения кота: в art.css она 12px/27px-слот и в EN/TR
-     вылезает за слот на 2px вверх, задевая #btn-ad-boost. Слот 22px и
-     пузырь 11px дают запас — хитбоксы больше не пересекаются. */
-  #app-root.app-container .cat-mood-slot {
-    height: 22px;
-  }
-
-  #app-root.app-container .cat-mood-bubble {
-    font-size: 11px;
-    padding: 1px 7px;
-    line-height: 1.1;
-  }
-
-  #app-root.app-container .purr-combo-row {
-    margin: 0 0 1px;
-  }
-
-  #app-root.app-container .purr-combo-row .purr-combo-wrap {
-    padding-block: 1px 2px;
-    row-gap: 0;
-  }
-
-  #app-root.app-container .purr-combo-bar-bg {
-    height: 7px;
-  }
-
   #app-root.app-container .panel-header {
     padding: 3px 10px 2px;
     gap: 2px;
   }
 
   #app-root.app-container .tab-btn {
-    padding-block: 3px !important;
+    padding-block: 1px !important;
   }
 
   #app-root.app-container .batch-btn {
@@ -2388,22 +2328,6 @@
 
   #app-root.app-container .milestone-bar-bg {
     height: 4px;
-  }
-
-  /* Боковой стек виджетов (буст +2ч и «Клад») в этом режиме висит поверх
-     правого края зоны клика. После сжатия .click-zone кнопка «Лапки» поднялась
-     под него — ужимаем сами виджеты, чтобы хитбоксы не пересекались. */
-  #app-root.app-container .side-widgets-stack {
-    gap: 3px;
-    margin-top: 3px;
-  }
-
-  #app-root.app-container .side-widget-btn {
-    height: calc(44 * var(--u));
-  }
-
-  #app-root.app-container .side-widget-btn .art-icon {
-    width: calc(32 * var(--u));
   }
 
   #app-root.app-container .gen-buy-btn {

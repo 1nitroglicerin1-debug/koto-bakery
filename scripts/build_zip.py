@@ -18,7 +18,8 @@ def build():
             raise ValueError(f"Unexpected size for {name}")
 
     files = [ROOT / "index.html", *sorted(ROOT.glob("css/*.css")),
-             *sorted(ROOT.glob("js/*.js")), manifest, *sorted(assets.values())]
+             *sorted(ROOT.glob("js/*.js")), ROOT / "fonts/Nunito-Black.woff2",
+             ROOT / "fonts/OFL.txt", manifest, *sorted(assets.values())]
     with ZipFile(OUTPUT, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
         for path in files:
             archive.write(path, path.relative_to(ROOT).as_posix(),

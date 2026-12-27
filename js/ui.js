@@ -199,6 +199,11 @@
         updateSleepVisibility();
       }
 
+      /* Флаг подавления рекламы на смену локации: performPrestige сам решает,
+         когда показать Interstitial (строго после saveToLocal), поэтому на время
+         его вызова updateCatVisuals не должен открывать рекламу вторым путём. */
+      let suppressLocationInterstitial = false;
+
       function updateCatVisuals(gameState) {
         const stageIndex = Math.min(Math.max(0, gameState.meta?.prestigeCount || 0), LOCATIONS_CONFIG.length - 1);
         const locConfig = LOCATIONS_CONFIG[stageIndex] || LOCATIONS_CONFIG[0];
@@ -234,6 +239,19 @@
         }
         if (feverRingSvg) {
           feverRingSvg.style.filter = locConfig.ringFilter || 'none';
+        }
+        /* Мягкая точка Interstitial на смене локации (покупка/разблокировка
+           филиала). Досюда доходим ТОЛЬКО при реальной смене локации (ранний
+           return выше). Гейт 120 c активной вкладки: свежезагруженный игрок
+           рекламу на первой смене не получает. Внутри — общий 180 c кулдаун
+           и 45 c пауза после Rewarded. Из performPrestige вызов подавляется
+           флагом: там реклама идёт после saveToLocal. */
+        if (!suppressLocationInterstitial) {
+          try {
+            if (typeof maybeShowFullscreenAd === 'function') {
+              maybeShowFullscreenAd({ minSessionMs: 120000 });
+            }
+          } catch (e) {}
         }
       }
 
@@ -333,6 +351,14 @@
             saveToLocal(state);
             offlineModal.classList.add('hidden');
             renderStaticUI();
+            /* Мягкая точка Interstitial: выручка уже начислена и сейв записан,
+               модалка закрыта. 120 c текущей вкладки не требуем: сама модалка
+               показывается только вернувшемуся игроку (>=300 c от первого старта
+               и >=60 c отсутствия). Общий кулдаун 180 c и пауза 45 c после
+               Rewarded остаются в силе внутри maybeShowFullscreenAd(). */
+            try {
+              if (typeof maybeShowFullscreenAd === 'function') maybeShowFullscreenAd();
+            } catch (e) {}
           };
 
           btnClaimOfflineDouble.onclick = () => {
@@ -2118,17 +2144,29 @@
           state.run.generators.lapkolap = vanLevel * 2;
         }
 
-        updateCatVisuals(state);
+        /* Переезд сам показывает Interstitial ниже (после saveToLocal),
+           поэтому точечную рекламу смены локации внутри updateCatVisuals глушим. */
+        suppressLocationInterstitial = true;
+        try { updateCatVisuals(state); } finally { suppressLocationInterstitial = false; }
         SoundFX.playFever(state.settings.soundMuted);
         saveToLocal(state);
         checkAchievements(state, showAchievementToast);
         renderStaticUI();
 
         /* Interstitial показываем ТОЛЬКО после того, как звёзды начислены,
-           забег сброшен и сейв записан в localStorage. */
-        if (typeof canShowFullscreenNow === 'function' && canShowFullscreenNow() && !window.isAdBusy?.()) {
-          showFullscreenAdv();
-        }
+           забег сброшен и сейв записан в localStorage.
+           В этой игре переезд — единственный способ купить/сменить локацию
+           (см. LOCATIONS_CONFIG и renderPrestigeView), поэтому здесь стоит
+           гейт 120 c активной вкладки: свежий игрок на первой смене рекламу
+           не получает. Внутри хелпера — 180 c кулдаун, 45 c пауза после
+           Rewarded и общий adBusy-lock. */
+        try {
+          if (typeof maybeShowFullscreenAd === 'function') {
+            maybeShowFullscreenAd({ minSessionMs: 120000 });
+          } else if (typeof canShowFullscreenNow === 'function' && canShowFullscreenNow() && !window.isAdBusy?.()) {
+            showFullscreenAdv();
+          }
+        } catch (e) {}
 
         if (prevPrestige === 0 && state.meta.prestigeCount === 1) {
           showTutorial(
@@ -3567,6 +3605,8 @@
           PauseManager.syncModalState();
           PauseManager.updateGameplayAPI();
         } catch (e) {}
+        /* Sticky-баннер: показываем только на окнах >=700 px по высоте. */
+        try { syncStickyBanner(); } catch (e) {}
       }).catch(err => {
         /* SDK не поднялся (адблокер, обрыв, таймаут) — игра уже работает локально. */
         console.warn('SDK init failed:', err);
@@ -3581,9 +3621,67 @@
       adBusy = false;
       PauseManager.setAdOpen(false);
       PauseManager.syncModalState();
+      /* Явный пересчёт GameplayAPI: реклама — это пауза геймплея,
+         после неё платформа обязана получить start(). */
+      try { PauseManager.updateGameplayAPI(); } catch (e) {}
     }
 
-    /* Патч 3.2.10. ЕДИНАЯ И СТРОГАЯ обёртка Rewarded-рекламы.
+    /* ===== Кулдауны и метки рекламы =====
+       Метки лежат в sessionStorage: F5 внутри вкладки больше не обнуляет
+       180-секундный кулдаун интерстишела и 45-секундную паузу после Rewarded.
+       Все обращения к хранилищу — в try/catch (приватный режим, cookie-бан). */
+    const ADS_STORAGE_KEY = 'koto-bakery.ads.v1';
+    const FULLSCREEN_COOLDOWN_MS = 180000;      // 180 c между интерстишелами
+    const REWARDED_GUARD_MS = 45000;            // 45 c пауза после любого Rewarded
+    const LOCATION_AD_SESSION_MS = 120000;      // 120 c активной вкладки до рекламы на переезде
+    const STICKY_BANNER_MIN_HEIGHT = 700;       // px: ниже — компактный мобильный, баннер прячем
+
+    let lastFullscreenAdAt = 0;
+    let lastRewardedAt = 0;
+
+    function loadAdMarks() {
+      try {
+        const raw = window.sessionStorage.getItem(ADS_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        const fs = Number(parsed.lastFullscreenAdAt);
+        const rw = Number(parsed.lastRewardedAt);
+        if (Number.isFinite(fs) && fs > lastFullscreenAdAt) lastFullscreenAdAt = fs;
+        if (Number.isFinite(rw) && rw > lastRewardedAt) lastRewardedAt = rw;
+      } catch (e) {}
+    }
+
+    function saveAdMarks() {
+      try {
+        window.sessionStorage.setItem(ADS_STORAGE_KEY, JSON.stringify({
+          lastFullscreenAdAt,
+          lastRewardedAt
+        }));
+      } catch (e) {}
+    }
+
+    function markFullscreenShown() {
+      lastFullscreenAdAt = Date.now();
+      saveAdMarks();
+    }
+
+    function markRewardedShown() {
+      lastRewardedAt = Date.now();
+      saveAdMarks();
+    }
+
+    loadAdMarks();
+
+    /* Время жизни текущей вкладки. Нужен для гейта 120 c на переезде:
+       свежезагруженный игрок не должен получать интерстишел на первой же смене. */
+    let pageStartedAt = 0;
+    try { pageStartedAt = performance.now(); } catch (e) { pageStartedAt = 0; }
+    function activeSessionMs() {
+      try { return Math.max(0, performance.now() - pageStartedAt); } catch (e) { return 0; }
+    }
+
+    /* Патч 3.2.10 + 3.3. ЕДИНАЯ и СТРОГАЯ обёртка Rewarded-рекламы.
        ЧТО БЫЛО НЕ ТАК:
        1) офлайн-x2 вообще не звал рекламу — начислял doubleEarned сразу
           (см. btnClaimOfflineDouble.onclick);
@@ -3597,7 +3695,10 @@
        - onClose без onRewarded, onError, отсутствие ysdk/adv — награды НЕТ,
          показывается локализованный тост, вызывается onError (если передан);
        - пауза/мьют на onOpen (PauseManager.setAdOpen(true) → applyAudio),
-         снятие флагов и возврат звука строго в finish() на onClose/onError. */
+         снятие флагов и возврат звука строго в finish() на onClose/onError;
+       - Патч 3.3: onOffline-обработчик (если платформа сообщит об офлайне),
+         страховка от синхронного throw и rejected Promise, метка lastRewardedAt
+         в sessionStorage. */
     function showRewardedAd(onSuccess, onError) {
       if (adBusy) return;
       adBusy = true;
@@ -3622,55 +3723,77 @@
         if (finished) return;
         finished = true;
         clearWatchdog();
+        /* Ролик реально смотрели (был onRewarded) — фиксируем метку для 45 c паузы. */
+        if (rewarded) markRewardedShown();
         releaseAdLock();
         if (err && onError) { try { onError(err); } catch (e) {} }
       };
 
       try {
         if (window.ysdk && window.ysdk.adv && typeof window.ysdk.adv.showRewardedVideo === 'function') {
-          window.ysdk.adv.showRewardedVideo({
-            callbacks: {
-              onOpen: () => {
-                if (finished) return;
-                PauseManager.setAdOpen(true);
-                PauseManager.updateGameplayAPI();
-                if (!adWatchdog) {
-                  adWatchdog = setTimeout(() => {
-                    adWatchdog = null;
-                    console.warn('Rewarded ad watchdog fired: onClose missing');
-                    finish(new Error('ad_timeout'));
-                  }, 90000);
-                }
-              },
-              onRewarded: () => {
-                if (rewarded) return;
-                rewarded = true;
-                if (onSuccess) { try { onSuccess(); } catch (e) {} }
-              },
-              onClose: () => {
-                clearWatchdog();
-                if (!rewarded) {
-                  /* Ролик закрыт досрочно — награда не положена. */
-                  toastBanner(getSvgIcon('video_cam', 22),
-                    TT('ad.notCompletedBadge', 'Video not finished'),
-                    TT('ad.notCompletedTitle', 'No reward given'),
-                    TT('ad.notCompletedReward', 'Watch the ad to the end'));
-                  finish(new Error('ad_not_completed'));
-                  return;
-                }
-                finish(null);
-              },
-              onError: (err) => {
-                clearWatchdog();
-                console.warn('Rewarded ad error:', err);
-                toastBanner(getSvgIcon('video_cam', 22),
-                  TT('ad.unavailableBadge', 'Ad unavailable'),
-                  TT('ad.unavailableTitle', 'Could not play the video'),
-                  TT('ad.unavailableReward', 'Check your connection or disable your ad blocker'));
-                finish(err || new Error('ad_error'));
+          const callbacks = {
+            onOpen: () => {
+              if (finished) return;
+              PauseManager.setAdOpen(true);
+              PauseManager.updateGameplayAPI();
+              if (!adWatchdog) {
+                adWatchdog = setTimeout(() => {
+                  adWatchdog = null;
+                  console.warn('Rewarded ad watchdog fired: onClose missing');
+                  finish(new Error('ad_timeout'));
+                }, 90000);
               }
+            },
+            onRewarded: () => {
+              if (rewarded) return;
+              rewarded = true;
+              /* Ролик досмотрен: 45 c защита от Interstitial, даже если onClose задержится. */
+              markRewardedShown();
+              if (onSuccess) { try { onSuccess(); } catch (e) {} }
+            },
+            onClose: () => {
+              clearWatchdog();
+              if (!rewarded) {
+                /* Ролик закрыт досрочно — награда не положена. */
+                toastBanner(getSvgIcon('video_cam', 22),
+                  TT('ad.notCompletedBadge', 'Video not finished'),
+                  TT('ad.notCompletedTitle', 'No reward given'),
+                  TT('ad.notCompletedReward', 'Watch the ad to the end'));
+                finish(new Error('ad_not_completed'));
+                return;
+              }
+              finish(null);
+            },
+            onError: (err) => {
+              clearWatchdog();
+              console.warn('Rewarded ad error:', err);
+              toastBanner(getSvgIcon('video_cam', 22),
+                TT('ad.unavailableBadge', 'Ad unavailable'),
+                TT('ad.unavailableTitle', 'Could not play the video'),
+                TT('ad.unavailableReward', 'Check your connection or disable your ad blocker'));
+              finish(err || new Error('ad_error'));
             }
-          });
+          };
+          if (typeof callbacks.onOffline !== 'function') {
+            /* Платформа сообщила об офлайне: ролика нет → награды нет, но adBusy,
+               isAdOpen и GameplayAPI обязаны освободиться немедленно. finish() идемпотентен. */
+            callbacks.onOffline = () => {
+              toastBanner(getSvgIcon('video_cam', 22),
+                TT('ad.unavailableBadge', 'Ad unavailable'),
+                TT('ad.unavailableTitle', 'Could not play the video'),
+                TT('ad.unavailableReward', 'Check your connection or disable your ad blocker'));
+              finish(new Error('ad_offline'));
+            };
+          }
+          const request = window.ysdk.adv.showRewardedVideo({ callbacks });
+          /* Страховка от rejected Promise: часть версий SDK возвращает Promise. */
+          if (request && typeof request.catch === 'function') {
+            request.catch(err => {
+              if (finished) return;
+              console.warn('Rewarded ad rejected:', err);
+              finish(err || new Error('ad_rejected'));
+            });
+          }
         } else {
           /* SDK/adv недоступен (офлайн, адблокер, черновик): бесплатной награды
              НЕТ — раньше здесь был мок, который отдавал onSuccess через 1 c. */
@@ -3690,13 +3813,16 @@
       }
     }
 
-    /* ===== Interstitial: только на престиже, кулдаун 180 сек ===== */
-    let lastFullscreenAdAt = 0;
+    /* ===== Interstitial: логические паузы (переезд, оффлайн, смена локации) =====
+       Метка lastFullscreenAdAt пишется ТОЛЬКО когда реклама реально показалась:
+       ошибка, офлайн-SDK и watchdog кулдаун не сжигают. */
     function showFullscreenAdv(onClose, onError) {
-      if (adBusy) { if (onClose) onClose(false); return; }
+      if (adBusy) { if (onClose) { try { onClose(false); } catch (e) {} } return; }
       adBusy = true;
       let finished = false;
       let fsWatchdog = null;
+      let opened = false;
+      let confirmedShown = false;
       const clearWatchdog = () => {
         if (fsWatchdog) { clearTimeout(fsWatchdog); fsWatchdog = null; }
       };
@@ -3704,31 +3830,48 @@
         if (finished) return;
         finished = true;
         clearWatchdog();
-        lastFullscreenAdAt = Date.now();
+        if (!err && (opened || confirmedShown)) markFullscreenShown();
         releaseAdLock();
         if (err && onError) { try { onError(err); } catch (e) {} }
         else if (onClose) { try { onClose(cbArg); } catch (e) {} }
       };
       try {
         if (window.ysdk && window.ysdk.adv && typeof window.ysdk.adv.showFullscreenAdv === 'function') {
-          window.ysdk.adv.showFullscreenAdv({
-            callbacks: {
-              onOpen: () => {
-                if (finished) return;
-                PauseManager.setAdOpen(true);
-                PauseManager.updateGameplayAPI();
-                if (!fsWatchdog) {
-                  fsWatchdog = setTimeout(() => {
-                    fsWatchdog = null;
-                    console.warn('Fullscreen ad watchdog fired: onClose missing');
-                    finish(null, new Error('ad_timeout'));
-                  }, 45000);
-                }
-              },
-              onClose: (wasShown) => { clearWatchdog(); finish(wasShown, null); },
-              onError: (err) => { clearWatchdog(); console.warn('Fullscreen ad error:', err); finish(null, err); }
+          const callbacks = {
+            onOpen: () => {
+              if (finished) return;
+              opened = true;
+              PauseManager.setAdOpen(true);
+              PauseManager.updateGameplayAPI();
+              if (!fsWatchdog) {
+                fsWatchdog = setTimeout(() => {
+                  fsWatchdog = null;
+                  console.warn('Fullscreen ad watchdog fired: onClose missing');
+                  finish(null, new Error('ad_timeout'));
+                }, 45000);
+              }
+            },
+            onClose: (wasShown) => {
+              clearWatchdog();
+              if (wasShown !== false) confirmedShown = true;
+              finish(wasShown, null);
+            },
+            onError: (err) => {
+              clearWatchdog();
+              console.warn('Fullscreen ad error:', err);
+              finish(null, err || new Error('ad_error'));
             }
-          });
+          };
+          if (typeof callbacks.onOffline !== 'function') {
+            callbacks.onOffline = () => {
+              /* Офлайн: показа не было — кулдаун НЕ сжигаем, но lock и пауза снимаются. */
+              finish(false, new Error('ad_offline'));
+            };
+          }
+          const request = window.ysdk.adv.showFullscreenAdv({ callbacks });
+          if (request && typeof request.catch === 'function') {
+            request.catch(err => finish(null, err || new Error('ad_rejected')));
+          }
         } else {
           finish(false, null);
         }
@@ -3738,13 +3881,76 @@
     }
 
     function canShowFullscreenNow() {
-      return (Date.now() - lastFullscreenAdAt) >= 180000;
+      const now = Date.now();
+      if (window.isAdBusy && window.isAdBusy()) return false;
+      if ((now - lastFullscreenAdAt) < FULLSCREEN_COOLDOWN_MS) return false;
+      if ((now - lastRewardedAt) < REWARDED_GUARD_MS) return false;
+      return true;
+    }
+
+    /* Общий хелпер мягких точек Interstitial: уважает 180 c кулдаун, 45 c паузу
+       после Rewarded и (по запросу) минимальный возраст вкладки.
+       Никаких таймеров: вызывается ТОЛЬКО из логических пауз (переезд/оффлайн/локация). */
+    function maybeShowFullscreenAd(opts) {
+      const o = opts || {};
+      if (!canShowFullscreenNow()) return false;
+      if (o.minSessionMs && activeSessionMs() < o.minSessionMs) return false;
+      showFullscreenAdv(o.onClose, o.onError);
+      return true;
+    }
+
+    /* ===== Адаптивный sticky-баннер =====
+       Показываем только на высоких окнах (>=700 px: десктоп 1280x720 и смартфоны 390x844).
+       На компактном мобильном 360x640 и в мобильном ландшафте баннер прячем, чтобы
+       не сжимать список пекарей. Все вызовы SDK — в try/catch, без SDK — no-op.
+       bannerWanted + token защищают от гонок на быстрых resize. */
+    let bannerWanted = false;
+    let bannerInitDone = false;
+    let bannerSyncToken = 0;
+
+    function hideStickyBannerSafe(adv) {
+      try {
+        if (adv && typeof adv.hideBannerAdv === 'function') {
+          const p = adv.hideBannerAdv();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function syncStickyBanner() {
+      try {
+        const adv = window.ysdk && window.ysdk.adv;
+        if (!adv) return;
+        const want = (window.innerHeight || 0) >= STICKY_BANNER_MIN_HEIGHT;
+        if (bannerInitDone && bannerWanted === want) return;
+        bannerInitDone = true;
+        bannerWanted = want;
+        const token = ++bannerSyncToken;
+        if (!want) {
+          hideStickyBannerSafe(adv);
+          return;
+        }
+        if (typeof adv.getBannerAdvStatus !== 'function' || typeof adv.showBannerAdv !== 'function') return;
+        let statusReq = null;
+        try { statusReq = adv.getBannerAdvStatus(); } catch (e) { statusReq = null; }
+        Promise.resolve(statusReq).then(status => {
+          /* Пока ждали ответ, окно успело стать компактным — показ отменяем. */
+          if (token !== bannerSyncToken || !bannerWanted) return;
+          if (status && status.stickyAdvIsShowing) return;
+          try {
+            const p = adv.showBannerAdv();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (e) {}
+        }).catch(() => {});
+      } catch (e) {}
     }
 
     // Экспорт рекламных функций для других модулей (Фаза 5)
     window.showRewardedAd = showRewardedAd;
     window.showFullscreenAdv = showFullscreenAdv;
     window.canShowFullscreenNow = canShowFullscreenNow;
+    window.maybeShowFullscreenAd = maybeShowFullscreenAd;
+    window.syncStickyBanner = syncStickyBanner;
 
     function bootstrap() {
       /* Патч 3.2.12: первый рендер НЕ ждёт YaGames.init().
@@ -3752,6 +3958,12 @@
          Лихорадки появляются на первом же кадре независимо от скорости SDK.
          SDK поднимается параллельно в фоне: когда ответит, он подменит язык
          (refreshUIAfterLangChange) и вызовет LoadingAPI.ready(). */
+      /* Sticky-баннер адаптивный: показываем только на высоких окнах (>=700 px),
+         поэтому пересчитываем его на resize и при смене ориентации. */
+      try {
+        window.addEventListener('resize', () => { syncStickyBanner(); });
+        window.addEventListener('orientationchange', () => { syncStickyBanner(); });
+      } catch (e) {}
       startGameOnce();
       if (typeof YaGames !== 'undefined') {
         initYandexSDK();

@@ -1,7 +1,10 @@
 @font-face {
   font-family: 'Nunito';
   src: url('../fonts/Nunito-Black.woff2') format('woff2');
-  font-weight: 900;
+  /* Патч 3.2.13: в архиве только Nunito Black (статический 900).
+     Широкий диапазон 100 900 не даёт элементам с весом 500–800 «проваливаться»
+     в системный шрифт: браузер синтезирует нужное начертание из этого же файла. */
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -1070,8 +1073,13 @@ html, body {
       transition: transform 0.05s ease-out !important;
     }
 
+    /* Патч 3.2.13: мягкое тёплое градиентное свечение вместо жёсткого
+       плоского ободка. Три слоя разной ширины, чтобы ореол таял в акварели. */
     .dough-fever-wrapper.fever-active .cat-bun-svg {
-      filter: drop-shadow(0 0 22px var(--color-accent-gold-glow)) drop-shadow(0 12px 20px rgba(52, 34, 26, 0.22));
+      filter:
+        drop-shadow(0 0 10px rgba(255, 186, 96, 0.42))
+        drop-shadow(0 0 24px rgba(255, 160, 70, 0.26))
+        drop-shadow(0 12px 20px rgba(52, 34, 26, 0.22));
       animation: feverShake 0.35s infinite alternate ease-in-out;
     }
 
@@ -2587,10 +2595,11 @@ html, body {
       transform: scale(1.03);
     }
 
-    /* Аккуратное золотое кольцо без искажения контейнера */
+    /* Патч 3.2.13: мягкое тёплое кольцо вместо плоско-жёлтого #fbbf24 —
+       градиент вписывается в акварельную кухню и не режет контур лап. */
     .dough-fever-wrapper.fever-active #fever-ring-progress {
-      stroke: #fbbf24 !important;
-      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.7)) !important;
+      stroke: url(#feverGlowGrad) !important;
+      filter: drop-shadow(0 0 7px rgba(255, 186, 96, 0.45)) !important;
     }
 
     /* Компактный квадратный виджет квеста под боковыми кнопками */
@@ -3090,12 +3099,17 @@ html, body {
   letter-spacing: 0.4px;
 }
 
-/* === Коралловое свечение ультра-выпечки === */
+/* === Тёплое градиентное свечение ультра-выпечки (Патч 3.2.13) ===
+   Было: плоский жёсткий коралловый ободок (drop-shadow 18px rgba(255,92,120,.85)
+   + stroke #ff6b7d), который врезался в контур лап и выбивался из акварели.
+   Стало: два размытых тёплых слоя и мягкий медовый обод вместо кислотного. */
 .ultra-bake .dough-fever-wrapper {
-  filter: drop-shadow(0 0 18px rgba(255, 92, 120, 0.85));
+  filter:
+    drop-shadow(0 0 14px rgba(255, 190, 110, 0.42))
+    drop-shadow(0 0 32px rgba(255, 150, 80, 0.24));
 }
 .ultra-bake .fever-ring .ring-bg {
-  stroke: #ff6b7d;
+  stroke: rgba(214, 150, 92, 0.34);
 }
 
 /* === Вкладки модалки достижений === */
@@ -3227,4 +3241,15 @@ html, body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Патч 3.2.13. ФИКС СИСТЕМНОГО ШРИФТА НА ANDROID.
+   UA-стили Chrome дают <button> собственный font: 400 13.33px Arial. Пока у
+   кнопки нет явного font-family, он НЕ наследуется от body и перебивает Nunito:
+   на реальном телефоне так рендерились вкладки (.tab-btn), подписи правых
+   виджетов «+2ч»/«Клад» (.side-widget-label) и иконки шапки (.icon-button).
+   Точечные «font-family: inherit» стояли лишь у части классов, поэтому
+   возвращаем наследование всем элементам интерфейса сразу. */
+button, input, select, textarea {
+  font-family: inherit;
 }

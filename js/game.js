@@ -145,16 +145,45 @@
       return { count: maxCount, cost: getBatchCost(generatorId, maxCount, state), canAfford: true };
     }
 
+    /* Патч 3.2.13: режим «Бонус» (бывш. «до вехи»).
+       Возвращает точное число уровней N = nextMilestone - currentLevel и точную
+       сумму их цены (геометрическая прогрессия внутри getBatchCost).
+       Если все пороги (25/50/75/100/150/200) уже пройдены — фолбэк: шаг до
+       следующего кратного 25, чтобы кнопка никогда не показывала 0/NaN/Infinity. */
+    const MILESTONE_FALLBACK_STEP = 25;
+
     function getBatchToMilestone(generatorId, state) {
       const config = GENERATORS_CONFIG[generatorId];
-      if (!config) return { count: 0, cost: 0, canAfford: false };
-      const currentLevel = state.run.generators[generatorId] || 0;
+      if (!config) return { count: 0, cost: Infinity, canAfford: false, fallback: true };
+
+      const currentLevel = Math.max(0, Math.floor(state.run.generators[generatorId] || 0));
       const nextMilestone = MILESTONES.find((t) => t > currentLevel);
-      if (!nextMilestone) return { count: 0, cost: getSingleGeneratorCost(generatorId, state), canAfford: false };
-      const needed = nextMilestone - currentLevel;
-      const cost = getBatchCost(generatorId, needed, state);
-      const canAfford = state.run.cookies >= cost && needed > 0;
-      return { count: needed, cost, canAfford };
+
+      let needed;
+      let fallback = false;
+      if (nextMilestone) {
+        needed = nextMilestone - currentLevel;
+      } else {
+        fallback = true;
+        needed = MILESTONE_FALLBACK_STEP - (currentLevel % MILESTONE_FALLBACK_STEP);
+      }
+      if (!Number.isFinite(needed) || needed <= 0) {
+        needed = 1;
+        fallback = true;
+      }
+
+      let cost = getBatchCost(generatorId, needed, state);
+      if (!Number.isFinite(cost) || cost <= 0) {
+        needed = 1;
+        fallback = true;
+        cost = getSingleGeneratorCost(generatorId, state);
+      }
+      if (!Number.isFinite(cost) || cost <= 0) {
+        return { count: 0, cost: Infinity, canAfford: false, fallback: true };
+      }
+
+      const cookies = Number(state.run.cookies) || 0;
+      return { count: needed, cost, canAfford: cookies >= cost, fallback };
     }
 
     function buyGenerator(generatorId, state, amount = 1) {

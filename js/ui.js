@@ -1840,7 +1840,8 @@
       function updatePurrComboUI() {
         if (purrComboLabelEl) {
           const text = ultraBakeActive
-            ? TT('purr.ultraLabel', 'Ultra Bake') + ' ' + Math.ceil(ultraBakeRemaining) + TT('common.sec', 's')
+            /* Патч 3.2.13: пробел перед единицей времени («Ультра-Выпечка 3 сек»). */
+            ? TT('purr.ultraLabel', 'Ultra Bake') + ' ' + Math.ceil(ultraBakeRemaining) + ' ' + TT('common.sec', 's')
             : (purrComboValue > 0 ? (TT('purr.label', 'Purr Combo') + ' ' + Math.round(purrComboValue) + '%') : TT('purr.label', 'Purr Combo'));
           if (text !== purrComboLastLabelText) {
             purrComboLastLabelText = text;
@@ -1922,6 +1923,48 @@
         }
       }
 
+      /* Патч 3.2.13: единый расчёт плана покупки для карточки пекаря.
+         Используется в полном рендере, в пофреймовом tick() и в обработчике
+         клика. Раньше ветка «до вехи» жила только в renderGeneratorsList(),
+         а tick() каждые 16 мс перезатирал кнопку на «+1» с одиночной ценой —
+         поэтому режим выглядел нерабочим. */
+      function getBuyPlan(id) {
+        const data = getGeneratorDisplayData(id, state);
+        if (!data) return { countToBuy: 0, cost: Infinity, canBuy: false, fallback: false };
+
+        if (currentBatchMode === '10') {
+          const batchCost = getBatchCost(id, 10, state);
+          return { countToBuy: 10, cost: batchCost, canBuy: state.run.cookies >= batchCost && batchCost > 0, fallback: false };
+        }
+        if (currentBatchMode === 'milestone') {
+          const mInfo = getBatchToMilestone(id, state);
+          /* Патч 3.2.13: страховка от 0/NaN/Infinity в подписи кнопки.
+             getBatchToMilestone уже отдаёт фолбэк после 200-го уровня, но если
+             конфиг пекаря или цена всё же нечисловые — показываем одиночную
+             покупку и блокируем её, а не рисуем «+1 / 0». */
+          const safeCost = Number.isFinite(mInfo.cost) && mInfo.cost > 0
+            ? mInfo.cost
+            : data.nextCost;
+          const safeCount = Number.isFinite(mInfo.count) && mInfo.count > 0
+            ? Math.floor(mInfo.count)
+            : 1;
+          return {
+            countToBuy: safeCount,
+            cost: safeCost,
+            canBuy: !!mInfo.canAfford && Number.isFinite(mInfo.cost) && mInfo.cost > 0,
+            fallback: !!mInfo.fallback
+          };
+        }
+        if (currentBatchMode === 'max') {
+          const maxInfo = getMaxAffordable(id, state);
+          if (maxInfo.count > 0) {
+            return { countToBuy: maxInfo.count, cost: maxInfo.cost, canBuy: state.run.cookies >= maxInfo.cost, fallback: false };
+          }
+          return { countToBuy: 1, cost: maxInfo.cost, canBuy: false, fallback: false };
+        }
+        return { countToBuy: 1, cost: data.nextCost, canBuy: state.run.cookies >= data.nextCost && data.nextCost > 0, fallback: false };
+      }
+
       function renderGeneratorsList() {
         const targetContainer = tabPanes.generators;
 
@@ -1929,35 +1972,10 @@
           const data = getGeneratorDisplayData(id, state);
           if (!data) return;
 
-          let countToBuy = 1;
-          let cost = data.nextCost;
-          let canBuy = false;
-
-          if (currentBatchMode === '10') {
-            countToBuy = 10;
-            cost = getBatchCost(id, 10, state);
-            canBuy = state.run.cookies >= cost && cost > 0;
-          } else if (currentBatchMode === 'milestone') {
-            const mInfo = getBatchToMilestone(id, state);
-            countToBuy = mInfo.count;
-            cost = mInfo.cost;
-            canBuy = mInfo.canAfford && mInfo.count > 0;
-          } else if (currentBatchMode === 'max') {
-            const maxInfo = getMaxAffordable(id, state);
-            if (maxInfo.count > 0) {
-              countToBuy = maxInfo.count;
-              cost = maxInfo.cost;
-              canBuy = state.run.cookies >= cost;
-            } else {
-              countToBuy = 1;
-              cost = maxInfo.cost;
-              canBuy = false;
-            }
-          } else {
-            countToBuy = 1;
-            cost = data.nextCost;
-            canBuy = state.run.cookies >= cost && cost > 0;
-          }
+          const plan = getBuyPlan(id);
+          const countToBuy = plan.countToBuy;
+          const cost = plan.cost;
+          const canBuy = plan.canBuy;
 
           const perSecUnit = TT('common.perSec', '/s');
           const previewQty = countToBuy > 0 ? countToBuy : 1;
@@ -2014,7 +2032,13 @@
           buyBtn.querySelector('.btn-buy-count').textContent = `+${countToBuy}`;
           buyBtn.querySelector('.btn-buy-cost span').textContent = formatNumber(cost);
           buyBtn.onclick = () => {
-            const result = buyGenerator(id, state, currentBatchMode === 'max' ? 'max' : countToBuy);
+            /* Патч 3.2.13: план пересчитывается прямо на клике — защита от
+               рассинхрона с tick() и от молчаливой покупки «+1» в режиме
+               «Бонус», когда печенек не хватает на все N уровней. */
+            const livePlan = getBuyPlan(id);
+            if (!livePlan.canBuy || !Number.isFinite(livePlan.cost)) return;
+            const amount = currentBatchMode === 'max' ? 'max' : livePlan.countToBuy;
+            const result = buyGenerator(id, state, amount);
             if (result.success) {
               SoundFX.playBuy(state.settings.soundMuted);
 
@@ -3097,7 +3121,7 @@
           state.boosts.orderRushTimer = Math.max(0, state.boosts.orderRushTimer - dt);
           if (orderRushPill) {
             orderRushPill.style.display = 'inline-flex';
-            if (orderRushTimerLabel) orderRushTimerLabel.textContent = `${Math.ceil(state.boosts.orderRushTimer)}${TT('common.secShort', 's')}`;
+            if (orderRushTimerLabel) orderRushTimerLabel.textContent = `${Math.ceil(state.boosts.orderRushTimer)} ${TT('common.secShort', 's')}`;
             if (orderRushMultLabel) orderRushMultLabel.textContent = `x${state.boosts.orderRushMultiplier || 2}`;
           }
         } else {
@@ -3113,7 +3137,7 @@
           if (sugarRushPill) {
             sugarRushPill.style.display = 'inline-flex';
             if (sugarRushTimerLabel) {
-              sugarRushTimerLabel.textContent = `${Math.ceil((sugarRushExpiry - nowCurrentMs) / 1000)}${TT('common.secShort', 's')}`;
+              sugarRushTimerLabel.textContent = `${Math.ceil((sugarRushExpiry - nowCurrentMs) / 1000)} ${TT('common.secShort', 's')}`;
             }
           }
         } else {
@@ -3298,30 +3322,14 @@
             const genId = btn.dataset.genId;
             if (!genId) return;
 
-            let count = 1;
-            let cost = 0;
-            let canAfford = false;
-
-            if (currentBatchMode === '10') {
-              count = 10;
-              cost = getBatchCost(genId, 10, state);
-              canAfford = state.run.cookies >= cost && cost > 0;
-            } else if (currentBatchMode === 'max') {
-              const maxInfo = getMaxAffordable(genId, state);
-              if (maxInfo.count > 0) {
-                count = maxInfo.count;
-                cost = maxInfo.cost;
-                canAfford = state.run.cookies >= cost;
-              } else {
-                count = 1;
-                cost = maxInfo.cost;
-                canAfford = false;
-              }
-            } else {
-              cost = getSingleGeneratorCost(genId, state);
-              count = 1;
-              canAfford = state.run.cookies >= cost && cost > 0;
-            }
+            /* Патч 3.2.13: тот же getBuyPlan, что и в renderGeneratorsList.
+               Здесь не было ветки currentBatchMode === 'milestone', поэтому
+               пофреймовый tick() каждые 16 мс сбрасывал «Бонус» на «+1» с
+               одиночной ценой — кнопка «до вехи» выглядела нерабочей. */
+            const plan = getBuyPlan(genId);
+            const count = plan.countToBuy;
+            const cost = plan.cost;
+            const canAfford = plan.canBuy;
 
             btn.disabled = !canAfford;
 

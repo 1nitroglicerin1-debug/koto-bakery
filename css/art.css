@@ -101,6 +101,13 @@ img {
                      50% 72.2%, 35% 73.5%, 25% 75.5%, 20% 78%, 0 79%);
 }
 #cat-svg img { position: absolute; width: 100%; height: auto; inset: 0 auto auto 0; }
+/* Exclude transparent vertical margins from the bounds of wide accessories.
+   Center-cropping keeps the original width and the wardrobe anchor. */
+#cat-head-layer:is([data-item="astral_halo"], [data-item="love_hearts"], [data-item="beret_royal"]) {
+  aspect-ratio: 1.9;
+  object-fit: cover;
+}
+#cat-head-layer[data-item="beret_royal"] { aspect-ratio: 1.5; }
 #cat-head-layer, #cat-neck-layer { transform: translate(-50%, -50%); }
 #cat-front-paws { clip-path: polygon(30% 83%, 70% 83%, 64% 94%, 56% 96%, 39% 96%); }
 /* The back of a closed collar sits behind the chin. */
@@ -471,6 +478,9 @@ img {
   #app-root .click-zone { --cat-size: clamp(calc(162 * var(--u) - 33px), 50dvh - 180px, min(290px, calc(var(--arena) - 68 * var(--u)))); }
 }
 @media (min-height: 821px) and (max-width: 767px) {
+  /* Move part of the bottom padding above the cat for the hat at peak bounce. */
+  #app-root .click-zone { padding-bottom: calc(14px - var(--edge)); }
+  #app-root .cat-stage { margin-top: var(--edge); }
   #app-root #btn-upgrade-click { font-size: calc(11 * var(--u)); }
   #app-root #btn-upgrade-click.compact { font-size: calc(9 * var(--u)); }
 }
@@ -666,6 +676,10 @@ img {
 }
 .bonus-layer > :is(.flying-fish-entity, .rainbow-bubble-target) { pointer-events: auto; }
 .cat-stage:has(.mystery-box:not(.hidden)) .bonus-layer { left: 68px; }
+@media (max-height: 700px) and (max-width: 767px) {
+  /* Keep the left end of every flight clear of the moving tutorial hand. */
+  #app-root:has(#currency-tutorial-hand:not(.hidden)) .bonus-layer { left: var(--rail); }
+}
 @media (min-width: 768px) {
   .cat-stage .bonus-layer { inset-inline: max(0px, (100% - var(--cat-size)) / 2); }
   .cat-stage:has(.mystery-box:not(.hidden)) .bonus-layer { left: max(68px, (100% - var(--cat-size)) / 2); }

@@ -109,6 +109,8 @@ def run(browser, server, w, h, lang):
         result = page.evaluate("""() => {
           const hand = document.querySelector('#currency-tutorial-hand');
           const cat = document.querySelector('#fever-wrapper').getBoundingClientRect();
+          const currencies = hand.parentElement.getBoundingClientRect();
+          const lane = document.querySelector('.bonus-layer').getBoundingClientRect();
           const animation = hand.getAnimations().find(a => a.animationName === 'fingerTapDiagonal');
           const rect = r => [r.x, r.y, r.width, r.height].map(n => +n.toFixed(2));
           const samples = [];
@@ -118,7 +120,8 @@ def run(browser, server, w, h, lang):
             if (animation) animation.currentTime = fraction * animation.effect.getTiming().duration;
             const r = hand.getBoundingClientRect();
             const gap = Math.max(cat.left - r.right, cat.top - r.bottom);
-            samples.push({hand: rect(r), gap: +gap.toFixed(2)});
+            samples.push({hand: rect(r), gap, currencyGap: r.top - currencies.bottom,
+              laneGap: Math.max(lane.left - r.right, lane.top - r.bottom)});
           }
           if (animation) {
             animation.currentTime = initial;
@@ -127,10 +130,9 @@ def run(browser, server, w, h, lang):
           return {events: getComputedStyle(hand).pointerEvents, cat: rect(cat), samples};
         }""")
         assert result["events"] == "none", (name, result)
-        assert all(sample["gap"] >= 3 for sample in result["samples"]), (name, result)
-        if w == 375:
-            assert len(result["samples"]) == 2, (name, result)
-            print(name, result, flush=True)
+        assert all(s["gap"] >= 3 and s["currencyGap"] >= 0 and s["laneGap"] >= 0
+                   for s in result["samples"]), (name, result)
+        assert len(result["samples"]) == 2, (name, result)
 
     def check_hud(view):
         problems = page.evaluate("""() => {
@@ -158,6 +160,8 @@ def run(browser, server, w, h, lang):
           bounds('.currency-badge, #currency-tutorial-hand, .main-cookies-wrap, .top-bar-actions button, ' +
             '.ad-boost-pill, .side-widgets-stack button, #location-badge, #cat-mood-bubble, ' +
             '#fever-wrapper, #purr-combo-wrap, #btn-upgrade-click, .bottom-panel, .toast-card:not(.hidden), #mystery-box');
+          if (visible('#btn-ad-boost .ad-badge-video svg').length !== 1)
+            problems.push(['camera', 'missing']);
           for (const badge of visible('.ad-badge-video')) {
             const a = badge.getBoundingClientRect();
             const b = badge.querySelector('svg').getBoundingClientRect();
@@ -204,6 +208,14 @@ def run(browser, server, w, h, lang):
         check_hand()
         check("start")
         check_hud("start")
+        if (w, h) == (360, 640):
+            scroll = page.locator(".panel-content-scroll").evaluate("""el => {
+              el.scrollTop = el.scrollHeight;
+              const result = [el.clientHeight, el.scrollTop];
+              el.scrollTop = 0;
+              return result;
+            }""")
+            assert scroll[0] >= 150 and scroll[1] > 0, (name, scroll)
         assert page.locator("#currency-tutorial-hand").is_visible()
         assert page.evaluate("""() => {
           const cap = document.querySelector('#cat-head-layer');
@@ -241,6 +253,20 @@ def run(browser, server, w, h, lang):
         page.click("#fever-wrapper")
         page.wait_for_selector("#achievement-toast:not(.hidden)")
         check_hud("achievement")
+        # Exercise the compact three-toast layout without unlocking more achievements.
+        page.evaluate("""() => {
+          const toast = document.querySelector('#achievement-toast');
+          for (let i = 0; i < 2; i++) {
+            const copy = toast.cloneNode(true);
+            copy.removeAttribute('id');
+            copy.classList.add('smoke-copy');
+            copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            toast.parentElement.append(copy);
+          }
+        }""")
+        check_hand()
+        check_hud("three toasts")
+        page.evaluate("document.querySelectorAll('.toast-stack > .smoke-copy').forEach(el => el.remove())")
         page.wait_for_selector("#achievement-toast", state="hidden")
         server.release.set()
         page.wait_for_function("window.sdkReady === 1")
@@ -353,6 +379,7 @@ def run(browser, server, w, h, lang):
             page.evaluate("activeCatMood='sleep'; moodTimerEnd=Date.now()+5000; refreshUIAfterLangChange()")
             page.wait_for_selector("#cat-eyes-asleep")
             check("sleep")
+            check_hud("sleep")
         # Spawn through the normal tick and restore the active order with its timer.
         page.evaluate("state.boosts.nextOrderCooldown = 0")
         page.wait_for_selector("#urgent-order-badge img")
@@ -375,6 +402,22 @@ def run(browser, server, w, h, lang):
         page.wait_for_selector("#cat-mood-bubble")
         check("quest")
         check_hud("quest")
+        # The hat rises furthest when the idle float and fever scale peak together.
+        hat_gap = page.evaluate("""() => {
+          const wrapper = document.querySelector('#fever-wrapper');
+          wrapper.classList.add('fever-active');
+          const motions = wrapper.getAnimations({subtree:true})
+            .filter(a => ['pkFloat', 'feverShake'].includes(a.animationName));
+          if (motions.length !== 2) throw Error('Missing float or fever animation');
+          const times = motions.map(a => a.currentTime);
+          for (const a of motions) a.currentTime = a.effect.getTiming().duration / 2;
+          const gap = document.querySelector('#cat-head-layer').getBoundingClientRect().top -
+            document.querySelector('#cat-mood-bubble').getBoundingClientRect().bottom;
+          motions.forEach((a, i) => a.currentTime = times[i]);
+          wrapper.classList.remove('fever-active');
+          return gap;
+        }""")
+        assert hat_gap >= 0, (name, hat_gap)
         page.click("#urgent-order-badge")
         check("contract")
         assert page.evaluate("""() => {
